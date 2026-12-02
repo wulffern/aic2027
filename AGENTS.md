@@ -72,7 +72,15 @@ python3 py/lecture.py latex --no-append lectures/l01_intro.md
 ### Jekyll development server
 ```sh
 make jstart   # Runs Jekyll in Docker on port 3002 (http://localhost:3002)
+make jbook    # Book site (docs-book/) in Docker on port 3003 (http://localhost:3003)
+make jbook-update FNAME=lr0_noise   # Rebuild one post and refresh docs-book/
 ```
+`make jbook` runs `py/mkbooksite.py` once at startup, and Jekyll watches
+`docs-book/`, not `docs/_posts/`. A rebuilt post shows up only after
+`mkbooksite.py` runs again, which `jbook-update` does. Without `FNAME` it
+rebuilds every out-of-date post. Do not pass `FILES=` to it:
+`mkbooksite.py` reads the chapter list from `make print-files`, and the
+override would shrink the book to those chapters.
 
 ### Text edition (for AI readers)
 ```sh

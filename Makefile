@@ -10,7 +10,7 @@ ifneq ($(wildcard /pyenv/bin/.*),)
 	PYTHON=/pyenv/bin/python3
 endif
 
-.PHONY:  plots plots-one plots-data slides slides-one slides-parallel marp marp-one version tikz tikz-one tikz-check tikz-preview preview print-tikz figures prepare-docs standalone-one standalone-list book-pdf book-epub print-files examples check texts texts-parallel llms
+.PHONY:  plots plots-one plots-data slides slides-one slides-parallel marp marp-one version tikz tikz-one tikz-check tikz-preview preview print-tikz figures prepare-docs standalone-one standalone-list book-pdf book-epub print-files examples check texts texts-parallel llms jbook-update
 
 #	lr0_logic \
 
@@ -181,6 +181,18 @@ jstart:
 jbook:
 	${PYTHON} py/mkbooksite.py
 	docker run --rm --name aic_book --volume="$(shell pwd)/docs-book:/srv/jekyll" -w /srv/jekyll -e BUNDLE_PATH=vendor/bundle -p 3003:4000 -it ruby:3.3 sh -c "bundle install --quiet && bundle exec jekyll serve --watch --host 0.0.0.0"
+
+# Rebuild one post and refresh docs-book/ while `make jbook` is running:
+#   make jbook-update FNAME=lr0_noise
+# Without FNAME it rebuilds every out-of-date post. Never pass FILES here:
+# mkbooksite.py reads the chapter list from `make print-files`.
+jbook-update:
+ifdef FNAME
+	@${MAKE} --no-print-directory ${BUILDDIR}/$(basename $(notdir ${FNAME})).post
+else
+	@${MAKE} --no-print-directory posts-parallel
+endif
+	${PYTHON} py/mkbooksite.py
 
 # ---------------------------------------------------------------------------
 # Text edition (see py/mkllms.py)
