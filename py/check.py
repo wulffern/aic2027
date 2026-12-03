@@ -51,6 +51,8 @@ EXCLUDED = {
     "s_project_scratch",
     "s_teach",
     "s_tut2",
+    "l00_questions",    # out of the book for now (commented out of FILES)
+    "lr0_logic",
     "tex_intro",        # book front matter, built via texfiles, not FILES
 }
 
