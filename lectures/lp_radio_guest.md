@@ -1,4 +1,4 @@
-footer: Carsten Wulff 2026
+footer: Carsten Wulff 2027
 slidenumbers:true
 autoscale:true
 theme:Plain Jane,1

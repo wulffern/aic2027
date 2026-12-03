@@ -4,7 +4,9 @@
 
 <!--pan_title:Background -->
 
-In the spring of 2026 I lectured Advanced Integrated Circuits for the fifth
+
+
+In the spring of 2027 I lectured Advanced Integrated Circuits for the sixth 
 time. I have an inherent need to make things better, and the course is no
 different.
 
@@ -12,7 +14,7 @@ In 2022 I noticed that  little of what I had on slides, or
 said in lectures, made it into the student brain. That annoyed me,
 and I realized that things needed to change.
 
-In 2023 I moved to complete open source project, and the project was without
+2023 In I moved to complete open source project, and the project was without
 grade. There should have been a grade on the project. 
 
 I feel the lectures have gotten better. I did not take attendance in 2023, but there were 19 students that took the
@@ -53,7 +55,8 @@ In 2026 had a record low number of students. I suspect it was because the course
 collided with a two other courses. There were 13 students that handed in the
 project. Attendance to the lectures was only 51 percent. The lectures were at
 08:15 on Friday's, so that could be a contributing factor. For project and
-lecture hours the attendance was above 65 % (forgot to register some weeks)
+lecture hours the attendance was above 65 % (forgot to register some weeks). But
+all students made it to tapeout on  <https://tinytapeout.com/chips/ttsky26c/>!
 
 For 2027 I should do the following changes:
 

@@ -14,6 +14,13 @@ url: "https://wulffern.github.io"
 
 theme: just-the-docs
 
+# just-the-docs 0.12 still uses @import, darken() and global built-ins,
+# which Dart Sass flags as deprecated. The warnings are in the theme, not
+# here, so silence them until the theme migrates.
+sass:
+  quiet_deps: true
+  silence_deprecations: [import, global-builtin, color-functions]
+
 # book feel: chapter list in the sidebar, search across all of it
 search_enabled: true
 search:

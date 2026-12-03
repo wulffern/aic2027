@@ -1,10 +1,10 @@
-footer: Carsten Wulff 2026
+footer: Carsten Wulff 2027
 slidenumbers:true
 autoscale:true
 theme: Plain Jane, 1
 text:  Helvetica
 header:  Helvetica
-date: 2026-01-09
+date: 2027-01-09
 
 
 <!--
@@ -361,17 +361,17 @@ getting some points on the layout
 
 -->
 
-| Week | Deadline   | Milestone | Task                                                                       | Condition for more than 0 points                                       | Possible Points |
-|:-----|------------|:----------|:---------------------------------------------------------------------------|:-----------------------------------------------------------------------|:----------------|
-| 4    | 2026-01-23 | M0        | Complete tutorial                                                          | Link on blackboard                                                     | 5               |
-| 7    | 2026-02-13 | M1        | Design a circuit that can convert a temperature into a current and voltage | Description of the circuit on github docs                              | 5               |
-| 10   | 2026-03-06 | M2        | Design a circuit that can convert a temperature into a frequency           | Description of the circuit on github docs. Demonstrate that it works   | 10              |
-| 13   | 2026-03-27 | M3        | A verilog testbench that can convert a frequency into a digital value      | Description of the testbench on github docs. Demonstrate that it works | 10              |
-| 16   | 2026-04-17 | M4        | Layout of your circuit                                                     | DRC/LVS/GDS passing on github                                          | 20              |
-| 18   | 2026-05-01 | M5        | Individual report                                                          | Uploaded to Inspera                                                    | 48              |
-| ?    |            | M6        | Tapeout                                                                    | None                                                                   | 0               |
-|      |            | Coolness  | Extra points that I may choose to award                                    |                                                                        | 10              |
-|      |            | Total     |                                                                            |                                                                        | 108             |
+| Milestone | Task                                                                       | Condition for more than 0 points                                       | Possible Points |
+|:----------|:---------------------------------------------------------------------------|:-----------------------------------------------------------------------|:----------------|
+| M0        | Complete tutorial                                                          | Link on blackboard                                                     | 5               |
+| M1        | Design a circuit that can convert a temperature into a current and voltage | Description of the circuit on github docs                              | 5               |
+| M2        | Design a circuit that can convert a temperature into a frequency           | Description of the circuit on github docs. Demonstrate that it works   | 10              |
+| M3        | A verilog testbench that can convert a frequency into a digital value      | Description of the testbench on github docs. Demonstrate that it works | 10              |
+| M4        | Layout of your circuit                                                     | DRC/LVS/GDS passing on github                                          | 20              |
+| M5        | Individual report                                                          | Uploaded to Inspera                                                    | 48              |
+| M6        | Tapeout                                                                    | None                                                                   | 0               |
+| Coolness  | Extra points that I may choose to award                                    |                                                                        | 10              |
+| Total     |                                                                            |                                                                        | 108             |
 
 ---
 

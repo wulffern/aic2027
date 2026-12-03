@@ -4,7 +4,7 @@ autoscale:true
 theme: Plain Jane, 1
 text:  Helvetica
 header:  Helvetica
-date: 2026-05-06
+date: 2027-05-06
     
 
 <!--pan_title: Thoughts and Advice -->

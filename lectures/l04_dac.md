@@ -1,10 +1,10 @@
-footer: Carsten Wulff 2026
+footer: Carsten Wulff 2027
 slidenumbers:true
 autoscale:true
 theme: Plain Jane, 1
 text:  Helvetica
 header:  Helvetica
-date: 2026-02-06
+date: 2027-02-06
 
 <!--pan_title: Digital to analog conversion-->
 

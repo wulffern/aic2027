@@ -46,6 +46,10 @@ DROP_DIRECTIVE_RE = re.compile(r"^\s*\[\.[^\]]*\]\s*$")
 FIT_HEADING_RE = re.compile(r"^(#+)\s*\[\s*fit\s*\]\s*(.*)$", re.M)
 # A top level heading, including Deckset's #[fit] form.
 HEADING_RE = re.compile(r"^#{1,2}(?=[\s\[])")
+# The heading a slide opens with, as python-markdown renders it.
+LEAD_HEADING_RE = re.compile(r"^\s*<h([1-3])[^>]*>(.*?)</h\1>\s*", re.S)
+# An inline figure that is a paragraph of its own.
+FIG_PARA_RE = re.compile(r'<p>\s*(<img class="fig fig-inline"[^>]*>)\s*</p>')
 
 # Below this, a lecture was written as a document rather than a deck, and its
 # headings are used as slide breaks instead. Five is deliberately generous:
@@ -252,36 +256,77 @@ class Deck:
         return out
 
     def _slide_html(self, slide, number):
-        cols = []
-        for col in slide.columns:
-            text = self._markdown("".join(col))
-            if text.strip():
-                cols.append(f'<div class="col">{text}</div>')
-
-        body = ""
-        if cols:
-            cls = "cols" if len(cols) > 1 else "single"
-            body = f'<div class="{cls}">{"".join(cols)}</div>'
+        texts = [self._markdown("".join(col)) for col in slide.columns]
+        texts = [t for t in texts if t.strip()]
 
         left = [f for f in slide.media if f.placement == "left"]
         right = [f for f in slide.media if f.placement == "right"]
         fill = [f for f in slide.media if f.placement == "fill"]
+
+        # Every slide title looks the same whether the source wrote #, ## or
+        # #[fit]. The title is lifted out of the body and pinned to the top,
+        # so it sits in the same place on every slide while the body below
+        # it is centred and scaled to fill the room left. A slide with a
+        # figure beside it keeps its title in the text column.
+        title = ""
+        if texts:
+            m = LEAD_HEADING_RE.match(texts[0])
+            if m:
+                title = m.group(2).strip()
+                texts[0] = texts[0][m.end():]
+                texts = [t for t in texts if t.strip()]
+
+        # A heading alone is a section divider, and the first one is the
+        # title slide.
+        if title and not texts and not slide.media:
+            return self._section_html(slide, number, title)
+
+        title_html = f'<h2 class="title">{title}</h2>' if title else ""
+
+        # An inline figure on a line of its own takes the height left over
+        # after the text, rather than its own small natural size.
+        texts = [FIG_PARA_RE.sub(r'<p class="figp">\1</p>', t) for t in texts]
+        has_fig = bool(fill) or any('class="figp"' in t for t in texts)
+
+        body = ""
+        if texts:
+            cls = "cols" if len(texts) > 1 else "single"
+            cols = "".join(f'<div class="col">{t}</div>' for t in texts)
+            body = f'<div class="{cls}">{cols}</div>'
 
         stack = ""
         if fill:
             figs = "".join(f.html() for f in fill)
             stack = f'<div class="fill">{figs}</div>'
 
-        centre = f'<div class="flow">{body}{stack}</div>'
+        flowcls = "flow has-fig" if has_fig else "flow"
 
         if left or right:
+            centre = (f'<div class="{flowcls}"><div class="inner">'
+                      f'{title_html}{body}{stack}</div></div>')
             side = "".join(f.html() for f in left + right)
             aside = f'<div class="aside">{side}</div>'
             order = [aside, centre] if left else [centre, aside]
             inner = f'<div class="split">{"".join(order)}</div>'
         else:
-            inner = centre
+            inner = (f'{title_html}<div class="{flowcls}"><div class="inner">'
+                     f'{body}{stack}</div></div>')
 
+        return self._wrap(slide, number, "slide", inner)
+
+    def _section_html(self, slide, number, title):
+        cls = "slide section"
+        sub = ""
+        if number == 1:
+            cls += " titleslide"
+            meta = [self.meta.get("footer", ""), self.meta.get("date", "")]
+            meta = [m for m in meta if m]
+            if meta:
+                sub = f'<p class="meta">{" &middot; ".join(meta)}</p>'
+        inner = f'<div class="sect"><h1>{title}</h1>{sub}</div>'
+        return self._wrap(slide, number, cls, inner)
+
+    def _wrap(self, slide, number, cls, inner):
         style = []
         if slide.bg:
             style.append(f"--bg:{slide.bg}")
@@ -296,7 +341,7 @@ class Deck:
         if self.meta.get("slidenumbers", "").lower() == "true":
             chrome += f'<div class="number">{number}</div>'
 
-        return (f'<section class="slide" id="s{number}"{attr}>'
+        return (f'<section class="{cls}" id="s{number}"{attr}>'
                 f'<div class="canvas">{inner}{chrome}</div></section>')
 
     def html(self):
@@ -379,8 +424,45 @@ body { font-family: Helvetica, Arial, sans-serif; }
   display:flex; flex-direction:column;
 }
 
-.flow { display:flex; flex-direction:column; min-height:0; flex:1 1 auto; gap: calc(var(--u) * 1.5); }
+/* The body fills the room under the title and is centred in it. The script
+   sets --k to grow or shrink the body text until it fits that room; the
+   title is outside, so it stays one size on every slide. */
+.flow {
+  display:flex; flex-direction:column; justify-content:center;
+  min-height:0; min-width:0; flex:1 1 auto;
+  font-size: calc(var(--u) * 2.6 * var(--k, 1));
+}
+.inner { display:flex; flex-direction:column; gap: calc(var(--u) * 1.5); min-height:0; }
+/* With a figure the body is not centred: the figure takes what the text
+   leaves, so there is nothing left over to centre. The script shrinks the
+   text until that is at least FIG_SHARE of the body. */
+.has-fig { justify-content:flex-start; }
+.has-fig .inner { flex:1 1 auto; }
+/* Text holding an inline figure grows with it; text above a placed figure
+   keeps its own height, or it would split the room with the figure. */
+.has-fig .single:has(p.figp), .has-fig .cols:has(p.figp) { flex:1 1 auto; }
+.has-fig .single, .has-fig .col { display:flex; flex-direction:column; min-height:0; }
+.has-fig .col { flex:1 1 auto; }
+p.figp { flex:1 1 0; min-height:0; margin:0; display:flex; justify-content:center; }
+p.figp img.fig-inline { width:100%; height:100%; max-height:none; margin:0; object-fit:contain; }
+.inner > .fill { flex:1 1 0; min-height:0; }
+
+h2.title {
+  font-size: calc(var(--u) * 4.2); line-height:1.15;
+  margin:0 0 calc(var(--u) * 2) 0; flex:0 0 auto;
+}
+.flow h1 { font-size:2.2em; } .flow h2 { font-size:1.7em; } .flow h3 { font-size:1.3em; }
+.flow h1.fit, .flow h2.fit { font-size: calc(var(--u) * 9); }
+
+/* A heading alone on a slide opens a section. */
+.section .canvas { justify-content:center; }
+.sect { border-left: calc(var(--u) * 0.8) solid var(--accent); padding-left: calc(var(--u) * 3); }
+.sect h1 { font-size: calc(var(--u) * 7); margin:0; color:var(--fg); }
+.titleslide .sect h1 { font-size: calc(var(--u) * 9); }
+.sect .meta { font-size: calc(var(--u) * 2.4); margin: calc(var(--u) * 2) 0 0 0; opacity:.6; }
+
 .split { display:flex; flex-direction:row; align-items:center; gap: calc(var(--u) * 3); flex:1 1 auto; min-height:0; }
+.split > .flow { align-self:stretch; }
 .split > * { flex:1 1 50%; min-width:0; min-height:0; }
 .aside { display:flex; align-items:center; justify-content:center; height:100%; }
 .cols { display:flex; flex-direction:row; gap: calc(var(--u) * 4); flex:0 0 auto; }
@@ -401,10 +483,9 @@ mjx-container svg { max-width:100%; height:auto; }
 .col { min-width:0; overflow:hidden; }
 img.fig-inline { max-width:100%; max-height: calc(var(--u) * 34); margin: calc(var(--u) * 1) auto; }
 
-h1 { font-size: calc(var(--u) * 7); margin:0 0 calc(var(--u) * 2) 0; line-height:1.1; }
-h2 { font-size: calc(var(--u) * 4.6); margin:0 0 calc(var(--u) * 1.5) 0; line-height:1.15; }
-h3 { font-size: calc(var(--u) * 3.4); margin:0 0 calc(var(--u) * 1) 0; }
-h1.fit, h2.fit { font-size: calc(var(--u) * 9); }
+h1 { margin:0 0 calc(var(--u) * 2) 0; line-height:1.1; }
+h2 { margin:0 0 calc(var(--u) * 1.5) 0; line-height:1.15; }
+h3 { margin:0 0 calc(var(--u) * 1) 0; }
 p, li { margin: calc(var(--u) * 0.8) 0; }
 ul, ol { margin: calc(var(--u) * 0.8) 0; padding-left: calc(var(--u) * 3.5); }
 a { color:var(--accent); }
@@ -437,6 +518,8 @@ sub sub { font-size:0.7em; }
 // the fullscreen key, never the deck itself.
 const slides = [...document.querySelectorAll('.slide')];
 const fitted = new Set();
+// A figure gets at least this share of the body height; the text shrinks to make room.
+const FIG_SHARE = 0.55;
 
 function autoscale(canvas) {
   // Sizes are calc()ed from --u, so shrinking one number shrinks the slide.
@@ -446,6 +529,37 @@ function autoscale(canvas) {
   // Overflow goes both ways: too much text, or one equation too wide to wrap.
   const over = () => canvas.scrollHeight > canvas.clientHeight + 1
                   || canvas.scrollWidth > canvas.clientWidth + 1;
+
+  // The body text is scaled on its own (--k), between a floor and a cap:
+  // a slide of one equation grows to use the room, a dense one shrinks. A
+  // slide with a figure does not grow, since the figure already takes the
+  // room the text leaves.
+  const flows = [...canvas.querySelectorAll('.flow')];
+  if (flows.length) {
+    const grow = !flows.some(f => f.classList.contains('has-fig'));
+    const fits = kk => {
+      flows.forEach(f => f.style.setProperty('--k', kk));
+      return !over() && flows.every(f => {
+        const inner = f.firstElementChild;
+        const figs = f.querySelectorAll('p.figp, .inner > .fill');
+        const room = [...figs].reduce((s, e) => s + e.clientHeight, 0);
+        return inner.scrollHeight <= f.clientHeight + 1
+            && inner.scrollWidth <= f.clientWidth + 1
+            && (!figs.length || room >= FIG_SHARE * f.clientHeight);
+      });
+    };
+    let lo = 0.5, hi = grow ? 1.5 : 1;
+    if (fits(hi)) lo = hi;
+    else if (fits(lo)) {
+      for (let i = 0; i < 8; i++) {
+        const mid = (lo + hi) / 2;
+        if (fits(mid)) lo = mid; else hi = mid;
+      }
+    }
+    fits(lo);
+  }
+
+  // Still too big at the floor: shrink everything, title included.
   for (let i = 0; i < 24 && over(); i++) {
     k *= 0.97;
     canvas.style.setProperty('--u', (base * k) + 'px');

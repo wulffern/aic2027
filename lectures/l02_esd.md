@@ -1,10 +1,10 @@
-footer: Carsten Wulff 2026
+footer: Carsten Wulff 2027
 slidenumbers:true
 autoscale:true
 theme: Plain Jane, 1
 text:  Helvetica
 header:  Helvetica
-date: 2026-01-23
+date: 2027-01-23
 
 <!--pan_title: IC and ESD  -->
 

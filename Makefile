@@ -48,9 +48,10 @@ FILES = l00_jayn \
 	l00_sv \
 	l00_ades \
 	l00_cictools \
-	lr0_logic \
-	l00_questions \
 	l14_equations
+#	lr0_logic \
+#	l00_questions \
+
 
 
 
@@ -182,15 +183,20 @@ jbook:
 	${PYTHON} py/mkbooksite.py
 	docker run --rm --name aic_book --volume="$(shell pwd)/docs-book:/srv/jekyll" -w /srv/jekyll -e BUNDLE_PATH=vendor/bundle -p 3003:4000 -it ruby:3.3 sh -c "bundle install --quiet && bundle exec jekyll serve --watch --host 0.0.0.0"
 
-# Rebuild one post and refresh docs-book/ while `make jbook` is running:
+# Rebuild one post and its slide deck, then refresh docs-book/ while
+# `make jbook` is running:
 #   make jbook-update FNAME=lr0_noise
-# Without FNAME it rebuilds every out-of-date post. Never pass FILES here:
-# mkbooksite.py reads the chapter list from `make print-files`.
+# Without FNAME it rebuilds every out-of-date post and every deck. The
+# slides go first: mkbooksite.py copies docs/assets/ into docs-book/ and
+# lists the decks it finds there. Never pass FILES here: mkbooksite.py
+# reads the chapter list from `make print-files`.
 jbook-update:
 ifdef FNAME
 	@${MAKE} --no-print-directory ${BUILDDIR}/$(basename $(notdir ${FNAME})).post
+	@${MAKE} --no-print-directory slides-one FNAME=$(basename $(notdir ${FNAME}))
 else
 	@${MAKE} --no-print-directory posts-parallel
+	@${MAKE} --no-print-directory slides-parallel
 endif
 	${PYTHON} py/mkbooksite.py
 
