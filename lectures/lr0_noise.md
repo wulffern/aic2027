@@ -65,7 +65,7 @@ tries analogies that you might not even have heard of. I've kept the paragraph b
     since given way to streaming, but the argument stands: a 24-bit
     converter promises more than any circuit can deliver.
 
-24 bits at 5 V full scale: $\frac{5 V}{2^{24}} \approx$ 298 nV, the noise of 50 Ω in 96 kHz
+24 bits at 5 V full scale: $\frac{5 V}{2^{24}} \approx$ 298 nV, the noise of 50 $\Omega$ in 96 kHz
 
 $$ SNR = 6.02 \cdot B + 1.76 \text{ dB} = 146 \text{ dB at } B = 24 $$
 
