@@ -35,14 +35,14 @@
       .. controls (1.3,1.45) and (3.0,1.9) .. (\xmax,2.02);
     \node[blue, anchor=south east, scale=0.95] at (\xmax,2.05) {$E_C$};
     \node[blue!60!black, anchor=west, scale=0.85, align=left] at (2.1,2.85)
-      {the gate field bends the band\\into a well at the surface};
+      {the gate field bends the conduction band};
     \draw[blue!50, thin] (2.0,2.8) -- (1.1,1.35);
 
     % the lowest subband
     \draw[armygreen, dashed, very thick] (0,1.12) -- (4.9,1.12);
     \node[armygreen, anchor=west, scale=0.9] at (4.95,1.12) {$E_0$};
     \node[armygreen!60!black, anchor=west, scale=0.85, align=left] at (4.95,0.62)
-      {the well quantizes\\the depth direction};
+      { };
   \end{scope}
 
   % ================= the probability density, lower panel ==========
@@ -63,13 +63,13 @@
   \end{scope}
   \node[blue, anchor=south, scale=1.0] at (2.3,1.9) {$|\psi_0|^2$};
   \node[blue!60!black, anchor=west, scale=0.85, align=left] at (5.0,1.55)
-    {the electrons live here:\\a sheet a couple of\\nanometres thick};
+    {the electrons contained \\ in a sheet a couple of\\nanometres thick};
   \draw[blue!50, thin] (4.95,1.5) -- (3.6,0.92);
 
   % zero at the interface
-  \draw[gray!70, <-] (0.1,0.28) -- (1.0,0.28);
-  \node[gray!50!black, anchor=west, scale=0.8] at (1.05,0.28)
-    {zero at the interface: the oxide forbids them};
+  %\draw[gray!70, <-] (0.1,0.28) -- (1.0,0.28);
+  %\node[gray!50!black, anchor=west, scale=0.8] at (1.05,0.28)
+  %  {the oxide interface, \\ usually drawn with zero probability};
 
   % ---- the shared depth axis ----
   \draw[gray!60, ->] (\xox,0) -- (\xmax,0);

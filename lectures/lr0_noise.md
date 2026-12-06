@@ -195,7 +195,7 @@ root-mean-square (RMS) value which is defined as $\sqrt{P_{av}}$.
 
 $$P_{av} = \lim_{T\to\infty} \frac{1}{T} \int^{+T/2}_{-T/2} x^2(t) dt \tag{4}$$
 
-$$P_{av} = \frac{1}{N}\sum_{i=0}^N x^2(i) \tag{5}$$
+$$P_{av} = \frac{1}{N}\sum_{i=0}^{N-1} x^2(i) \tag{5}$$
 
 <!--pan_doc:
 If x(t) has a mean of zero then, according to (3), $P_{av}$ is equal
@@ -335,11 +335,9 @@ where $f_x$ is the noise
 bandwidth and $f_0$ is the 3dB frequency.
 
 If $S_x(f)$ is the thermal noise source and $H(f)$ is a standard low
-pass filter, then (8) tells us that the output spectral density shaped by $H(f)$. At frequencies above the
-$f_x$ in $H(f)$ we expect the root power spectral density to fall by
+pass filter, then (8) tells us that the output spectral density is shaped by $H(f)$. At frequencies above the
+3 dB frequency $f_0$ of $H(f)$ we expect the root power spectral density to fall by
 20 dB per decade.
-
-
 
 In a RC circuit, or indeed in a switched capacitor circuit, then
 
@@ -351,7 +349,7 @@ $$ \overline{v^2} = \int_0^\infty \frac{4kTR}{1+(2\pi fRC)^2}\,df = \frac{kT}{C}
 
 <!--pan_doc:
 
-As a result, the capacitance in a node determine the noise power in that node.
+As a result, the capacitance in a node determines the noise power in that node.
 -->
 
 ---
@@ -377,9 +375,13 @@ might not be Gaussian. But summing probability distribution of the
 random movements with a large number of electrons will give us a Gaussian
 distribution, thus thermal noise is Gaussian.
 
+Gaussian (normal) describes the amplitude distribution; white describes a flat
+power spectral density. The two are independent properties. Thermal noise
+happens to be both.
+
 > **Warning:** note that the central limit theorem says "same distribution". If
-> we sum variables with different distributions, or large difference in
-> variance, or infinite variation, then we don't have to end up with a gaussian
+> we sum variables   with different distributions, or large difference in
+> variance, or infinite variance, then we don't have to end up with a gaussian
 > distribution. If one random variable dominates all others, then it will still
 > show its own distribution. 
 
@@ -390,17 +392,23 @@ distribution, thus thermal noise is Gaussian.
 # PSD of a white noise source
 
 <!--pan_doc:
-If we have a true random process with Gaussian distribution we know that
-the autocorrelation function only has a value for $\tau=0$. From the
+If we have a white random process, one where every sample is uncorrelated with
+every other, the autocorrelation function only has a value for $\tau=0$. From the
 definition of auto-correlation we have that
 
 -->
 
 $$\begin{aligned}
-R_x(\tau ) &={}  \lim_{T\to\infty} \frac{1}{T}\int^{+T/2}_{-T/2}{ x(t)x(t - \tau) dt} \\
-&={} \left[ \lim_{T\to\infty} \frac{1}{T}\int^{+T/2}_{-T/2}{ x^2(t) dt} \right] \delta(\tau) \\
-&={}\: \overline{x^2(t)}\delta(\tau)
+R_x(\tau ) &={}  \lim_{T\to\infty} \frac{1}{T}\int^{+T/2}_{-T/2}{ x(t)x(t + \tau) dt} \\
+&={}\: N_0\,\delta(\tau)
 \end{aligned}$$
+
+<!--pan_doc:
+
+The weight $N_0$ has unit $V^2/Hz$, since $\delta(\tau)$ has unit $1/s$. It is
+not the mean square: for ideal white noise the mean square is infinite.
+
+-->
 
 ---
 
@@ -417,10 +425,10 @@ that
 $$\int{\delta(\tau)e^{-j 2 \pi f \tau} d\tau} = e^0 = 1$$
 
 $$\begin{aligned}
-  S_x(f) &=\: 2\int_{-\infty}^{\infty}{\overline{x^2(t)}\delta(\tau)e^{-j 2 \pi f \tau} d\tau} \\
-&=\:2\overline{x^2(t)} \int_{-\infty}^{\infty}{\delta(\tau)e^{-j 2 \pi f \tau}
+  S_x(f) &=\: 2\int_{-\infty}^{\infty}{N_0\delta(\tau)e^{-j 2 \pi f \tau} d\tau} \\
+&=\:2N_0 \int_{-\infty}^{\infty}{\delta(\tau)e^{-j 2 \pi f \tau}
     d\tau} \\
-&= 2\overline{x^2(t)}
+&= 2N_0
 \end{aligned}$$
 
 
@@ -438,7 +446,7 @@ other words, the same for all frequencies.
 
 > Maybe you think "but that can't be true, then the power of the noise would be infinite, since the 
 > area under a flat spectral density would be infinite", and you'd be right. It's not entirely true. Quantum mechanics 
-> does step in at multiple terrahertz and start to roll off the spectrum. We'll see that later. 
+> does step in at multiple terahertz and start to roll off the spectrum. We'll see that later. 
 
 -->
 
@@ -471,7 +479,7 @@ $$\begin{aligned}
 
 <!--pan_doc:
 
-The last term is the co-variance of the two signals. The co-variance is zero if the noise sources are uncorrelated.
+The last term is twice the co-variance of the two signals (for zero-mean signals). The co-variance is zero if the noise sources are uncorrelated.
 
 That's why it's common to claim that noise sources "sum as the sum of the variances", but it's only true if the 
 noise sources are uncorrelated.
@@ -513,7 +521,6 @@ our output signal. From the FFT we sum the signal bins into signal power, and th
 
 $$SNR = 10 \log\left(\frac{\text{Signal power}}{\text{Noise power}\:-\:6 \:first\:harmonics}\right)$$
 
-
 $$SNDR = 10\log\left(\frac{\text{Signal power}}{\text{Noise  power}}\right)$$
 -->
 
@@ -545,8 +552,8 @@ $$F = \frac{SNR_{input}}{SNR_{output}}$$
 
 <!--pan_doc:
 
-This brings us right into what is known as Friis formula. The noise factor
-definition is only correct at room temperature, for more details, see [@friis].
+This brings us right into what is known as Friis formula. The standard noise
+factor assumes the source is at $T_0 = 290$ K, for more details, see [@friis].
 
 If we have a
 multistage system with amplifiers in cascade, the total
@@ -560,19 +567,18 @@ $$F = 1 + F_1 - 1 + \frac{F_2 -1}{G_{1}} +
   
 <!--pan_doc:
 
-Here $F_i$ is the noise figures of
+Here $F_i$ is the noise factors of
 the individual stages and $G_i$ is the available gain of each stage.
-This can be rewritten as
 
-$$F = F_1 + \sum_{i=1}^N{\frac{F_{i+1} - 1}{\prod_{k=1}^{i}{G_{k}}}}$$
+We can rewrite as
+
+$$F = F_1 + \sum_{i=1}^{N-1}{\frac{F_{i+1} - 1}{\prod_{k=1}^{i}{G_{k}}}}$$
 
 Friis' formula tells us that it is the noise in the first stage that is
 the most important if $G_1$ is large. We could say that in a system it
 is important to amplify the noise as early as possible!
 
-[^1]: Gaussian distribution = normal distribution. Gaussian describes
-    the amplitude distribution; white describes a flat spectral density.
-    Thermal noise happens to be both.
+
 -->
 
 ---
@@ -591,6 +597,7 @@ is important to amplify the noise as early as possible!
 There are two different definitions of spectral density used in the
 literature. They differ by a factor of two. The one used in signal
 processing books, like [@gray.r.m], is
+
 -->
 
 $$S_{x1}(f) = \int_{-\infty}^{\infty}{R_{x1}(\tau)e^{-j\omega\tau}d\tau}$$
@@ -598,6 +605,7 @@ $$S_{x1}(f) = \int_{-\infty}^{\infty}{R_{x1}(\tau)e^{-j\omega\tau}d\tau}$$
 
 And the one often used in books about noise, like [@ziel],
 is
+
 -->
 
 $$S_{x2}(f) = 2\int_{-\infty}^{\infty}{R_{x2}(\tau)e^{-j\omega\tau}d\tau}$$
@@ -611,7 +619,7 @@ As we can plainly see
 
 $$S_{x1}(f) \neq S_{x2}(f)$$
 
-, there is no way these two can be made equal if
+, there is no way these two can be  equal if
 
 $$R_{x1}(\tau) = R_{x2}(\tau)$$
 
@@ -665,10 +673,10 @@ $$R_{x1}(\tau) = \frac{1}{2\pi}\int_{-\infty}^{\infty}{S_{x1}(f)e^{j\omega\tau}d
 
 $$R_{x2}(\tau) = \frac{1}{2}\int_{-\infty}^{\infty}{S_{x2}(f)e^{jw\tau}df}$$
 
-Before we proceed let's get rid of the $e$’s. We know that $e^{j\alpha} =
-\cos \alpha + j \sin \alpha$. So we could rewrite $S_{x1}$ as
+Before we proceed let's get rid of the $e$’s. We know that $e^{-j\alpha} =
+\cos \alpha - j \sin \alpha$. So we could rewrite $S_{x1}$ as
 
-$$S_{x1}(f) = \int_{-\infty}^{\infty}{R_{x1}(\tau)[\cos(\omega \tau) + j \sin( \omega
+$$S_{x1}(f) = \int_{-\infty}^{\infty}{R_{x1}(\tau)[\cos(\omega \tau) - j \sin( \omega
   \tau)]d\tau}$$
 
 and it turns out that since $R_{x1}(\tau)$ is an even
@@ -798,23 +806,30 @@ function is often referred to as the *Wiener-Khintchine* theorem.
 <!--pan_doc: 
 
 Nyquist derived thermal noise in 1928 [@nyquist28]. Below is the Callen-Welton
-fluctuation-dissipation variant. At thermal equilibrium a resistor feeds energy into a circuit. The energy packets
-are quantized in $hf$ chunks. 
+fluctuation-dissipation variant. 
 
-The spectral density can be computed as 
+At thermal equilibrium a resistor feeds energy into a circuit. The energy packets
+are quantized in $hf$ chunks. The spectral density is then 
 
 -->
 
-$$ S_V(f) = 4R\frac{hf}{e^{hf/kT}-1 + \frac{hf}{2}} \approx 4kTR \quad \text{if } hf \ll kT $$
+$$ S_V(f) = 4R\left[\frac{hf}{e^{hf/kT}-1} + \frac{hf}{2}\right] \approx 4kTR \quad \text{if } hf \ll kT $$
 
-$$ \frac{kT}{h} = 6.25 \text{ THz at 300 K} $$
 
 <!--pan_doc:
+
+You're not supposed to understand how we got to this equation. If you want to
+understand that, then you'll need to read the sources. 
 
 At room temperature $kT/h$ is 6 THz, so we usually don't have to worry about the
 quantum mechanical details. $4kTR$ is fine for most circuits you'll meet in the
 real world, maybe except for cryo-cooled quantum computers at 0.01 Kelvin where the frequency
-is 208 MHz.
+is 208 MHz. 
+
+The first term, Nyquist's, rolls off above $kT/h$, and that is why the
+available noise power is not infinite. The second term, $hf/2$, is the
+zero-point energy. It grows with frequency, but no circuit can extract power
+from it, so it does not count towards the noise power. 
 
 -->
 
@@ -826,8 +841,8 @@ is 208 MHz.
 
 An energy barrier, the type we find in diodes, will have shot noise caused by
 electrons jumping the barrier at random intervals. 
-
 The noise power would be 
+
 -->
 
 $$ \overline{i_n^2} = 2qI\,\Delta f $$
@@ -842,9 +857,16 @@ $$ S_I(f) = 2q\vert\overline{I}\vert \text{ [A}^2\text{/Hz]} $$
 
 <!--pan_doc: 
 
-MOSFETs do have shot noise, but only in weak inversion when the dominant
-electron injection into the area under the gate would have an energy barrier
-still. As we increase inversion, and bend the conduction band, the energy
+In MOSFETs biased in weak inversion, or deep subthreshold, there is no channel to speak of. As
+such, there is an energy barrier from source to the bulk. 
+
+Some electrons have
+the energy to cross this barrier, and once in the bulk material can diffuse over
+to the drain without recombining and thus could, if there is no electron
+injection from drain, contribute to a drain to source current. 
+
+The electrons crossing the energy barrier would create shot noise.  
+As we increase inversion, and bend the conduction band, the energy
 barrier disappears, and so does shot-noise. 
 
 -->
@@ -875,14 +897,11 @@ If you can't be bothered to read another chapter first, then here's a brief.
 The states of electrons are governed by the mathematics of quantum mechanics
 (QED Lagrangian). The equations tell us that around atom nucleus the electron
 can only exist in certain energy states, bound states. If there is no state that
-the electron can transition to, then it does not move. The probability of
+the electron can transition to, then it does not change its state. The probability of
 transitions between states is ruled by QED Lagrangian.
 
 Materials are solid because atoms share electron orbitals. Some have strong
 interaction, other interactions are weak. 
-
-
-
 
 -->
 
@@ -905,7 +924,9 @@ and electrons. If we have dangling bonds that get occupied by an electron, then 
 A negative charge in the oxide of a NMOS transistor will increase the threshold voltage as the field between gate and source has
 to increase in order to keep the same inversion level. 
 
-To limit the number of the dangling bonds it's common to introduce hydrogen ions (H+) to nullify dangling bonds. 
+To limit the number of the dangling bonds it's common to introduce hydrogen to
+nullify dangling bonds. Hydrogen will share its electron with the dangling bond,
+and thus the available state is no more. 
 During processing, however, there are high energy steps, like plasma etch, and
 plasma deposition, that can introduce charges to MOSFET gates, or high impedance nodes,
 and release the hydrogen, or indeed, break the silicon oxide co-valent bonds, and create new traps.
@@ -915,14 +936,13 @@ substrate. It's ok to have a reverse diode only, because both plasma etch, and
 plasma deposition happen at high temperatures, and the diode leakage is larger
 than the injected charges per second. For chemical mechanical
 polish the potential is often negative compared to the substrate, so an n-diode
-would be forward biased, and protect the gate.
-
+would be forward biased, and protects the gate.
 
 -->
 
 <!--pan_skip: -->
 
-- A broken bond at the Si/SiO2 interface, or a defect a few nm into the oxide
+- A broken bond at the Si/SiO2 interface, or a defect nms into the oxide
 - A bound state: $\psi_T$ localized to an atom or two
 - An energy $E_T$ inside the silicon bandgap
 
@@ -934,83 +954,93 @@ would be forward biased, and protect the gate.
 
 In the MOSFET chapter we learned that the inversion layer is a thin two
 dimensional sheet underneath the gate, and that the probability density of where
-you'll find the electrons is given by the wave function. In the figure below we
-can see the wave function again. 
+you'll find the electrons  is the magnitude squared of the wave function,
+$\vert\psi\vert^2$, as seen in Figure 1.
+
+-->
+
+![inline](../media/mos_2deg_tikz.pdf)
+
+<!--pan_doc:
+
+<sub>Figure 1: The model of the inversion layer, how it usually is drawn.</sub>
+
+-->
+
+---
+
+<!--pan_doc:
 
 Although most of the electrons are away from the surface, there is a probability
 that they can jump to states inside the oxide, should there be a state to jump
 to. 
 
-The equation below describe the exponential decay of a wave function as it penetrates or tunnels into a potential energy barrier.
+The equation below describe the exponential decay of a wave function as it
+penetrates or tunnels into a potential energy barrier. 
 
-$$ \psi_{ch}(x) \propto e^{-\kappa x} \text{ in the oxide}, \quad \kappa = \frac{\sqrt{2 m_{ox}(\Phi_B - E)}}{\hbar} $$
+$$ \psi_{ch}(x) \propto e^{-\kappa x} \text{ in the oxide}, \quad \kappa =
+\frac{\sqrt{2 m_{ox}(\Phi_B - E)}}{\hbar} $$
+
+Thirty years ago, when I was studying electronics, I had a tendency to jump
+equations, and continue reading. It took me too long to understand that it's in
+the equations the real magic lies. As such, slow down with me, and let's review
+the previous equation. 
+
+The $x$ is the distance into the oxide. $\kappa$ is a scalar (a number),
+$m_{ox}$ is the effective electron mass (positive number, usually), $\Phi_B$ is an
+energy barrier, $E$ is the energy of the electron. $\hbar$ is the reduced
+Planck's constant. As such, it's only a bunch of numbers into an equation. If we
+insert those numbers, then we get
 
 $$ \Phi_B = 3.1 \text{ eV}, \quad m_{ox} \approx 0.5 m_0 \Rightarrow \kappa \approx 6.4 \text{ nm}^{-1} $$
 
--->
-
-
-
-![inline](../media/mos_2deg_tikz.pdf)
-
-<!--pan_doc:
-<sub>Figure 1: The inversion layer in depth, from the MOSFET chapter. The density is drawn as zero at the interface - the oxide forbids the electrons there - but forbids is too strong. A small tail leaks into the oxide</sub>
-
-Put the numbers in: with an effective mass in the oxide of half the
-free electron mass, $\kappa$ is 6.4 per nanometre. The probability
+The probability
 density goes as $\vert\psi\vert^2 \propto e^{-2\kappa x}$, and falls a
-decade every 0.18 nm. Small, but a trap one nanometre into the oxide
-still overlaps the channel.
+decade every 0.18 nm. In Figure 2 we can see how the log of probability is a
+linear function of distance into the oxide and how the probability of finding an
+electron decreases.
+
+In Figure 2 I've annotated the mean time for an electron to jump into a state,
+should there be one. The mean time equation below is from Paul Dirac [@dirac27], but often referred to as Fermi's golden rule.
 
 -->
-
----
-
-## Tunnelling sets the time constant
 
 ![inline fit](../media/rtsq_tunnel_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 2: Above: a trap in the oxide with its level near the Fermi level can swap an electron with the channel. Below: the channel electron density on a log axis. In the oxide it is a straight line, a decade every 0.18 nm, and the time constant of a trap is set by where on that line it sits</sub>
 
-An electron in the channel and an empty trap at depth $x_T$ are two
-states with almost the same energy, coupled through the overlap of
-their wave functions. The rate of hopping from one to the other is
-proportional to the channel density at the trap. Figure 2 shows the
-consequence: time constants that span microseconds to months, from
-traps a nanometre apart.
-
+<sub>Figure 2: The time constant for an electron to jump into a state, should a state exist. 
+</sub>
 -->
 
 ---
 
-## Fermi's golden rule (well, Dirac's really)
-
 <!--pan_doc: 
 
-The equation below is from Paul Dirac [@dirac27], but often referred to as Fermi's golden rule. 
-
-There are initial states ($\omega_ch$), final states ($\omega_T$) and Hamiltonian's (H'), and density of states $\rho(E)$ 
-and it's all confusing material. It's enough to know that yes, this thin describes the lifetime $\tau$ of and probability of transition per unit time.
+There is an initial state ($\psi_{ch}$), a final state ($\psi_T$), the
+perturbation ($H'$) that couples them, and the density of final states
+$\rho(E)$. The probability (magnitude squared of the new wavefuntion) is the previous
+equation, and we can see how it falls of with $\kappa$.
 
 -->
-
 
 $$ \frac{1}{\tau} = \frac{2\pi}{\hbar}\left\vert\langle\psi_T\vert H'\vert\psi_{ch}\rangle\right\vert^2 \rho(E) $$
 
 $$ \left\vert\langle\psi_T\vert H'\vert\psi_{ch}\rangle\right\vert^2 \propto e^{-2\kappa x_T} $$
 
-$$ \tau = \tau_0 e^{x_T/\lambda}, \quad \lambda = \frac{1}{2\kappa} \approx 0.08 \text{ nm} $$
-
+---
 
 <!--pan_doc:
-If we put the numbers in correct, then we can see from the table below that the lifetime has a huge variation with distance. 
+
+If we put the numbers in correctly, then we can see from the table below that the lifetime has a huge variation with distance. 
 Move the trap by 1 nanometer, and you change the lifetime by orders of magnitude. 
 
 -->
 
----
+$$ \tau = \tau_0 e^{x_T/\lambda}, \quad \lambda = \frac{1}{2\kappa} \approx 0.08 \text{ nm} $$
 
+
+---
 
 
 | Trap depth | $\tau$ ($\tau_0$ = 0.1 ns) |
@@ -1021,10 +1051,15 @@ Move the trap by 1 nanometer, and you change the lifetime by orders of magnitude
 | 3 nm       | 2 months                   |
 
 
-
 ---
 
-## The lattice must move
+## The jump 
+
+<!--pan_doc:
+
+
+
+-->
 
 ![inline](../media/rtsq_ccd_tikz.pdf)
 
@@ -1150,7 +1185,7 @@ test there is for a telegraph signal hiding in a noisy reading.
 
 ## Two states, one Lorentzian
 
-$$ R_x(\tau) = \Delta I^2 \frac{\tau_c\tau_e}{(\tau_c + \tau_e)^2} e^{-\vert\tau\vert/\tau_0}, \quad \frac{1}{\tau_0} = \frac{1}{\tau_c} + \frac{1}{\tau_e} $$
+$$ R_x(\tau) = \Delta I^2 \frac{\tau_c\tau_e}{(\tau_c + \tau_e)^2} e^{-\vert\tau\vert/\tau_{rts}}, \quad \frac{1}{\tau_{rts}} = \frac{1}{\tau_c} + \frac{1}{\tau_e} $$
 
 $$ S_x(f) = 4\int_0^\infty R_x(\tau)\cos(\omega\tau)d\tau = \frac{4\,\Delta I^2}{(\tau_c+\tau_e)\left[\left(\frac{1}{\tau_c}+\frac{1}{\tau_e}\right)^2 + (2\pi f)^2\right]} $$
 
@@ -1162,12 +1197,14 @@ random, with means $\tau_c$ and $\tau_e$. Since the trap has no memory
 of how long it has waited, the autocorrelation decays exponentially.
 Fourier transform it with the one-sided definition from the first part
 and you get a Lorentzian: flat below the corner
-$f_0 = 1/(2\pi\tau_0)$, falling as $1/f^2$ above it. Machlup worked it
+$f_0 = 1/(2\pi\tau_{rts})$, falling as $1/f^2$ above it. Machlup worked it
 out in 1954 [@machlup54].
 
 The factor $\tau_c\tau_e/(\tau_c+\tau_e)^2$ is the variance of a coin
 that lands full a fraction $f_T$ of the time, $f_T(1-f_T)$. It is
-largest when $E_T = E_F$ and the coin is fair.
+largest when the coin is fair, $\tau_c = \tau_e$. With $g = 2$ that is
+not at $E_T = E_F$, where the trap is full two thirds of the time, but at
+$E_T - E_F = kT\ln 2$.
 
 -->
 
@@ -1249,8 +1286,10 @@ $N_t = 4 \times 10^{17}$ cm$^{-3}$eV$^{-1}$ (sky130 nfet), $kT$ = 26 meV, $\lamb
 A trap is only noisy if its level is near $E_F$ and its time constant
 is inside the band you care about. Weighted by how noisy each one is,
 the energy window is $kT$ wide (we will meet that integral again). A
-decade of time constant is $\lambda\ln 10$ of depth, about a quarter
-of a nanometre. So count the traps in a slab that thick and $kT$ wide.
+decade of time constant is $\lambda\ln 10$ of depth. Here we use $\lambda$ =
+0.1 nm rather than our 0.08 nm, because that is what the simulator assumes, and
+the trap density below is read from the simulator's model. A decade is then
+about a quarter of a nanometre. So count the traps in a slab that thick and $kT$ wide.
 
 The trap density is in the model card too, if you know where to look.
 Read through Hung's model, the flicker noise parameter NOIA of sky130's
@@ -1323,7 +1362,7 @@ have given $-1763$ ppm. The supply is less than about 2 % of the step.
 
 ![inline fit](../media/jnwtt_trap_long_dwell_tikz.pdf)
 
-$$ \tau_0 = \left(\frac{1}{3.7 \text{ s}} + \frac{1}{1.4 \text{ s}}\right)^{-1} = 1.0 \text{ s}, \quad f_0 = \frac{1}{2\pi\tau_0} = 0.15 \text{ Hz} $$
+$$ \tau_{rts} = \left(\frac{1}{3.7 \text{ s}} + \frac{1}{1.4 \text{ s}}\right)^{-1} = 1.0 \text{ s}, \quad f_0 = \frac{1}{2\pi\tau_{rts}} = 0.15 \text{ Hz} $$
 
 <!--pan_doc:
 <sub>Figure 9: Two hours of GR06 at about 31 °C, cut into 2797 visits to the two levels. The fraction of visits that lasted longer than $t$ falls as a straight line on a log axis, over three decades - an exponential. The dashed lines are exponentials with the measured means, not fits</sub>
@@ -1408,7 +1447,8 @@ care about the supply.
 The chamber sweep of the measurement chapter has the temperature
 column. The fractional step falls from about 2500 ppm at 5 °C to
 1750 ppm at 45 °C - faster than $1/T$, and the points scatter, but it
-falls. That points at the current path. Above 50 °C the two levels
+falls. That points at the current path. The two-hour run at 31 °C gave
+1760 ppm, below the trend, which shows how large the scatter is. Above 50 °C the two levels
 merge into the noise and the step estimate is biased low, so those
 points are left out.
 
@@ -1438,7 +1478,7 @@ Spread the traps evenly in depth. Each one contributes a Lorentzian,
 $\tau/(1+\omega^2\tau^2)$. Since $\tau$ is exponential in depth, an even
 spread in depth is an even spread in $\ln\tau$: as many traps per
 decade of time constant at a microsecond as at a second. Add up the
-Lorentzians, and the sum is exactly $1/f$ between the slowest and the
+Lorentzians, and the sum is $1/f$ between the slowest and the
 fastest trap.
 
 This is McWhorter's model [@mcwhorter57]. It needs nothing exotic -
@@ -1489,8 +1529,9 @@ has more traps, proportional to $WL$, but each step in $V_T$ shrinks as
 $1/WL$, and power goes as the step squared.
 
 That is why flicker noise falls with gate area and nothing else in the
-hand formula, and why a PMOS, with its holes a little further from the
-interface, is often quieter.
+hand formula, and why a PMOS is often quieter: holes see a higher barrier
+into the oxide, about 4.5 eV against 3.1 eV for electrons, so their tail is
+shorter and fewer traps are in reach.
 
 -->
 
@@ -1516,8 +1557,8 @@ constant $10^{10}$ in the denominator is not a fudge: it is the
 tunnelling attenuation coefficient, $1/\lambda$ in metres, so the
 simulator assumes $\lambda$ = 0.1 nm, close to our 0.08 nm. The $kT$
 is the Fermi-Dirac window. And NOIA, the parameter the foundry fits to
-measured noise, is the trap density $N_t$ in J$^{-1}$m$^{-3}$ - divide by
-the electron charge to get eV.
+measured noise, is the trap density $N_t$ in J$^{-1}$m$^{-3}$ - multiply by
+the electron charge, $1.602 \times 10^{-19}$ J/eV, to get eV$^{-1}$m$^{-3}$.
 
 EF is the exponent of $f$. The pfet's is 1, McWhorter's ideal. The
 nfet's is 0.84: its spectrum falls slower than $1/f$, so it has more
@@ -1563,7 +1604,7 @@ Friis' original, short and still the clearest statement of why the first stage d
 
 Chapter-length treatments of circuit noise, either of which will do [@razavi] [@johns]
 
-The random walk that thermal noise is made of, from the source [@einstein14], and thermal noise from Planck, in the original [@nyquist28]
+The autocorrelation and the spectral density, from the source [@einstein14], and thermal noise from Planck, in the original [@nyquist28]
 
 The review of individual traps in MOSFETs, and the place to start [@kirton89]
 

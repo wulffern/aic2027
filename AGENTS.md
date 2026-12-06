@@ -74,6 +74,7 @@ python3 py/lecture.py latex --no-append lectures/l01_intro.md
 make jstart   # Runs Jekyll in Docker on port 3002 (http://localhost:3002)
 make jbook    # Book site (docs-book/) in Docker on port 3003 (http://localhost:3003)
 make jbook-update FNAME=lr0_noise   # Rebuild one post and deck, refresh docs-book/
+make jbook-tikz FNAME=mos_2deg      # Rebuild one TikZ figure, copy it into docs-book/
 ```
 `make jbook` runs `py/mkbooksite.py` once at startup, and Jekyll watches
 `docs-book/`, not `docs/_posts/`. A rebuilt post shows up only after
@@ -83,6 +84,12 @@ and every deck. The slides need the `markdown` package (see Slide decks).
 Do not pass `FILES=` to it: `mkbooksite.py` reads the chapter list from
 `make print-files`, and the override would shrink the book to those
 chapters.
+
+`jbook-tikz` is the quick path for a figure a lecture already uses: it
+rebuilds the PDF and SVG and copies both into `docs/assets/media/` and
+`docs-book/assets/media/`, with no post or `mkbooksite.py` run. A
+LaTeX error prints the end of `tikz/build/jbook-tikz.log`. The SVG
+needs `pdf2svg`, `dvisvgm` with `mutool`, or `pdftocairo`.
 
 ### Text edition (for AI readers)
 ```sh

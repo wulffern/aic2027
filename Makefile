@@ -10,7 +10,7 @@ ifneq ($(wildcard /pyenv/bin/.*),)
 	PYTHON=/pyenv/bin/python3
 endif
 
-.PHONY:  plots plots-one plots-data slides slides-one slides-parallel marp marp-one version tikz tikz-one tikz-check tikz-preview preview print-tikz figures prepare-docs standalone-one standalone-list book-pdf book-epub print-files examples check texts texts-parallel llms jbook-update
+.PHONY:  plots plots-one plots-data slides slides-one slides-parallel marp marp-one version tikz tikz-one tikz-check tikz-preview preview print-tikz figures prepare-docs standalone-one standalone-list book-pdf book-epub print-files examples check texts texts-parallel llms jbook-update jbook-tikz
 
 #	lr0_logic \
 
@@ -199,6 +199,28 @@ else
 	@${MAKE} --no-print-directory slides-parallel
 endif
 	${PYTHON} py/mkbooksite.py
+
+# Rebuild one TikZ figure and drop it into the running book site:
+#   make jbook-tikz FNAME=mos_2deg     (also l13/pdpu or tikz/mos_2deg.tex)
+# The posts already link the figure's SVG, so only the file is copied;
+# Jekyll picks it up. The old SVG is removed first, so a failed
+# conversion (needs pdf2svg, dvisvgm with mutool, or pdftocairo) stops
+# here instead of leaving a stale figure. A figure a lecture does not
+# use yet needs `make jbook-update FNAME=<lecture>` instead.
+jbook-tikz:
+	@test -n "${FNAME}" || (echo "Usage: make jbook-tikz FNAME=mos_2deg"; exit 1)
+	@set -e; \
+	n="${FNAME}"; if [ -f "$$n" ]; then f="$$n"; else f="tikz/$${n%.tex}.tex"; fi; \
+	test -f "$$f" || { echo "No TikZ source $$f"; exit 1; }; \
+	rel=$${f#tikz/}; rel=$${rel%.tex}; \
+	rm -f "media/$${rel}_tikz.svg"; \
+	mkdir -p tikz/build; log=tikz/build/jbook-tikz.log; \
+	${MAKE} --no-print-directory tikz-one FNAME="$$f" > $$log 2>&1 || { tail -25 $$log; exit 1; }; \
+	test -s "media/$${rel}_tikz.svg" || { echo "No SVG made for $$rel: check pdf2svg, dvisvgm + mutool or pdftocairo"; exit 1; }; \
+	for d in docs/assets/media docs-book/assets/media; do \
+		mkdir -p $$d; cp "media/$${rel}_tikz.svg" "media/$${rel}_tikz.pdf" $$d/; \
+	done; \
+	echo "Updated $$(basename $$rel)_tikz.svg in docs/ and docs-book/"
 
 # ---------------------------------------------------------------------------
 # Text edition (see py/mkllms.py)
