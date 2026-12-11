@@ -142,7 +142,7 @@ make help          # what it detected (OS, version), and the steps
 make requirements  # packages from apt or Homebrew
 make tt            # macOS and Ubuntu 24.04 only: tcl/tk
 make tools         # magic, netgen, xschem, ngspice, iverilog, yosys
-make simulators    # OpenVAF, ADMS, Trilinos and Xyce, about an hour
+make simulators    # OpenVAF, ADMS, Trilinos and Xyce, the slowest step
 make pdk           # sky130A and ihp-sg13g2, a minute
 make ihp_models    # compile the IHP Verilog-A models for ngspice and Xyce
 make doctor        # list what is installed
