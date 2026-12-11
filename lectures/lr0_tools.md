@@ -10,7 +10,7 @@ date: 2025-10-25
 
 <!--pan_doc:
 
-**Keywords:** WSL, Git, AICEX, ngspice, xschem, Magic, cicconf, cicsim, cicwave, cicpy
+**Keywords:** WSL, Git, AICEX, ngspice, Xyce, OpenVAF, xschem, Magic, ciel, SKY130, IHP SG13G2, cicconf, cicsim, cicwave, cicpy
 
 -->
 
@@ -22,24 +22,31 @@ should still be able to guide you <https://youtu.be/DRppsdjo2Rc?si=x8cJsa1lpncvS
 
 <iframe width="400" height="315" src="https://www.youtube.com/embed/DRppsdjo2Rc" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
 
-For the analog toolchain we need some tools, and a process design kit (PDK).
+For the analog toolchain we need some tools, and two process design kits (PDKs).
 
-- [Skywater 130nm PDK](https://github.com/google/skywater-pdk). I use [open_pdks](https://github.com/RTimothyEdwards/open_pdks) to install the PDK
-- [Magic VLSI](https://github.com/RTimothyEdwards/magic) for layout (Version 8.3 revision 541)
-- [ngspice](https://git.code.sf.net/p/ngspice/ngspice) for simulation (version 45.2)
-- [netgen](https://github.com/RTimothyEdwards/netgen.git) for LVS (1.5.295)
-- [xschem](https://github.com/StefanSchippers/xschem) (3.4.8RC)
-- [verilator](https://www.veripool.org/verilator/) (5.034)
+- [SkyWater 130 nm](https://github.com/google/skywater-pdk) and [IHP SG13G2 130 nm BiCMOS](https://github.com/IHP-GmbH/IHP-Open-PDK), installed with [ciel](https://github.com/fossi-foundation/ciel)
+- [Magic VLSI](https://github.com/RTimothyEdwards/magic) for layout (8.3.714)
+- [ngspice](https://git.code.sf.net/p/ngspice/ngspice) for simulation (47)
+- [Xyce](https://github.com/Xyce/Xyce) for simulation (7.10, built on Trilinos 14.4)
+- [OpenVAF-Reloaded](https://github.com/OpenVAF/OpenVAF-Reloaded) compiles the IHP Verilog-A models for ngspice (24.0.2)
+- [netgen](https://github.com/RTimothyEdwards/netgen.git) for LVS (1.5.336)
+- [xschem](https://github.com/StefanSchippers/xschem) for schematics (3.4.8RC)
+- [iverilog](https://github.com/steveicarus/iverilog) (13) and [yosys](https://github.com/YosysHQ/yosys) (0.71) for digital
+- [verilator](https://www.veripool.org/verilator/), from apt or Homebrew
 - python > 3.10
 
-The tools are not that big, but the PDK is huge, so you need to have about 50 GB
-disk space available. 
+The versions live in one place, the top of `aicex/tests/Makefile`.
+
+You need about 10 GB of free disk. ciel downloads each PDK prebuilt, about 1 GB
+each, where building them with open_pdks took hours and close to 50 GB.
+
+The install is tested on macOS, Ubuntu 24.04 and Ubuntu 26.04.
 
 ## Setup WSL (Applicable for Windows users)
 
-Install a Linux distribution such as Ubuntu 24.04 LTS by running the following command in PowerShell on Windows and follow the instructions.
+Install a Linux distribution such as Ubuntu 26.04 LTS by running the following command in PowerShell on Windows and follow the instructions.
 ```bash
-wsl --install -d Ubuntu-24.04
+wsl --install -d Ubuntu-26.04
 ```
 
 When you have installed the Linux distribution and  signed into it, install make
@@ -96,15 +103,14 @@ export LD_LIBRARY_PATH=/opt/eda/lib
 export PATH=/opt/eda/bin:$HOME/.local/bin:$PATH
 ```
 
-## On systems with python3 > 3.12
+## Install a python environment
 
-On newer systems it's not trivial to install python packages because python is
-externally managed. As such, we need to install a python environment.
+Newer systems refuse `pip install` into the system python, because it is
+externally managed. So we install the python packages into our own environment.
 
 ```bash 
-#- Find a package similar to name below
 sudo apt-get update
-sudo apt install python3.12-venv
+sudo apt install python3-venv
 sudo mkdir /opt
 sudo mkdir /opt/eda
 sudo mkdir /opt/eda/python3
@@ -126,67 +132,65 @@ Make sure you load the settings before you proceed
 ```bash
 source ~/.bashrc
 ```
-Hopefully the commands below work, if not, then try again, or try to understand
-what fails. There is no point in continuing if one command fails. 
 
+Everything installs from one Makefile. Run the steps in order, and stop at the
+first one that fails. There is no point in continuing past an error.
 
 ```bash
 cd aicex/tests/
-make requirements
-make tt
+make help          # what it detected (OS, version), and the steps
+make requirements  # packages from apt or Homebrew
+make tt            # macOS and Ubuntu 24.04 only: tcl/tk
+make tools         # magic, netgen, xschem, ngspice, iverilog, yosys
+make simulators    # OpenVAF, ADMS, Trilinos and Xyce, about an hour
+make pdk           # sky130A and ihp-sg13g2, a minute
+make ihp_models    # compile the IHP Verilog-A models for ngspice and Xyce
+make doctor        # list what is installed
+make check         # simulate
 ```
 
-On a mac, you probably need to add bison to the path
+`make check` simulates one transistor in each PDK, and the IHP transistor in
+both ngspice and Xyce. It ends with `All simulation checks passed` when the
+install works.
+
+Each tool can also be built alone, for example
+`make ngspice_compile ngspice_install`. The install steps write to `/opt/eda`
+with `sudo`. To stop the password prompts on your own machine, make the folder
+yours once:
 
 ```bash
-export PATH="/opt/homebrew/opt/bison/bin:$PATH"
+sudo chown -R $USER /opt/eda
 ```
 
-I've split the install of each of the tools. It's possible to run the commented
-out lines instead, but they often fail
+If a step fails, read `aicex/tests/AGENTS.md`. It lists the known failures and
+their fixes, and it is written so you can hand it to an AI agent with the error.
 
-```bash
-#make eda_compile
-#sudo make eda_install
-make magic_compile  magic_install
-make netgen_compile netgen_install
-make xschem_compile xschem_install
-make iverilog_compile iverilog_install
-make ngspice_compile # Sometimes fails
-make ngspice_compile ngspice_install
-```
-
-For later versions of ngspice, they have modified the build system, so you may
-have to run 
-
-```
-make ngspice2_compile
-make ngspice2_install
-```
-
-
-
-On Mac, do 
+Install the python packages into the environment
 
 ```bash 
-brew install yosys verilator
-```
-
-On Linux, do 
-
-``` bash 
-make yosys_compile yosys_install
-``` 
-
-On all, do
-
-```bash 
-python3 -m ensurepip --default-pip
-
 python3 -m pip install matplotlib numpy click svgwrite \
     pyyaml pandas tabulate wheel setuptools tikzplotlib
-source install_open_pdk.sh
 ```
+
+## Use the IHP PDK
+
+ngspice loads the compiled IHP models from a `.spiceinit`. Copy IHP's into the
+folder where you simulate
+
+```bash
+cp $PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/.spiceinit .
+```
+
+Xyce loads them as plugins instead
+
+```bash
+Xyce -plugin $PDK_ROOT/ihp-sg13g2/libs.tech/xyce/plugins/Xyce_Plugin_PSP103_VA.so tb.cir
+```
+
+The IHP xschem examples in `$PDK_ROOT/ihp-sg13g2/libs.tech/xschem` expect
+`export PDK=ihp-sg13g2` in your `~/.bashrc`.
+
+Pictures by Carsten, Written by model, Approved by Carsten
 
 ## Install cicconf 
 
@@ -293,8 +297,9 @@ The one-page version of this chapter:
 
 -->
 
-- The whole flow is open source: xschem, ngspice, magic, netgen, and the cic tools on top
-- Everything installs from scripts, and the docs and video walk the setup end to end
+- The whole flow is open source: xschem, ngspice, Xyce, magic, netgen, and the cic tools on top
+- Everything installs from one Makefile in `aicex/tests`, and `make check` proves it with a simulation
+- Two PDKs, SKY130 and IHP SG13G2, come prebuilt through ciel in about 2 GB
 - If the tools do not run, nothing else in this course happens - do this first, and ask early when stuck
 
 ---
@@ -303,7 +308,7 @@ The one-page version of this chapter:
 
 <!--pan_doc:
 
-Each tool documents itself well: xschem, ngspice, magic, netgen and the SKY130 PDK
+Each tool documents itself well: xschem, ngspice, Xyce, magic, netgen, and the SKY130 and IHP PDKs
 
 The tools chapter later in this book covers the cic layer built on top of them
 
