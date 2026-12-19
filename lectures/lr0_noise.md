@@ -954,7 +954,7 @@ would be forward biased, and protects the gate.
 
 In the MOSFET chapter we learned that the inversion layer is a thin two
 dimensional sheet underneath the gate, and that the probability density of where
-you'll find the electrons  is the magnitude squared of the wave function,
+you'll find the electrons is the magnitude squared of the wave function,
 $\vert\psi\vert^2$, as seen in Figure 1.
 
 -->
@@ -987,16 +987,21 @@ the equations the real magic lies. As such, slow down with me, and let's review
 the previous equation. 
 
 The $x$ is the distance into the oxide. $\kappa$ is a scalar (a number),
-$m_{ox}$ is the effective electron mass (positive number, usually), $\Phi_B$ is an
+$m_{ox}$ is the effective electron mass (positive real number, usually), $\Phi_B$ is an
 energy barrier, $E$ is the energy of the electron. $\hbar$ is the reduced
-Planck's constant. As such, it's only a bunch of numbers into an equation. If we
-insert those numbers, then we get
+Planck's constant. 
+
+With some numbers,
 
 $$ \Phi_B = 3.1 \text{ eV}, \quad m_{ox} \approx 0.5 m_0 \Rightarrow \kappa \approx 6.4 \text{ nm}^{-1} $$
 
-The probability
-density goes as $\vert\psi\vert^2 \propto e^{-2\kappa x}$, and falls a
-decade every 0.18 nm. In Figure 2 we can see how the log of probability is a
+the equation simplifies to 
+
+$$\vert\psi\vert^2 \propto e^{-2\kappa x} = e^{-12.8 x}$$
+
+and the probability of finding an electron drops a decade every 0.18 nm. 
+
+In Figure 2 we can see how the log of probability is a
 linear function of distance into the oxide and how the probability of finding an
 electron decreases.
 
