@@ -10,7 +10,7 @@ date: 2025-10-25
 
 <!--pan_doc:
 
-**Keywords:** WSL, Git, AICEX, ngspice, Xyce, OpenVAF, xschem, Magic, ciel, SKY130, IHP SG13G2, cicconf, cicsim, cicwave, cicpy
+**Keywords:** WSL, Git, AICEX, ngspice, xschem, Magic, ciel, SKY130, cicconf, cicsim, cicwave, cicpy
 
 -->
 
@@ -22,23 +22,22 @@ should still be able to guide you <https://youtu.be/DRppsdjo2Rc?si=x8cJsa1lpncvS
 
 <iframe width="400" height="315" src="https://www.youtube.com/embed/DRppsdjo2Rc" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
 
-For the analog toolchain we need some tools, and two process design kits (PDKs).
+For the analog toolchain we need some tools, and a process design kit (PDK).
 
-- [SkyWater 130 nm](https://github.com/google/skywater-pdk) and [IHP SG13G2 130 nm BiCMOS](https://github.com/IHP-GmbH/IHP-Open-PDK), installed with [ciel](https://github.com/fossi-foundation/ciel)
+- [SkyWater 130 nm PDK](https://github.com/google/skywater-pdk), installed with [ciel](https://github.com/fossi-foundation/ciel)
 - [Magic VLSI](https://github.com/RTimothyEdwards/magic) for layout (8.3.714)
 - [ngspice](https://git.code.sf.net/p/ngspice/ngspice) for simulation (47)
-- [Xyce](https://github.com/Xyce/Xyce) for simulation (7.10, built on Trilinos 14.4)
-- [OpenVAF-Reloaded](https://github.com/OpenVAF/OpenVAF-Reloaded) compiles the IHP Verilog-A models for ngspice (24.0.2)
 - [netgen](https://github.com/RTimothyEdwards/netgen.git) for LVS (1.5.336)
 - [xschem](https://github.com/StefanSchippers/xschem) for schematics (3.4.8RC)
 - [iverilog](https://github.com/steveicarus/iverilog) (13) and [yosys](https://github.com/YosysHQ/yosys) (0.71) for digital
 - [verilator](https://www.veripool.org/verilator/), from apt or Homebrew
 - python > 3.10
 
-The versions live in one place, the top of `aicex/tests/Makefile`.
+That is all the course needs. The versions live in one place, the top of
+`aicex/tests/Makefile`.
 
-You need about 10 GB of free disk. ciel downloads each PDK prebuilt, about 1 GB
-each, where building them with open_pdks took hours and close to 50 GB.
+You need about 5 GB of free disk. ciel downloads the PDK prebuilt, about 1 GB,
+where building it with open_pdks took hours and close to 50 GB.
 
 The install is tested on macOS, Ubuntu 24.04 and Ubuntu 26.04.
 
@@ -142,16 +141,13 @@ make help          # what it detected (OS, version), and the steps
 make requirements  # packages from apt or Homebrew
 make tt            # macOS and Ubuntu 24.04 only: tcl/tk
 make tools         # magic, netgen, xschem, ngspice, iverilog, yosys
-make simulators    # OpenVAF, ADMS, Trilinos and Xyce, the slowest step
-make pdk           # sky130A and ihp-sg13g2, a minute
-make ihp_models    # compile the IHP Verilog-A models for ngspice and Xyce
+make pdk           # the sky130A PDK, under a minute
 make doctor        # list what is installed
 make check         # simulate
 ```
 
-`make check` simulates one transistor in each PDK, and the IHP transistor in
-both ngspice and Xyce. It ends with `All simulation checks passed` when the
-install works.
+`make check` simulates a sky130 transistor in ngspice. It ends with
+`All simulation checks passed` when the install works.
 
 Each tool can also be built alone, for example
 `make ngspice_compile ngspice_install`. The install steps write to `/opt/eda`
@@ -172,7 +168,20 @@ python3 -m pip install matplotlib numpy click svgwrite \
     pyyaml pandas tabulate wheel setuptools tikzplotlib
 ```
 
-## Use the IHP PDK
+## Optional: IHP SG13G2, OpenVAF and Xyce
+
+You do not need these for the course. They add a second open PDK,
+[IHP SG13G2 130 nm BiCMOS](https://github.com/IHP-GmbH/IHP-Open-PDK), and a
+second simulator, [Xyce](https://github.com/Xyce/Xyce) (7.10).
+[OpenVAF-Reloaded](https://github.com/OpenVAF/OpenVAF-Reloaded) (24.0.2)
+compiles the IHP Verilog-A transistor models so ngspice can load them.
+
+```bash
+cd aicex/tests/
+make simulators    # OpenVAF, ADMS, Trilinos and Xyce, the slowest step
+make ihp           # the IHP PDK, then compile its models
+make check         # now also simulates the IHP transistor in ngspice and Xyce
+```
 
 ngspice loads the compiled IHP models from a `.spiceinit`. Copy IHP's into the
 folder where you simulate
@@ -297,9 +306,9 @@ The one-page version of this chapter:
 
 -->
 
-- The whole flow is open source: xschem, ngspice, Xyce, magic, netgen, and the cic tools on top
+- The whole flow is open source: xschem, ngspice, magic, netgen, and the cic tools on top
 - Everything installs from one Makefile in `aicex/tests`, and `make check` proves it with a simulation
-- Two PDKs, SKY130 and IHP SG13G2, come prebuilt through ciel in about 2 GB
+- The SKY130 PDK comes prebuilt through ciel in about 1 GB; IHP SG13G2 and Xyce are optional extras
 - If the tools do not run, nothing else in this course happens - do this first, and ask early when stuck
 
 ---
@@ -308,7 +317,7 @@ The one-page version of this chapter:
 
 <!--pan_doc:
 
-Each tool documents itself well: xschem, ngspice, Xyce, magic, netgen, and the SKY130 and IHP PDKs
+Each tool documents itself well: xschem, ngspice, magic, netgen and the SKY130 PDK
 
 The tools chapter later in this book covers the cic layer built on top of them
 
