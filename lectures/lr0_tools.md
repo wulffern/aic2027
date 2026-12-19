@@ -10,7 +10,7 @@ date: 2025-10-25
 
 <!--pan_doc:
 
-**Keywords:** WSL, Git, AICEX, ngspice, xschem, Magic, ciel, SKY130, cicconf, cicsim, cicwave, cicpy
+**Keywords:** WSL, Git, AICEX, ngspice, xschem, Magic, LibreLane, OpenROAD, ciel, SKY130, cicconf, cicsim, cicwave, cicpy
 
 -->
 
@@ -19,6 +19,9 @@ date: 2025-10-25
 I would strongly recommend that you install all tools locally on your system.
 There is a video that describes the install procedure. It's a few years old, but
 should still be able to guide you <https://youtu.be/DRppsdjo2Rc?si=x8cJsa1lpncvSFmu>.
+
+> NOTE: These days I'd strongly recommend some agent help. Go into the `aicex/tests` directory, start a agent (claude, codex, agent, etc)
+and say "Install the tools"
 
 <iframe width="400" height="315" src="https://www.youtube.com/embed/DRppsdjo2Rc" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
 
@@ -31,13 +34,17 @@ For the analog toolchain we need some tools, and a process design kit (PDK).
 - [xschem](https://github.com/StefanSchippers/xschem) for schematics (3.4.8RC)
 - [iverilog](https://github.com/steveicarus/iverilog) (13) and [yosys](https://github.com/YosysHQ/yosys) (0.71) for digital
 - [verilator](https://www.veripool.org/verilator/), from apt or Homebrew
+- [LibreLane](https://github.com/librelane/librelane) (3.0.19) takes RTL to GDS,
+  with [OpenROAD](https://github.com/The-OpenROAD-Project/OpenROAD) for place and
+  route and [KLayout](https://www.klayout.de/) for the GDS
 - python > 3.10
 
 That is all the course needs. The versions live in one place, the top of
 `aicex/tests/Makefile`.
 
-You need about 5 GB of free disk. ciel downloads the PDK prebuilt, about 1 GB,
-where building it with open_pdks took hours and close to 50 GB.
+You need about 15 GB of free disk. ciel downloads the PDK prebuilt, about 2 GB.
+The OpenROAD build that LibreLane needs takes about 4 GB in `aicex/tests`, and
+you can delete it after `make librelane`.
 
 The install is tested on macOS, Ubuntu 24.04 and Ubuntu 26.04.
 
@@ -142,12 +149,18 @@ make requirements  # packages from apt or Homebrew
 make tt            # macOS and Ubuntu 24.04 only: tcl/tk
 make tools         # magic, netgen, xschem, ngspice, iverilog, yosys
 make pdk           # the sky130A PDK, under a minute
+make librelane     # OpenROAD, KLayout and LibreLane, the slowest step
 make doctor        # list what is installed
-make check         # simulate
+make check         # simulate, and run LibreLane
 ```
 
-`make check` simulates a sky130 transistor in ngspice. It ends with
-`All simulation checks passed` when the install works.
+`make check` simulates a sky130 transistor in ngspice, then takes LibreLane's
+small example from RTL to GDS. It ends with `PASS librelane` when the install
+works.
+
+LibreLane runs natively, without Nix or Docker. The scripts in the IPs call it
+as `openlane --manual-pdk ... --pdk sky130A config.json`. Keep `--manual-pdk`,
+so LibreLane uses the PDK you installed instead of fetching its own.
 
 Each tool can also be built alone, for example
 `make ngspice_compile ngspice_install`. The install steps write to `/opt/eda`
@@ -168,42 +181,11 @@ python3 -m pip install matplotlib numpy click svgwrite \
     pyyaml pandas tabulate wheel setuptools tikzplotlib
 ```
 
-## Optional: IHP SG13G2, OpenVAF and Xyce
 
-You do not need these for the course. They add a second open PDK,
-[IHP SG13G2 130 nm BiCMOS](https://github.com/IHP-GmbH/IHP-Open-PDK), and a
-second simulator, [Xyce](https://github.com/Xyce/Xyce) (7.10).
-[OpenVAF-Reloaded](https://github.com/OpenVAF/OpenVAF-Reloaded) (24.0.2)
-compiles the IHP Verilog-A transistor models so ngspice can load them.
-
-```bash
-cd aicex/tests/
-make simulators    # OpenVAF, ADMS, Trilinos and Xyce, the slowest step
-make ihp           # the IHP PDK, then compile its models
-make check         # now also simulates the IHP transistor in ngspice and Xyce
-```
-
-ngspice loads the compiled IHP models from a `.spiceinit`. Copy IHP's into the
-folder where you simulate
-
-```bash
-cp $PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/.spiceinit .
-```
-
-Xyce loads them as plugins instead
-
-```bash
-Xyce -plugin $PDK_ROOT/ihp-sg13g2/libs.tech/xyce/plugins/Xyce_Plugin_PSP103_VA.so tb.cir
-```
-
-The IHP xschem examples in `$PDK_ROOT/ihp-sg13g2/libs.tech/xschem` expect
-`export PDK=ihp-sg13g2` in your `~/.bashrc`.
-
-Pictures by Carsten, Written by model, Approved by Carsten
 
 ## Install cicconf 
 
-cIcConf is used for configuration. How the IPs are connected, and what version
+cicconf is used for configuration. How the IPs are connected, and what version
 of IPs to get. 
 
 ``` bash
@@ -224,7 +206,7 @@ cd ../..
 
 ## Install cicsim
 
-cIcSim is used for simulation orchestration. 
+cicsim is used for simulation orchestration. 
 
 ``` bash
 cd aicex/ip/cicsim
@@ -237,7 +219,7 @@ cd ../..
 
 ## Install cicwave
 
-cIcWave is the waveform viewer.
+cicwave is the waveform viewer.
 
 ``` bash
 cd aicex/ip/cicwave
@@ -249,7 +231,7 @@ cd ../..
 
 ## Install cicpy
 
-CicPy is used to generate layout
+cicpy is used to generate layout
 
 ``` bash
 cd aicex/ip/cicpy 
@@ -297,6 +279,37 @@ xschem -b ../design/SUN_SAR9B_SKY130NM/SUNSAR_SAR9B_CV.sch &
 
 ---
 
+## Optional: IHP SG13G2, OpenVAF and Xyce
+
+You do not need these for the course. They add a second open PDK,
+[IHP SG13G2 130 nm BiCMOS](https://github.com/IHP-GmbH/IHP-Open-PDK), and a
+second simulator, [Xyce](https://github.com/Xyce/Xyce) (7.10).
+[OpenVAF-Reloaded](https://github.com/OpenVAF/OpenVAF-Reloaded) (24.0.2)
+compiles the IHP Verilog-A transistor models so ngspice can load them.
+
+```bash
+cd aicex/tests/
+make simulators    # OpenVAF, ADMS, Trilinos and Xyce, the slowest step
+make ihp           # the IHP PDK, then compile its models
+make check         # now also simulates the IHP transistor in ngspice and Xyce
+```
+
+ngspice loads the compiled IHP models from a `.spiceinit`. Copy IHP's into the
+folder where you simulate
+
+```bash
+cp $PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/.spiceinit .
+```
+
+Xyce loads them as plugins instead
+
+```bash
+Xyce -plugin $PDK_ROOT/ihp-sg13g2/libs.tech/xyce/plugins/Xyce_Plugin_PSP103_VA.so tb.cir
+```
+
+The IHP xschem examples in `$PDK_ROOT/ihp-sg13g2/libs.tech/xschem` expect
+`export PDK=ihp-sg13g2` in your `~/.bashrc`.
+
 ---
 
 # Summary
@@ -306,10 +319,9 @@ The one-page version of this chapter:
 
 -->
 
-- The whole flow is open source: xschem, ngspice, magic, netgen, and the cic tools on top
+- The whole flow is open source: xschem, ngspice, magic, netgen, LibreLane, and the cic tools on top
 - Everything installs from one Makefile in `aicex/tests`, and `make check` proves it with a simulation
-- The SKY130 PDK comes prebuilt through ciel in about 1 GB; IHP SG13G2 and Xyce are optional extras
-- If the tools do not run, nothing else in this course happens - do this first, and ask early when stuck
+- The SKY130 PDK comes prebuilt through ciel in about 2 GB; IHP SG13G2 and Xyce are optional extras
 
 ---
 
