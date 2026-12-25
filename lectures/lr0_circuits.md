@@ -46,14 +46,14 @@ These transistors come from a standard transistor library I've made, and that ca
 
 -->
 
-![left fit](https://analogicus.github.io/jnw_atr_sky130A/assets/JNWATR_PCH_2C1F2.svg)
+![left fit](../media/JNWATR_PCH_2C1F2.svg)
 
 
 <!--pan_doc: 
 <sub>Figure 1: JNWATR_PCH_2C1F2 transistor </sub> 
 -->
 
-![right fit](https://analogicus.github.io/jnw_atr_sky130A/assets/JNWATR_PCH_2C5F0.svg)
+![right fit](../media/JNWATR_PCH_2C5F0.svg)
 
 <!--pan_doc: 
 <sub>Figure 2: JNWATR_PCH_2C5F0 transistor </sub> 

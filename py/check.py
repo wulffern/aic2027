@@ -12,6 +12,8 @@ problem found, so CI fails the push instead of the site shipping it:
  5. generated posts (docs/_posts) contain no leftover Deckset directives
     and no duplicate/undefined footnotes -- skipped with a note if the posts
     have not been generated
+ 6. no character that pdflatex cannot set. The book build used to be the
+    first to notice, several minutes after the push
 
 Run as: python3 py/check.py   (from the repo root, same as py/lecture.py)
 """
@@ -22,6 +24,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figtext  # noqa: E402
@@ -147,6 +150,42 @@ def check_posts():
             err(f"{path}: footnote [^{k}] referenced but never defined")
 
 
+#- What LaTeX sets without help: ASCII, Latin letters and signs, and the
+#  dashes, quotes, bullet and ellipsis. pdf/unicode.tex adds the rest.
+LATEX_KNOWN = (set(range(0x80)) | set(range(0xA0, 0x100))
+               | {ord(c) for c in "ıŁłŒœŠšŸŽžĆćČčĐđĘęĞğİĄąŃńŘřŚśŞşŻż"}
+               | {0x2013, 0x2014, 0x2018, 0x2019, 0x201A, 0x201C, 0x201D,
+                  0x201E, 0x2020, 0x2021, 0x2022, 0x2026, 0x2030, 0x20AC,
+                  0x2122})
+
+
+def _blank(m):
+    """Drop a comment but keep its newlines, so line numbers still hold."""
+    return "\n" * m.group(0).count("\n")
+
+
+def check_unicode(files):
+    known = LATEX_KNOWN | {
+        int(h, 16) for h in re.findall(r"^\\DeclareUnicodeCharacter\{(\w+)\}",
+                                       open("pdf/unicode.tex").read(), re.M)}
+    for path in [f"lectures/{f}.md" for f in files] + ["pdf/aic.bib"]:
+        if not os.path.exists(path):
+            continue
+        text = open(path).read()
+        if path.endswith(".md"):
+            #- pan_doc and pan_latex blocks reach the book, other comments
+            #  do not. Unwrap the first kind before dropping the second.
+            text = re.sub(r"<!--\s*pan_(?:doc|latex):(.*?)-->", r"\1", text,
+                          flags=re.S)
+            text = re.sub(r"<!--.*?-->", _blank, text, flags=re.S)
+        for nr, line in enumerate(text.split("\n"), 1):
+            for c in sorted(set(line)):
+                if ord(c) not in known:
+                    err(f"{path}:{nr}: LaTeX cannot set U+{ord(c):04X} "
+                        f"{unicodedata.name(c, 'unnamed')} '{c}', write it as "
+                        "LaTeX or add it to pdf/unicode.tex")
+
+
 def report_figtext(files):
     """How much of the text edition still has no figure description.
 
@@ -182,6 +221,7 @@ def main():
     check_lectures(files)
     check_coverage(files)
     check_posts()
+    check_unicode(files)
     report_figtext(files)
     if errors:
         print(f"\n{len(errors)} problem(s) found")

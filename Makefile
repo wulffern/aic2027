@@ -81,7 +81,7 @@ version:
 # links that a CI artifact round-trip flattened or dropped.
 PDF_SOURCES = Makefile aic.tex aic.bib incoming.bib fix_svg.py \
 	ieee-with-url.csl IEEEtran.cls authors.tex preface.tex \
-	short_tmplt.tex background.png wulff.eps \
+	short_tmplt.tex unicode.tex background.png wulff.eps \
 	$(notdir $(wildcard pdf/pandoc_*.tex))
 builddir:
 	@mkdir -p ${BUILDDIR}

@@ -475,7 +475,7 @@ temperature.
 
 -->
 
-![right fit](https://raw.githubusercontent.com/wulffern/LELO_TEMP_SKY130A/refs/heads/main/sim/tb_lelo_temp/tempFsm.svg)
+![right fit](../media/tempFsm.svg)
 
 <!--pan_doc:
 <sub>Figure 8: State machine that measures the oscillator frequency, cycling IDLE, PWRUP (count oscillator pulses), PWRDWN and CAPTURE (store counter value)</sub>

@@ -218,7 +218,7 @@ different sources and can be whatever.
 
 <div class="minipage" markdown="1">
 
-<div id="t:rms" markdown="1">
+<div id="t:power" markdown="1">
 
 
 |      Voltage       |      Current       |
