@@ -70,6 +70,16 @@ def main():
     f = [float(x["f_hz"]) for x in p]
     meas = [float(x["psd_k2_hz"]) for x in p]
 
+    q = rows("jnwtt_trap_quiet_psd.csv")
+    fq = [float(x["f_hz"]) for x in q]
+    quiet = [float(x["psd_k2_hz"]) for x in q]
+    for lo, hi in ((0.1, 0.2), (0.8, 1.25), (8, 12.5)):
+        k = [i for i, v in enumerate(fq) if lo <= v <= hi]
+        a = sum(quiet[i] for i in k) / len(k)
+        b = sum(interp(fq[i], fs, sim) for i in k) / len(k)
+        print(f"trap quiet, {lo:g} to {hi:g} Hz: {a:.2g} K2/Hz, "
+              f"ngspice {b:.2g}, {b / a:.1f} times")
+
     print("simulated / (measured - trap), and simulated / measured")
     for lo, hi in ((0.001, 0.01), (0.2, 1), (1, 3), (5, 25)):
         k = [i for i, v in enumerate(f) if lo <= v <= hi]
@@ -117,12 +127,13 @@ def main():
     fig = Figure(f"""Can SPICE predict the GR06 trap?
 
 Top, log-log, 1 mHz to 50 Hz: the spectrum of two hours of GR06 (red),
-Machlup's Lorentzian for the measured trap (blue), and the noise ngspice
-predicts for the whole GR06 current generator (black, dashed). Up to
-about 1 Hz the measurement follows the trap alone. Above that it falls
-roughly as 1/f, parallel to the simulation but about three times lower.
-Below 0.1 Hz the simulation keeps rising as 1/f and the measurement does
-not.
+Machlup's Lorentzian for the measured trap (blue), the same chip eleven
+weeks later with the trap quiet (orange), and the noise ngspice predicts
+for the whole GR06 current generator (black, dashed). Up to about 1 Hz
+the first measurement follows the trap alone. With the trap quiet the
+spectrum drops by 14 to 18 times around 0.1 Hz and rises slowly
+towards low frequency, well below the simulation everywhere above
+10 mHz.
 
 Bottom: the expected number of traps on one chip at least as large as a
 given step, for step distributions that all have the simulator's mean
@@ -133,9 +144,11 @@ below one.""",
                  columns=1)
 
     ax = fig.axes(xlabel="Frequency [Hz]", ylabel="PSD [K$^2$/Hz]",
-                  xlog=True, ylog=True, xlim=(1e-3, 50), ylim=(1e-4, 30),
-                  width=10.0, height=4.6, legend_pos="south west")
-    ax.plot(f, meas, colour="red", label="GR06, measured", decimate=False)
+                  xlog=True, ylog=True, xlim=(1e-3, 50), ylim=(1e-6, 30),
+                  width=10.0, height=5.4, legend_pos="south west")
+    ax.plot(f, meas, colour="red", label="GR06, October", decimate=False)
+    ax.plot(fq, quiet, colour="orange", label="GR06, December",
+            decimate=False)
     ax.plot(fs, [trap(v) for v in fs], colour="blue", style="thick",
             decimate=False, label="the trap alone")
     ax.plot(fs, sim, colour="black", style="thick, dashed", decimate=False,

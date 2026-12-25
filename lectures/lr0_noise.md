@@ -1521,14 +1521,19 @@ on.
 
 -->
 
-- A PTAT current, divided by 100 in two tenfold mirrors, charges a 53.8 fF MIM capacitor
+- A PTAT current, divided by 100 in two tenfold mirrors, charges a 54 fF MIM capacitor and 26 fF of wiring
 - A comparator trips when the ramp reaches $V_{ref} = V_{DD}/3$, from three poly resistors
-- Pulse width $t = C V_{ref}/I \approx$ 7.1 µs, so $I \approx$ 4.5 nA
+- Pulse width $t = C V_{ref}/I \approx$ 7.1 µs, so $I \approx$ 7 nA
 - Every analog transistor is a 3.2/0.94 µm unit, deep in weak inversion; the reset switch is 1.92/0.22
 
 $$ \frac{\Delta t}{t} = \frac{\Delta V_{ref} + V_{os}}{V_{ref}} - \frac{\Delta I}{I} = 1760 \text{ ppm} $$
 
 <!--pan_doc:
+
+The wiring is a third of the capacitance, and it is not in the schematic.
+With the MIM capacitor alone, a 7.1 µs pulse would mean 4.5 nA, and the
+simulator says 6.95 nA. The netlist extracted from the layout settles
+it: it gives a 7.5 µs pulse, within 6 % of the chip.
 
 A step of 0.53 K at 304 K is a fractional step of 1760 ppm in the
 pulse width. That is 1.06 mV at the comparator input, or 0.18 % of
@@ -1636,7 +1641,7 @@ about the same weight as the pair, because both run at the same current
 in weak inversion.
 
 The reset switch is small, but it is off during the ramp. It leaks
-about 2 pA against 4.5 nA, and one electron changes that leakage by a
+about 2 pA against 7 nA, and one electron changes that leakage by a
 tenth of a percent.
 
 The current path is the best candidate. Move one gate at a time in the
@@ -1865,33 +1870,43 @@ the size of a typical step.
 
 $$ S_T(f) = T^2 \frac{S_I(f)}{I^2}, \qquad \overline{\left(\frac{\Delta I}{I}\right)^2} = \frac{f S_I(f)}{I^2} \frac{\ln 10}{N} $$
 
-| GR06 | ngspice | Measured |
-|:------|:-------:|:-------:|
-| Noise at 1 Hz | 0.022 K²/Hz | 0.009 K²/Hz |
-| Noise at 10 Hz | 0.0028 K²/Hz | 0.0008 K²/Hz |
-| Step, six largest units | 84 to 135 ppm rms | 1760 ppm |
+| GR06 | ngspice | Trap active | Trap quiet |
+|:------|:-------:|:-------:|:-------:|
+| Noise at 1 Hz [K²/Hz] | 0.022 | 0.009 | 0.0024 |
+| Noise at 10 Hz [K²/Hz] | 0.0028 | 0.0008 | 0.0007 |
+| Step [ppm] | 84 to 135 rms | 1760 | none seen |
 
 ---
 
 ![fit](../media/rts_spice_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 13: Top: two hours of GR06, Machlup's Lorentzian for the measured trap, and the noise ngspice predicts for the current generator. Bottom: the expected number of traps on one chip at least as large as a given step, for step distributions that share the simulator's mean square</sub>
+<sub>Figure 13: Top: two hours of GR06 in October with the trap active, two hours in December with it quiet, Machlup's Lorentzian for the trap, and the noise ngspice predicts for the current generator. Bottom: the expected number of traps on one chip at least as large as a given step, for step distributions that share the simulator's mean square</sub>
 
-The simulator is pessimistic. Above 1 Hz the measurement falls roughly
-as $1/f$, as predicted, but it is about three times lower. Below 1 Hz
-the trap alone accounts for most of what we measure, and there is little
-room for the flicker noise the simulator adds. At 10 mHz the prediction
-is more than five times the whole measurement.
+The trap went quiet. Two recordings, in October and on 19 December,
+found the same one: 534 and 539 mK, with mean dwell times within 8 % of
+each other. On 25 December it was gone. Two hours with both sensors, and
+eight minutes of GR06 alone, show no 0.5 K step. It is the same chip:
+GR06 and GR07 still agree with the August chamber calibration to
+0.03 %. Nor is it the temperature: GR06 read 32.4 °C, between the 31.5
+and 33.1 °C of the two runs with the trap, and the board stayed
+connected in between. We do not know why it stopped, or whether it will
+come back.
 
-That is not a failure of the physics. BSIM's flicker noise describes an
-average over many devices, at the typical corner. This is one chip. If a
-few large steps carry most of the noise, one chip can sit well below the
-average, or, like this one near 0.1 Hz, be ruled by a single trap.
+What is left is GR06 without its trap. Around 0.1 Hz the noise fell
+14 to 18 times, so almost all of it was one trap. At 10 Hz it
+barely moved.
 
-A second two-hour recording, ten weeks later and 1.6 °C warmer, found
-the same trap: 539 mK, with mean dwell times of 3.4 s and 1.3 s. Above
-0.1 Hz the two spectra agree within about 15 %.
+It also shows how pessimistic the simulator is: 17 times too high near
+0.1 Hz, 9 times at 1 Hz and 4 times at 10 Hz. With the trap active the
+gap at 1 Hz looks like 2.5, because the trap fills it.
+
+BSIM's flicker noise describes an average over many devices. The
+process corners do not close the gap: they move both the current and
+the noise by less than 15 %. This is one chip. If a few large steps
+carry most of the noise, one chip can sit below the average, or, like
+this one in October, be ruled by a single trap. Whether that covers a
+factor of nine, one chip cannot tell.
 
 The trap is where the simulator stops. BSIM knows the mean square of the
 steps, not their spread. Measured steps are spread out, because the
@@ -1904,7 +1919,7 @@ simulator's mean square.
 
 So GR06 is an unlucky chip, but not an impossible one. Larger steps
 across the board would make the trap likely, but they would also raise
-the flicker noise, and that is already below the simulation. The real
+the simulated flicker noise, and that is already too high. The real
 test is more chips.
 
 To see the trap in a transient simulation, add it by hand. ngspice has
@@ -1938,7 +1953,7 @@ The one-page version of this chapter:
 - Bias a current source at low $g_m/I_D$ and an input pair at moderate to high; area helps both
 - Many traps, even in depth, are $1/f$; small transistors have few, so their noise varies from device to device
 - The simulator's flicker model is the same physics: sky130's NOIA is a trap density, 4e17 per cm³ per eV
-- It predicts an average, not your chip: about three times too high for GR06 above 1 Hz, and silent about the trap
+- It predicts an average, not your chip: nine times too high for GR06 at 1 Hz with the trap quiet, and silent about the trap
 
 ---
 

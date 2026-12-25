@@ -492,6 +492,31 @@ def fetch_jnwtt_trap(src):
               f"step {(lev[1] - lev[0]) * 1e3:.0f} mK, {len(dw)} dwells)")
         n += 4
 
+    #- The same chip on 2026-12-25, both sensors, two hours: the trap has
+    #- gone quiet, and this is the noise that is left. Same spectrum
+    #- estimate as above, so the two can share an axis
+    quiet = os.path.join(src, "jnwtemp-BOTH-trap-20261225.csv")
+    if os.path.isfile(quiet):
+        from scipy.signal import welch
+
+        d = np.genfromtxt(quiet, delimiter=",", names=True)
+        temp = d["GR06_temp_c"]
+        dt = float(np.median(np.diff(d["t_rel_s"])))
+        f, p = welch(temp - temp.mean(), fs=1 / dt, nperseg=2**17,
+                     detrend="linear")
+        edges = np.logspace(np.log10(f[1]), np.log10(f[-1]), 61)
+        with open(os.path.join(DATA, "jnwtt_trap_quiet_psd.csv"), "w",
+                  newline="") as fo:
+            w = csv.writer(fo)
+            w.writerow(["f_hz", "psd_k2_hz"])
+            for lo, hi in zip(edges[:-1], edges[1:]):
+                m = (f >= lo) & (f < hi)
+                if m.any():
+                    w.writerow([f"{np.sqrt(lo * hi):.4g}",
+                                f"{p[m].mean():.4g}"])
+        print("  jnwtt_trap_quiet_psd.csv")
+        n += 1
+
     #- GR06 and GR07 at the same time: the supply test
     meta_path = os.path.join(src, "corr-dual-20260804-232543.meta.json")
     if os.path.isfile(meta_path):

@@ -13,6 +13,11 @@ Two results, both relative to the ramp current I:
       at 1 Hz, and dI/I for one electron, q/(Cox W L), on its gate,
       from moving that gate by +-1 mV and solving again
 
+`rts_spice_sim.py corners` prints current and noise per process corner.
+`rts_spice_sim.py pulse <lpe.spi>` simulates one pulse of the whole chip
+as extracted from the layout, spi/tt_um_jnw_wulffern_lpe.spi in
+jnw-tt-2025, where the wiring on the ramp node is included.
+
 ex/rts_spice.py reads both. The CSVs are committed and the book never
 runs this. Needs ngspice and sky130A under $PDK_ROOT (default
 /opt/pdk/share/pdk).
@@ -26,6 +31,7 @@ import csv
 import os
 import re
 import subprocess
+import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,7 +44,7 @@ DVT = {t: 1.602e-19 / (c * 3.2e-6 * 0.94e-6)
        for t, c in (("pfet", 8.2e-3), ("nfet", 8.3e-3))}
 
 DECK = """* GR06 current generator
-.lib {lib} tt
+.lib {lib} {corner}
 {net}
 .temp {temp}
 VDD vdd 0 dc 1.8 ac 1
@@ -55,9 +61,65 @@ print i(VO)
 """
 
 
-def spice(net, wd, ctrl=""):
+PULSE = """* One GR06 pulse, extracted layout
+.lib {lib} tt
+.include {lpe}
+.temp {temp}
+.option gmin=1e-15 method=gear
+VDD VDPWR 0 pwl 0 0 1u 0 5u 1.8
+VR ui_in_0 0 pwl 0 0 1u 0 5u 1.8 60u 1.8 60.01u 0
+XD {pins} tt_um_jnw_wulffern
+.save v(uo_out_2) v(ui_in_0)
+.control
+tran 5n 80u 0 20n uic
+meas tran width trig v(ui_in_0) val=0.9 fall=1 td=59u targ v(uo_out_2) val=0.9 fall=1 td=60.1u
+.endc
+.end
+"""
+
+INIT = "set ngbehavior=hsa\nset ng_nomodcheck\nset skywaterpdk\n"
+
+
+def corners():
+    net = open(os.path.join(DATA, "gr06_current.spice")).read()
+    for c in ("tt", "ff", "ss", "sf", "fs", "ll", "hh"):
+        with tempfile.TemporaryDirectory() as wd:
+            with open(os.path.join(wd, ".spiceinit"), "w") as fo:
+                fo.write(INIT)
+            i0, out = spice(net, wd, "noise v(out) VDD dec 10 0.1 100 1\n"
+                            "setplot noise1\nprint onoise_spectrum", c)
+        pts = [(float(f), float(v)) for f, v in
+               re.findall(r"^\d+\s+(\S+)\s+(\S+)\s*$", out, re.M)]
+        res = [min(pts, key=lambda p: abs(p[0] - f))[1] for f in (1, 10)]
+        st = [((TEMP_C + 273.15) * v / i0)**2 for v in res]
+        print(f"{c}: I = {i0 * 1e9:.2f} nA, S_T = {st[0]:.3g} K2/Hz at 1 Hz, "
+              f"{st[1]:.3g} at 10 Hz")
+
+
+def pulse(lpe):
+    """Every other input is tied low: the clock would only slow it down."""
+    lpe = os.path.abspath(lpe)
+    text = re.sub(r"\n\+", " ", open(lpe).read())
+    pins = []
+    for p in re.search(r"^\.subckt tt_um_jnw_wulffern (.*)$", text,
+                       re.M).group(1).split():
+        tied = p != "ui_in<0>" and re.match(r"VGND|ui_in|uio_in|clk|ena|rst", p)
+        pins.append("0" if tied else p.replace("<", "_").replace(">", ""))
+    with tempfile.TemporaryDirectory() as wd:
+        with open(os.path.join(wd, ".spiceinit"), "w") as fo:
+            fo.write(INIT)
+        with open(os.path.join(wd, "p.cir"), "w") as fo:
+            fo.write(PULSE.format(lib=LIB, lpe=lpe, temp=TEMP_C,
+                                  pins=" ".join(pins)))
+        out = subprocess.run(["ngspice", "-b", "p.cir"], cwd=wd, text=True,
+                             capture_output=True).stdout
+    w = float(re.search(r"^width\s*=\s*(\S+)", out, re.M).group(1))
+    print(f"pulse width {w * 1e6:.2f} us")
+
+
+def spice(net, wd, ctrl="", corner="tt"):
     with open(os.path.join(wd, "d.cir"), "w") as fo:
-        fo.write(DECK.format(lib=LIB, net=net, temp=TEMP_C, ctrl=ctrl))
+        fo.write(DECK.format(lib=LIB, corner=corner, net=net, temp=TEMP_C, ctrl=ctrl))
     out = subprocess.run(["ngspice", "-b", "d.cir"], cwd=wd, text=True,
                          capture_output=True).stdout
     return float(re.search(r"^i\(vo\) = (\S+)", out, re.M).group(1)), out
@@ -67,8 +129,7 @@ def main():
     net = open(os.path.join(DATA, "gr06_current.spice")).read()
     with tempfile.TemporaryDirectory() as wd:
         with open(os.path.join(wd, ".spiceinit"), "w") as fo:
-            fo.write("set ngbehavior=hsa\nset ng_nomodcheck\n"
-                     "set skywaterpdk\n")
+            fo.write(INIT)
         i0, out = spice(net, wd, "noise v(out) VDD dec 10 0.001 100 1\n"
                         "setplot noise1\nset wr_singlescale\n"
                         "set wr_vecnames\nset filetype=ascii\nwrite n.raw")
@@ -129,4 +190,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["corners"]:
+        corners()
+    elif sys.argv[1:2] == ["pulse"]:
+        pulse(sys.argv[2])
+    else:
+        main()
