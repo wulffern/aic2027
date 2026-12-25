@@ -244,13 +244,31 @@ class Image():
             #print(self.src)
             self.src = self.abstmp +  hashlib.sha256(os.path.basename(self.src).encode()).hexdigest() + "." + end
             #print(self.src)
-            if(not os.path.exists(self.src)):
-                os.system(f"cd {self.abstmp}; wget {url} -O {self.src}")
+            #- An empty file is a failed download from an older build
+            if(not os.path.exists(self.src) or os.path.getsize(self.src) == 0):
+                self.download(url.strip(), self.src)
 
 
         self.filesrc = os.path.basename(self.src)
         self.dirsrc  = os.path.dirname(self.src)
 
+
+    def download(self, url, dst):
+        #- wget -O leaves an empty file when the server refuses, and LaTeX
+        #  then dies much later on a figure that never converted. Retry the
+        #  passing errors, and move the file in place only when it is whole.
+        tmp = f"{dst}.{os.getpid()}.tmp"
+        try:
+            res = subprocess.run(["wget", "--tries=6", "--waitretry=20", "--timeout=30",
+                                  "--retry-connrefused",
+                                  "--retry-on-http-error=429,500,502,503,504",
+                                  url, "-O", tmp], check=False)
+            if(res.returncode != 0 or os.path.getsize(tmp) == 0):
+                raise RuntimeError(f"Could not download {url} (wget exit {res.returncode})")
+            os.replace(tmp, dst)
+        finally:
+            if(os.path.exists(tmp)):
+                os.remove(tmp)
 
     def copy(self):
 
