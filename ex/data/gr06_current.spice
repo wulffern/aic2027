@@ -1,0 +1,110 @@
+* GR06 current generator, netlisted with xschem from wulffern/jnw-tt-2025,
+* design/JNW_GR06_SKY130A/temp_affected_current.sch. Bus names <n> are _n.
+.subckt temp_affected_current VDD OUT VSS
+x1 RIGHT_SIDE GATE VDD VDD JNWATR_PCH_4C5F0
+x2 LEFT_SIDE GATE VDD VDD JNWATR_PCH_4C5F0
+x3 VDD RIGHT_SIDE LEFT_SIDE GATE VSS OTA
+XxQ1 VSS VSS LEFT_SIDE sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XxQ2 VSS VSS VR sky130_fd_pr__pnp_05v5_W3p40L3p40 m=8 mult=8
+x8 VDD GATE JNWTR_CAPX1
+x4 net1 GATE VDD VDD JNWATR_PCH_4C5F0
+x10_9 net2 net2 VDD VDD JNWATR_PCH_4C5F0
+x10_8 net2 net2 VDD VDD JNWATR_PCH_4C5F0
+x10_7 net2 net2 VDD VDD JNWATR_PCH_4C5F0
+x10_6 net2 net2 VDD VDD JNWATR_PCH_4C5F0
+x10_5 net2 net2 VDD VDD JNWATR_PCH_4C5F0
+x10_4 net2 net2 VDD VDD JNWATR_PCH_4C5F0
+x10_3 net2 net2 VDD VDD JNWATR_PCH_4C5F0
+x10_2 net2 net2 VDD VDD JNWATR_PCH_4C5F0
+x10_1 net2 net2 VDD VDD JNWATR_PCH_4C5F0
+x10_0 net2 net2 VDD VDD JNWATR_PCH_4C5F0
+x9 OUT net2 VDD VDD JNWATR_PCH_4C5F0
+x5_9 net1 net1 VSS VSS JNWATR_NCH_4C5F0
+x5_8 net1 net1 VSS VSS JNWATR_NCH_4C5F0
+x5_7 net1 net1 VSS VSS JNWATR_NCH_4C5F0
+x5_6 net1 net1 VSS VSS JNWATR_NCH_4C5F0
+x5_5 net1 net1 VSS VSS JNWATR_NCH_4C5F0
+x5_4 net1 net1 VSS VSS JNWATR_NCH_4C5F0
+x5_3 net1 net1 VSS VSS JNWATR_NCH_4C5F0
+x5_2 net1 net1 VSS VSS JNWATR_NCH_4C5F0
+x5_1 net1 net1 VSS VSS JNWATR_NCH_4C5F0
+x5_0 net1 net1 VSS VSS JNWATR_NCH_4C5F0
+x6 net2 net1 VSS VSS JNWATR_NCH_4C5F0
+x7 net3 VR VSS JNWTR_RPPO8
+x10 RIGHT_SIDE net3 VSS JNWTR_RPPO4
+.ends
+.subckt JNWTR_RPPO4 N P B
+XXA1 N P B JNWTR_RES4
+.ends
+.subckt OTA VDD IN+ IN- OUT VSS
+xd3_3 GATE IN+ OTA_SPLIT OTA_SPLIT JNWATR_PCH_4C5F0
+xd3_2 GATE IN+ OTA_SPLIT OTA_SPLIT JNWATR_PCH_4C5F0
+xd3_1 GATE IN+ OTA_SPLIT OTA_SPLIT JNWATR_PCH_4C5F0
+xd3_0 GATE IN+ OTA_SPLIT OTA_SPLIT JNWATR_PCH_4C5F0
+xe3_3 OUT IN- OTA_SPLIT OTA_SPLIT JNWATR_PCH_4C5F0
+xe3_2 OUT IN- OTA_SPLIT OTA_SPLIT JNWATR_PCH_4C5F0
+xe3_1 OUT IN- OTA_SPLIT OTA_SPLIT JNWATR_PCH_4C5F0
+xe3_0 OUT IN- OTA_SPLIT OTA_SPLIT JNWATR_PCH_4C5F0
+xa4b OTA_SPLIT IB_GATE VDD VDD JNWATR_PCH_4C5F0
+xa4a IB_GATE IB_GATE VDD VDD JNWATR_PCH_4C5F0
+xa1 VSS AFTER_RESISTOR2 VSS JNWTR_RPPO16
+xa2 AFTER_RESISTOR2 AFTER_RESISTOR1 VSS JNWTR_RPPO16
+xa3 AFTER_RESISTOR1 IB_GATE VSS JNWTR_RPPO16
+xd2 GATE GATE VSS VSS JNWATR_NCH_4C5F0
+xe2 OUT GATE VSS VSS JNWATR_NCH_4C5F0
+.ends
+.subckt JNWTR_CAPX1 A B
+XC1 B A sky130_fd_pr__cap_mim_m3_1 W=5 L=5 MF=1
+.ends
+.subckt JNWATR_NCH_2C1F2 D G S B
+XM1 D G S B sky130_fd_pr__nfet_01v8 L=0.22 W=1.92 nf=2 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29' pd='2*int((nf+1)/2) * (W/nf + 0.29)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1
+.ends
+.subckt JNWATR_PCH_4C5F0 D G S B
+XM1 D G S B sky130_fd_pr__pfet_01v8 L=0.94 W=3.2 nf=2 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29' pd='2*int((nf+1)/2) * (W/nf + 0.29)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1
+.ends
+.subckt JNWATR_NCH_4C5F0 D G S B
+XM1 D G S B sky130_fd_pr__nfet_01v8 L=0.94 W=3.2 nf=2 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29' pd='2*int((nf+1)/2) * (W/nf + 0.29)'
++ ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1
+.ends
+.subckt JNWTR_RPPO8 N P B
+XXA1 N P B JNWTR_RES8
+.ends
+.subckt JNWTR_RES4 N P B
+XR1_0 INT_0 N B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_1 INT_1 INT_0 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_2 INT_2 INT_1 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_3 P INT_2 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+.ends
+.subckt JNWTR_RPPO16 N P B
+XXA1 N P B JNWTR_RES16
+.ends
+.subckt JNWTR_RES8 N P B
+XR1_0 INT_0 N B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_1 INT_1 INT_0 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_2 INT_2 INT_1 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_3 INT_3 INT_2 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_4 INT_4 INT_3 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_5 INT_5 INT_4 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_6 INT_6 INT_5 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_7 P INT_6 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+.ends
+.subckt JNWTR_RES16 N P B
+XR1_0 INT_0 N B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_1 INT_1 INT_0 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_2 INT_2 INT_1 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_3 INT_3 INT_2 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_4 INT_4 INT_3 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_5 INT_5 INT_4 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_6 INT_6 INT_5 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_7 INT_7 INT_6 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_8 INT_8 INT_7 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_9 INT_9 INT_8 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_10 INT_10 INT_9 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_11 INT_11 INT_10 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_12 INT_12 INT_11 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_13 INT_13 INT_12 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_14 INT_14 INT_13 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+XR1_15 P INT_14 B sky130_fd_pr__res_high_po W=0.36 L=7.36 mult=1
+.ends

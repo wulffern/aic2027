@@ -1214,7 +1214,7 @@ two hours of GR06.
 <!--pan_doc:
 <sub>Figure 6: Two hours of the GR06 reading against its slow baseline. One trap gives two Gaussians, 534 mK apart, weighted 72 % and 28 % by the time spent in each state, each as wide as the 183 mK noise inside a state. The dashed line is that sum, not a fit</sub>
 
-The trap's amplitude has two values, and the white noise of the sensor blurs
+The trap's amplitude has two values, and the rest of the sensor's noise blurs
 each of them into a Gaussian of its own. A histogram is the quickest
 test there is for a telegraph signal hiding in a noisy reading.
 
@@ -1285,7 +1285,7 @@ transform of the raw reading, and the Lorentzian ties the two together.
 
 <!--pan_doc:
 
-The GR06 step is 0.6 K. To judge whether one electron can cause it, we
+The GR06 step is 0.53 K. To judge whether one electron can cause it, we
 need the size of one electron's step in a transistor.
 
 -->
@@ -1491,9 +1491,9 @@ bite, so moderate inversion is a reasonable target.
 
 Neither choice beats area. $g_m/I_D$ moves the step by a factor of a
 few; $WL$ moves it by $1/WL$, and with enough traps the telegraph
-signal turns into smooth flicker noise. The GR06 ramp mirrors are
-small, single-unit, and at the weak-inversion ceiling of $g_m/I_D$ -
-the worst place in this table.
+signal turns into smooth flicker noise. The GR06 ramp mirrors set a
+current with single, small units in weak inversion - the worst place in
+this table.
 
 Pictures by Carsten, Written by model, Approved by Carsten
 
@@ -1521,7 +1521,7 @@ on.
 
 -->
 
-- A PTAT current, divided by 100 in two mirrors, charges a 53.8 fF MIM capacitor
+- A PTAT current, divided by 100 in two tenfold mirrors, charges a 53.8 fF MIM capacitor
 - A comparator trips when the ramp reaches $V_{ref} = V_{DD}/3$, from three poly resistors
 - Pulse width $t = C V_{ref}/I \approx$ 7.1 µs, so $I \approx$ 4.5 nA
 - Every analog transistor is a 3.2/0.94 µm unit, deep in weak inversion; the reset switch is 1.92/0.22
@@ -1615,11 +1615,14 @@ how far that step would move the pulse width.
 | Comparator input pair | 4 x 3.2/0.94 | 1.6 µV | 3 ppm |
 | Comparator load | 3.2/0.94 | 6.4 µV | 11 ppm |
 | Reset switch, off leakage | 1.92/0.22 | 46 µV | < 1 ppm |
-| PTAT core | 3.2/0.94 | 6.4 µV | 30 to 90 ppm |
-| Ramp current mirror unit | 3.2/0.94 | 6.4 µV | 190 ppm |
+| PTAT amplifier input | 3.2/0.94 | 6.4 µV | 27 ppm |
+| PTAT amplifier load | 3.2/0.94 | 6.4 µV | 130 ppm |
+| PTAT current sources | 3.2/0.94 | 6.4 µV | 50, 150 ppm |
+| Mirror, diode unit | 3.2/0.94 | 6.4 µV | 12-15 ppm |
+| Mirror, output unit | 3.2/0.94 | 6.4 µV | 100-155 ppm |
 | **Measured** | | | **1760 ppm** |
 
-<sub>$C_{ox}$ = 8.2 fF/µm² (pfet), 8.3 fF/µm² (nfet), from $t_{oxe}$ in the sky130 model cards; $nV_T$ = 34 mV</sub>
+<sub>$C_{ox}$ = 8.2 fF/µm² (pfet), 8.3 fF/µm² (nfet), from $t_{oxe}$ in the sky130 model cards. PTAT and mirror rows from ngspice on the GR06 schematic</sub>
 
 <!--pan_doc:
 
@@ -1636,14 +1639,14 @@ The reset switch is small, but it is off during the ramp. It leaks
 about 2 pA against 4.5 nA, and one electron changes that leakage by a
 tenth of a percent.
 
-The current path is the best candidate. Each of the three single units
-that carry the ramp current - the PTAT output and the two
-hundredfold-division mirrors - converts a threshold step straight into
-current, $\Delta I/I = \Delta V_T/nV_T$, because in weak inversion
-$g_m/I_D = 1/nV_T$. That is 190 ppm, nine times short of the
-measurement.
+The current path is the best candidate. Move one gate at a time in the
+simulator, and see how far the ramp current moves. Six transistors stand
+out: the three single units that carry the current from the core to the
+capacitor, one current source in the core, and the two loads of the
+core's amplifier. Each turns one electron into 100 to 155 ppm, at least
+eleven times short of the measurement.
 
-Nine times is not a contradiction. The $\Delta V_T$ formula assumes the
+Eleven times is not a contradiction. The $\Delta V_T$ formula assumes the
 charge is spread evenly over the gate. In weak inversion it is not:
 the random dopants leave a lumpy barrier, the current crowds into the
 low spots, and a trap above one of them removes more than its share.
@@ -1749,7 +1752,7 @@ Figure 12 does the same sum numerically.
 <sub>Figure 12: A single trap gives a two-level random telegraph signal (top) whose spectrum is a Lorentzian, flat then falling as $1/f^2$ (middle). Forty traps with time constants spread over three decades sum to a straight $1/f$, measured slope $-1.02$ between 100 Hz and 10 kHz (bottom)</sub>
 
 Nothing was fitted: forty
-Lorentzians spread evenly in $\log\tau$, added. Above the corner of the
+telegraph signals, time constants spread evenly in $\log\tau$, added. Above the corner of the
 fastest trap the slope steepens back towards $1/f^2$, because there are
 no faster traps left. A real flicker noise spectrum ends the same way,
 for the same reason.
@@ -1851,72 +1854,65 @@ say something about GR06. It can answer two questions: how much flicker
 noise the sensor should have, and how likely a trap as large as the one
 we saw is.
 
-Simulate one current unit, a 3.2/0.94 µm pfet at the 4.5 nA ramp
-current, and ngspice gives its gate-referred noise and its $g_m/I_D$.
-Three such units carry the ramp current at full gain. A fractional
-current error is the same fractional error in temperature, so
+Simulate the whole GR06 current generator, from the PTAT core to the
+capacitor, and ngspice gives the noise of the ramp current. A fractional
+current error is the same fractional error in temperature. Per
+transistor, the flicker variance in one decade, $f S \ln 10$, is shared
+among the $N$ active traps of the "How many traps?" slide. That gives
+the size of a typical step.
 
 -->
 
-$$ S_T(f) = T^2 \cdot 3 \left(\frac{g_m}{I_D}\right)^2 S_{V_G}(f), \qquad \overline{\Delta^2} = \frac{\left(\frac{g_m}{I_D}\right)^2 S_{V_G} f \ln 10}{N_{dec}} $$
+$$ S_T(f) = T^2 \frac{S_I(f)}{I^2}, \qquad \overline{\left(\frac{\Delta I}{I}\right)^2} = \frac{f S_I(f)}{I^2} \frac{\ln 10}{N} $$
 
-| One unit at 4.5 nA, ngspice | |
-|:------|:-------:|
-| $g_m/I_D$ | 20 /V |
-| $S_{V_G}$ at 1 Hz | $7.8 \times 10^{-11}$ V²/Hz |
-| Flicker, measured / simulated, 1 to 30 Hz | 0.87 |
-| rms step, from the simulator | 129 ppm |
-| Measured step | 1752 ppm, 13.6 x |
-
-<!--pan_doc:
-
-The second equation turns the simulator's average into a step size.
-Its variance per decade, $S f \ln 10$, is shared among the
-$N_{dec} = 4.4$ active traps per decade of the "How many traps?" slide,
-so each trap's mean-square step is the ratio. Figure 13 compares both
-with the measurement.
-
--->
+| GR06 | ngspice | Measured |
+|:------|:-------:|:-------:|
+| Noise at 1 Hz | 0.022 K²/Hz | 0.009 K²/Hz |
+| Noise at 10 Hz | 0.0028 K²/Hz | 0.0008 K²/Hz |
+| Step, six largest units | 84 to 135 ppm rms | 1760 ppm |
 
 ---
 
 ![fit](../media/rts_spice_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 13: Top: two hours of GR06 against the flicker noise ngspice predicts for the three current-path units, with and without Machlup's Lorentzian for the measured trap. Bottom: the expected number of traps on one chip at least as large as a given step, for step distributions that share the simulator's mean square</sub>
+<sub>Figure 13: Top: two hours of GR06, Machlup's Lorentzian for the measured trap, and the noise ngspice predicts for the current generator. Bottom: the expected number of traps on one chip at least as large as a given step, for step distributions that share the simulator's mean square</sub>
 
-The flicker noise is right. With nothing adjusted, the simulator lands
-within 15 % of the measurement above 1 Hz. Around the 0.15 Hz corner,
-the measurement is the simulation plus one Lorentzian. Below 30 mHz it
-is the temperature of the room. A second two-hour recording, ten weeks
-later and 1.6 °C warmer, found the same trap (539 mK, mean dwell times
-3.4 s and 1.3 s) and the same spectrum within a few percent above 30 mHz.
+The simulator is pessimistic. Above 1 Hz the measurement falls roughly
+as $1/f$, as predicted, but it is about three times lower. Below 1 Hz
+the trap alone accounts for most of what we measure, and there is little
+room for the flicker noise the simulator adds. At 10 mHz the prediction
+is more than five times the whole measurement.
 
-The trap is where the simulator stops. BSIM knows the average step, not
-the spread. Its traps all have the same 129 ppm step, and none of them
-reaches 1752 ppm. Note also that the simulator puts $g_m/I_D$ at
-20 /V, not the $1/nV_T$ = 29 /V of the suspects table, so the gap to
-one electron in a uniform channel is 13 times, not 9.
+That is not a failure of the physics. BSIM's flicker noise describes an
+average over many devices, at the typical corner. This is one chip. If a
+few large steps carry most of the noise, one chip can sit well below the
+average, or, like this one near 0.1 Hz, be ruled by a single trap.
 
-Real steps are spread out, because the current in weak inversion
-crowds into a few paths. How far out decides the odds. About 74 traps
-on the chip are slow enough to see and loud enough to hear. If their
-steps are exponentially distributed, one as large as GR06's is a
-one-in-a-million event. If they are as skewed as a lognormal can be,
-it is about 5 %. Markov's inequality caps it at 0.4 for any spread with
-the simulator's mean square.
+A second two-hour recording, ten weeks later and 1.6 °C warmer, found
+the same trap: 539 mK, with mean dwell times of 3.4 s and 1.3 s. Above
+0.1 Hz the two spectra agree within about 15 %.
 
-So GR06 is an unlucky chip, but not an impossible one. A larger mean
-step would make it likely, but it would also raise the flicker noise
-above the simulation, and the measurement says it does not. The real
-test is more chips: on 20 of them, the simulator expects about one trap
-this large, and at most eight.
+The trap is where the simulator stops. BSIM knows the mean square of the
+steps, not their spread. Measured steps are spread out, because the
+current in weak inversion crowds into a few paths, and how far decides
+the odds. If the steps are exponentially distributed, one as large as
+GR06's turns up on fewer than one chip in a million. If they are as
+skewed as a lognormal can be, we expect 0.08 per chip. Markov's
+inequality caps the expected number at 0.8 for any spread with the
+simulator's mean square.
+
+So GR06 is an unlucky chip, but not an impossible one. Larger steps
+across the board would make the trap likely, but they would also raise
+the flicker noise, and that is already below the simulation. The real
+test is more chips.
 
 To see the trap in a transient simulation, add it by hand. ngspice has
-a random telegraph source: in series with one mirror gate,
-`trnoise(0 10m 0 0 87u 3.7 1.4)` steps by 87 µV, which is 1752 ppm
-divided by 20 /V, with the measured mean dwell times. The simulator then
-reproduces the waveform, but only because we put it there.
+a random telegraph source: in series with the gate of the last mirror
+transistor, `trnoise(0 10m 0 0 92u 3.7 1.4)` steps by 92 µV, which is
+1760 ppm divided by its $g_m/I_D$ of 19 /V, with the measured mean dwell
+times. The simulator then reproduces the waveform, but only because we
+put it there.
 
 Pictures by Carsten, Written by model, Approved by Carsten
 
@@ -1939,8 +1935,10 @@ The one-page version of this chapter:
 - Flicker noise comes from traps: a bound state in the oxide, reached by tunnelling, a decade of time constant per 0.18 nm of depth
 - Capture also moves the lattice, which makes it Arrhenius - 226 meV on GR06
 - One trap is a telegraph signal: two Gaussians, exponential dwell times, a Lorentzian - all three measured on GR06
+- Bias a current source at low $g_m/I_D$ and an input pair at moderate to high; area helps both
 - Many traps, even in depth, are $1/f$; small transistors have few, so their noise varies from device to device
 - The simulator's flicker model is the same physics: sky130's NOIA is a trap density, 4e17 per cm³ per eV
+- It predicts an average, not your chip: about three times too high for GR06 above 1 Hz, and silent about the trap
 
 ---
 
