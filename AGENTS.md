@@ -140,6 +140,10 @@ A figure can be built in steps on a slide. Wrap parts of the TikZ source in
 that set `\figstep` and input it. See `tikz/noise_gate_diode.tex`. The lecture
 refers to the figure as usual.
 
+`py/slides.py` keeps the text readable: long listings, lists and tables go on over
+several slides, and code next to a figure or in a column gets its own slide. The
+lecture source does not need to be cut for that.
+
 `make slides-pdf` prints the decks with Chrome to `docs/assets/slides/`, light and
 with captions (`py/slidepdf.py`). It fails if a deck does not give one page per
 slide.

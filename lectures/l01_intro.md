@@ -457,7 +457,7 @@ Groups meet, and work on project.
 
 - [Syllabus](https://wulffern.github.io/aic2027/syllabus/)
 
-- [Youtube Videos](https://youtube.com/playlist?list=PLybHXZ9FyEhYuu3SJjXBncbR3BEImeZ0H&si=1lManZwmgQJrOQ9q)
+- [Youtube Videos](https://youtube.com/playlist?list=PLSrz7elPOIYk)
 
 - [AIC2027](http://analogicus.com/aic2027/)
 

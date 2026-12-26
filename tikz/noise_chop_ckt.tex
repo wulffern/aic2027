@@ -12,10 +12,16 @@
 % The dashed wires in a chopper are the other half of the clock period.
 % Red is the amplifier's flicker noise, blue the signal. The harmonics
 % of the square wave are left out of the spectra.
+%
+% On a slide the figure is built in steps, see noise_gate_diode.tex: the signal at
+% the input, after the first chopper, the noise, and the second chopper.
+\providecommand{\figstep}{9}
+\newcommand{\step}[2]{\ifnum\figstep<#1\relax\else#2\fi}
 
 \begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
 
   \input{tikz/ckt_lib.tex}
+  \useasboundingbox (-1.15,-5.35) rectangle (14.35,2.75);
 
   \def\yp{1.6}
   \def\yn{0}
@@ -38,8 +44,9 @@
 
   % the amplifier, with its noise in series with one input
   \draw (2.8,\yp) -- (3.7,\yp);
-  \draw[red] (3.7,\yp) to [V] (4.9,\yp);
-  \node[red, anchor=south] at (4.3,2.1) {flicker noise};
+  \ifnum\figstep<3 \draw (3.7,\yp) -- (4.9,\yp); \fi
+  \step{3}{\draw[red] (3.7,\yp) to [V] (4.9,\yp);
+  \node[red, anchor=south] at (4.3,2.1) {flicker noise};}
   \draw (2.8,\yn) -- (4.9,\yn);
   \draw (4.9,\yp) \cicOtaSWP{$+$}{$-$}{$-$}{$+$};
   \draw (7.5,\yp) -- (8.3,\yp);
@@ -73,22 +80,22 @@
       -- ({#1+2.05},-4);}
 
   \nzAxes{-0.6}{0.6}  \nzSigLow{-0.6}
-  \nzAxes{2.7}{3.3}   \nzSigHigh{2.7}
-  \nzAxes{6.4}{7.9}   \nzSigHigh{6.4}
+  \step{2}{\nzAxes{2.7}{3.3}   \nzSigHigh{2.7}}
+  \step{3}{\nzAxes{6.4}{7.9}   \nzSigHigh{6.4}
   \draw[red, very thick] plot[domain=0.09:2.5, samples=60]
-    ({6.4+\x}, {-4+0.18/\x});
-  \nzAxes{9.9}{10.5}  \nzSigLow{9.9}
+    ({6.4+\x}, {-4+0.18/\x});}
+  \step{4}{\nzAxes{9.9}{10.5}  \nzSigLow{9.9}
   \draw[red, very thick] plot[domain=0.12:1.61, samples=60]
     ({9.9+\x}, {-4+0.18/(1.7-\x)});
   \draw[red, very thick] (11.51,-2.0) -- (11.69,-2.0);
   \draw[red, very thick] plot[domain=1.79:2.5, samples=40]
     ({9.9+\x}, {-4+0.18/(\x-1.7)});
-  \draw[gray, dashed] (9.9,-2.35) -- (10.45,-2.35) -- (10.85,-4);
+  \draw[gray, dashed] (9.9,-2.35) -- (10.45,-2.35) -- (10.85,-4);}
 
   \node[blue, anchor=north, scale=0.9] at (0.6,-4.75) {the signal};
-  \node[blue, anchor=north, scale=0.9] at (3.9,-4.75) {moved up};
-  \node[red, anchor=north, scale=0.9] at (7.6,-4.75) {flicker noise added};
-  \node[anchor=north, scale=0.9] at (11.1,-4.75) {the two have swapped};
+  \step{2}{\node[blue, anchor=north, scale=0.9] at (3.9,-4.75) {moved up};}
+  \step{3}{\node[red, anchor=north, scale=0.9] at (7.6,-4.75) {flicker noise added};}
+  \step{4}{\node[anchor=north, scale=0.9] at (11.1,-4.75) {the two have swapped};}
 
 \end{circuitikz}
 \end{document}

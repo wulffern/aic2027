@@ -8,13 +8,14 @@ layout: home
 I write all the lectures in markdown, and you can see the source at
 [aic2027](https://github.com/wulffern/aic2027)
 
-For the slides, I use [deckset](https://www.deckset.com) to play the slideshow.
+The [slides](/aic2027/slides/) of every lecture run in the browser, and you can
+also get them as PDF.
 
 I use a python script to convert the markdown slides into jekyll posts.
 
 For some of the lectures, I'll upload an video to youtube
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/videoseries?si=CPDHxHH3P4E7u1EL&amp;list=PLybHXZ9FyEhYuu3SJjXBncbR3BEImeZ0H" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/videoseries?list=PLSrz7elPOIYk" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
 The Python examples from the lectures also run in the browser, with the
 constants turned into sliders. See [examples](/aic2027/examples/).

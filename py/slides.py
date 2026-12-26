@@ -61,7 +61,11 @@ AUTOSPLIT_BELOW = 5
 # How much one slide can hold, in characters of running text. A slide well
 # above SPLIT_ABOVE shrinks until nobody can read it, so it is cut into slides
 # of about SPLIT_TARGET. Real slides stay below; prose written as notes does not.
-SPLIT_ABOVE = 1300
+SPLIT_ABOVE = 1100
+# More lines of code than this are too small to read on one slide. A listing
+# longer than CODE_WALL is there to show how long it is, and is left alone.
+CODE_LINES = 17
+CODE_WALL = 40
 SPLIT_TARGET = 800
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -291,7 +295,7 @@ class Deck:
         if block[0].lstrip().startswith("|"):
             return sum(max(70, len(re.sub(r"\s+", " ", l))) for l in block)
         if "$$" in text:
-            return 130 * max(1, text.count("$$") // 2)
+            return 170 * max(1, text.count("$$") // 2)
         if re.match(r"\s*#", block[0]):
             return 100
         text = re.sub(r"\]\([^)]*\)", "]", text)
@@ -331,8 +335,14 @@ class Deck:
     def _cut(self, lines):
         placed = any(re.search(r"\b(left|right)\b", m.group(1))
                      for l in lines for m in IMG_RE.finditer(l))
-        if placed or any(COLUMN_RE.match(l) for l in lines):
-            return [lines]
+        columns = any(COLUMN_RE.match(l) for l in lines)
+        if placed or columns:
+            # Next to something else, long code has no room: take turns
+            longest = max([len(b) for b in self._blocks(lines)
+                           if FENCE_RE.match(b[0])] or [0]) - 2
+            if not CODE_LINES < longest <= CODE_WALL:
+                return [lines]
+            return self._taketurns(lines)
         blocks = self._blocks(lines)
         heads = [i for i, b in enumerate(blocks) if HEADING_RE.match(b[0])]
         if (any(i > 0 for i in heads)
@@ -344,15 +354,74 @@ class Deck:
             groups = [blocks]
         return [part for g in groups for part in self._fill(g)]
 
+    def _taketurns(self, lines):
+        """The figures, then each column, as slides of their own."""
+        title = next((l for l in lines if HEADING3_RE.match(l)), None)
+        figs, cols, fenced = [], [[]], False
+        for line in lines:
+            if FENCE_RE.match(line):
+                fenced = not fenced
+            if not fenced and IMG_RE.search(line):
+                figs.append(re.sub(r"\b(left|right)\b", "", line))
+            elif not fenced and COLUMN_RE.match(line):
+                cols.append([])
+            else:
+                cols[-1].append(line)
+        out = []
+        for col in cols:
+            if not any(l.strip() and l != title for l in col):
+                continue
+            if title and title not in col:
+                col = [title, "\n"] + col
+            out += self._fill(self._blocks(col))
+        if figs:
+            out.append(([title, "\n"] if title else []) + figs)
+        return out
+
+    @staticmethod
+    def _cutcode(block):
+        """Cut a listing at blank lines into parts of CODE_LINES or less."""
+        def trim(part):
+            while part and not part[0].strip():
+                part = part[1:]
+            while part and not part[-1].strip():
+                part = part[:-1]
+            return part
+
+        body = trim(block[1:-1])
+        parts = -(-len(body) // CODE_LINES)
+        want = len(body) / parts
+        blanks = [i for i, l in enumerate(body) if not l.strip()]
+        cuts = [0]
+        for k in range(1, parts):
+            near = [i for i in blanks
+                    if abs(i - k*want) < 0.35*want and i > cuts[-1]]
+            cuts.append(min(near, key=lambda i: abs(i - k*want))
+                        if near else round(k*want))
+        cuts.append(len(body))
+        return [[block[0]] + trim(body[a:b]) + [block[-1]]
+                for a, b in zip(cuts, cuts[1:])]
+
     def _fill(self, blocks):
         """Pack blocks into as many slides as they need."""
-        if sum(self._weight(b) for b in blocks) <= SPLIT_ABOVE:
+        def islong(b):
+            return (FENCE_RE.match(b[0])
+                    and CODE_LINES < len(b) - 2 <= CODE_WALL)
+
+        if (sum(self._weight(b) for b in blocks) <= SPLIT_ABOVE
+                and not any(islong(b) for b in blocks)):
             return [[l for b in blocks for l in b + ["\n"]]]
 
         # A long table is cut between rows, with its header repeated
         pieces = []
         for b in blocks:
-            if b[0].lstrip().startswith("|") and self._weight(b) > SPLIT_TARGET:
+            items = [i for i, l in enumerate(b) if re.match(r"[-*] ", l)]
+            if islong(b):
+                pieces += self._cutcode(b)
+            elif len(items) > 6 and items[0] == 0 and self._weight(b) > SPLIT_ABOVE:
+                half = items[len(items) // 2]
+                pieces += [b[:half], b[half:]]
+            elif b[0].lstrip().startswith("|") and self._weight(b) > SPLIT_TARGET:
                 row = []
                 rows = b[2:]
                 share = self._weight(rows) / -(-self._weight(rows) // SPLIT_TARGET)
@@ -424,6 +493,9 @@ class Deck:
         def repl(m):
             fig = Figure(m.group(1), m.group(2), self.options)
             self.figures.append(fig)
+            if (fig.placement in ("inline", "fill") and slidefig.istall(
+                    os.path.join(os.path.dirname(self.filename), fig.src))):
+                fig.placement = "right"
             if fig.placement == "inline":
                 return f"@@FIG{len(self.figures) - 1}@@"
             slide.media.append(fig)
@@ -914,7 +986,7 @@ function autoscale(canvas) {
     const wide = e => e.scrollWidth <= e.clientWidth + 1;
     const pres = [...canvas.querySelectorAll('pre')];
     pres.forEach(p => p.classList.remove('wrap'));
-    let wrapped = false;
+    let wrapped = false, share = FIG_SHARE;
     const fits = kk => {
       flows.forEach(f => f.style.setProperty('--k', kk));
       return !over() && flows.every(f => {
@@ -928,7 +1000,7 @@ function autoscale(canvas) {
                    e.getBoundingClientRect().right <= c.getBoundingClientRect().right + 1
                    && (e.tagName == 'A' || wide(e))))
             && (wrapped || [...f.querySelectorAll('pre')].every(wide))
-            && (!figs.length || room >= FIG_SHARE * f.clientHeight);
+            && (!figs.length || room >= share * f.clientHeight);
       });
     };
     const search = () => {
@@ -950,6 +1022,8 @@ function autoscale(canvas) {
       slide.classList.remove('more');
       kk = search();
     }
+    // Text over a figure that would be tiny gets some of the figure's room
+    if (kk < 0.65 && !grow) { share = 0.5; kk = search(); }
     // Better a wrapped line of code than a page of tiny code
     if (kk < 0.7 && pres.some(p => { fits(0.8); return !wide(p); })) {
       wrapped = true;

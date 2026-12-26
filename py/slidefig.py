@@ -167,3 +167,15 @@ def isdrawing(path):
         page.alpha_composite(im)
     pixels = list(page.convert("RGB").getdata())
     return sum(min(p) > 225 for p in pixels) > 0.8*len(pixels)
+
+
+def istall(path):
+    """Is this a bitmap that is much taller than it is wide?"""
+    if not re.search(r"\.(png|jpg|jpeg|gif)$", path) or not os.path.exists(path):
+        return False
+    try:
+        from PIL import Image
+    except ImportError:
+        return False
+    with Image.open(path) as im:
+        return im.height > 1.5*im.width

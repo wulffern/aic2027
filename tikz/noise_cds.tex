@@ -9,6 +9,23 @@
 % whatever the noise did between the two samples.
 %
 % Red is the amplifier's own noise, which is in both samples.
+%
+% On a slide the figure is built in steps, see noise_gate_diode.tex: the circuit,
+% the sample with only noise, the sample with both, and the difference.
+\providecommand{\figstep}{9}
+\newcommand{\step}[2]{\ifnum\figstep<#1\relax\else#2\fi}
+
+% A switch that is closed on the slide of its own phase, and open in the book
+\newcommand{\nzH}[3]{\ifnum\figstep=\numexpr#3+1\relax
+    \draw[very thick, armygreen] (#1,#2) -- ({#1+1},#2);
+    \fill[armygreen] ({#1+0.15},#2) circle (0.055) ({#1+0.85},#2) circle (0.055);
+    \node[armygreen, anchor=north east] at ({#1+0.55},{#2-0.06}) {\small #3};
+  \else \scSwH{#1}{#2}{#3} \fi}
+\newcommand{\nzV}[3]{\ifnum\figstep=\numexpr#3+1\relax
+    \draw[very thick, armygreen] (#1,#2) -- (#1,{#2-1});
+    \fill[armygreen] (#1,{#2-0.15}) circle (0.055) (#1,{#2-0.85}) circle (0.055);
+    \node[armygreen, anchor=west] at ({#1+0.12},{#2-0.62}) {\small #3};
+  \else \scSwV{#1}{#2}{#3} \fi}
 
 \begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
 
@@ -16,15 +33,16 @@
   \input{tikz/sc_lib.tex}
   \input{tikz/sfg_lib.tex}
 
+  \useasboundingbox (-0.75,-1.2) rectangle (12.0,4.6);
   \def\yi{2.4}
 
   % input: the signal in phase 2, ground in phase 1
   \draw (0,\yi) \portIn{$v_i$} -- (0.5,\yi);
-  \scSwH{0.5}{\yi}{2}
+  \nzH{0.5}{\yi}{2}
   \draw (1.5,\yi) -- (2.2,\yi);
   \fill (2.2,\yi) circle (0.075);
   \draw (2.2,\yi) -- (2.2,{\yi-0.5});
-  \scSwV{2.2}{\yi-0.5}{1}
+  \nzV{2.2}{\yi-0.5}{1}
   \draw (2.2,{\yi-1.5}) -- (2.2,0.3) \vground;
 
   % the amplifier and its noise
@@ -37,27 +55,31 @@
 
   % sample 2 on top, sample 1 below
   \draw (5.9,\yi) -- (5.9,3.8) -- (6.3,3.8);
-  \scSwH{6.3}{3.8}{2}
-  \draw (7.3,3.8) -- (10.0,3.8) -- (10.0,{\yi+0.25});
+  \nzH{6.3}{3.8}{2}
+  \draw (7.3,3.8) -- (8.4,3.8);
+  \step{4}{\draw (8.4,3.8) -- (10.0,3.8) -- (10.0,{\yi+0.25});}
   \fill (8.0,3.8) circle (0.075);
   \draw (8.0,2.2) \vground;
   \draw (8.0,2.2) \vcapacitor{$C_2$};
 
   \draw (5.9,\yi) -- (5.9,0.8) -- (6.3,0.8);
-  \scSwH{6.3}{0.8}{1}
-  \draw (7.3,0.8) -- (10.0,0.8) -- (10.0,{\yi-0.25});
+  \nzH{6.3}{0.8}{1}
+  \draw (7.3,0.8) -- (8.4,0.8);
+  \step{4}{\draw (8.4,0.8) -- (10.0,0.8) -- (10.0,{\yi-0.25});}
   \fill (8.0,0.8) circle (0.075);
   \draw (8.0,-0.8) \vground;
   \draw (8.0,-0.8) \vcapacitor{$C_1$};
 
+  \step{4}{
   % the difference
   \draw (10.0,\yi) circle (0.25);
   \node[anchor=west] at (10.1,{\yi+0.55}) {$+$};
   \node[anchor=west] at (10.1,{\yi-0.55}) {$-$};
   \draw (10.25,\yi) -- (11.2,\yi) \portmIn{$v_o$};
+  }
 
-  \node[anchor=west, scale=0.9] at (8.5,4.15) {signal and noise};
-  \node[anchor=west, scale=0.9] at (8.5,0.4) {only noise};
+  \step{3}{\node[anchor=west, scale=0.9] at (8.5,4.15) {signal and noise};}
+  \step{2}{\node[anchor=west, scale=0.9] at (8.5,0.4) {only noise};}
 
 \end{circuitikz}
 \end{document}

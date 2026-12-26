@@ -11,21 +11,39 @@
 %
 % Red is what is stored and then subtracted: offset and slow noise,
 % drawn as one source in series with the non-inverting input.
+%
+% On a slide the figure is built in steps, see noise_gate_diode.tex: the circuit,
+% phase 1 with its switches closed, phase 2, and all of it.
+\providecommand{\figstep}{9}
+\newcommand{\step}[2]{\ifnum\figstep<#1\relax\else#2\fi}
+
+% A switch that is closed on the slide of its own phase, and open in the book
+\newcommand{\nzH}[3]{\ifnum\figstep=\numexpr#3+1\relax
+    \draw[very thick, armygreen] (#1,#2) -- ({#1+1},#2);
+    \fill[armygreen] ({#1+0.15},#2) circle (0.055) ({#1+0.85},#2) circle (0.055);
+    \node[armygreen, anchor=north east] at ({#1+0.55},{#2-0.06}) {\small #3};
+  \else \scSwH{#1}{#2}{#3} \fi}
+\newcommand{\nzV}[3]{\ifnum\figstep=\numexpr#3+1\relax
+    \draw[very thick, armygreen] (#1,#2) -- (#1,{#2-1});
+    \fill[armygreen] (#1,{#2-0.15}) circle (0.055) (#1,{#2-0.85}) circle (0.055);
+    \node[armygreen, anchor=west] at ({#1+0.12},{#2-0.62}) {\small #3};
+  \else \scSwV{#1}{#2}{#3} \fi}
 
 \begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
 
   \input{tikz/ckt_lib.tex}
   \input{tikz/sc_lib.tex}
 
+  \useasboundingbox (-0.75,-0.35) rectangle (9.7,4.75);
   \def\yi{2.4}
 
   % input switch, and the switch to ground
   \draw (0,\yi) \portIn{$v_i$} -- (0.5,\yi);
-  \scSwH{0.5}{\yi}{2}
+  \nzH{0.5}{\yi}{2}
   \draw (1.5,\yi) -- (2.2,\yi);
   \fill (2.2,\yi) circle (0.075);
   \draw (2.2,\yi) -- (2.2,{\yi-0.5});
-  \scSwV{2.2}{\yi-0.5}{1}
+  \nzV{2.2}{\yi-0.5}{1}
   \draw (2.2,{\yi-1.5}) -- (2.2,0.3) \vground;
 
   % the storage capacitor
@@ -42,14 +60,18 @@
   % the loop, closed in phase 1
   \fill (4.4,\yi) circle (0.075);
   \draw (4.4,\yi) -- (4.4,4.0) -- (5.6,4.0);
-  \scSwH{5.6}{4.0}{1}
+  \nzH{5.6}{4.0}{1}
   \draw (6.6,4.0) -- (8.2,4.0) -- (8.2,{\yi-0.4});
   \fill (8.2,{\yi-0.4}) circle (0.075);
   \draw (cicOtaS_out) -- (8.9,{\yi-0.4}) \portmIn{$v_o$};
 
   % the two phases, in words
-  \node[anchor=north west, align=left, scale=0.9] at (6.0,0.9)
-    {1: store the noise on $C$\\2: amplify the input};
+  \step{2}{\node[anchor=north west, scale=0.9] at (6.0,0.9)
+    {1: store the noise on $C$};}
+  \step{3}{\node[anchor=north west, scale=0.9] at (6.0,0.4)
+    {2: amplify the input};}
+  %- what the capacitor holds, while a phase is shown
+  \ifnum\figstep<4 \step{2}{\node[red, anchor=south] at (3.0,{\yi+0.25}) {$v_n$};} \fi
 
 \end{circuitikz}
 \end{document}
