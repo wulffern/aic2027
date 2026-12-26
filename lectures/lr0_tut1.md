@@ -30,9 +30,22 @@ I've made some scripts to automatically generate the IP.
 
 To see what files are generated, see `tech_sky130A/cicconf/rey.yaml`
 
+My finished version of this tutorial is also called `rey_ex_sky130a`, and
+`cicconf clone` has already placed it in `aicex/ip`. Rename it first, otherwise
+`cicconf newip` stops with `FileExistsError`. Keep it, so you can compare when
+you're done.
+
 ```bash
 cd aicex/ip
-cicconf newip ex --project rey --technology sky130A --ip  tech_sky130A/cicconf/rey.yaml
+mv rey_ex_sky130a rey_ex_carsten
+```
+
+Then make your own
+
+```bash
+cicconf newip ex --project rey \
+    --technology sky130A \
+    --ip tech_sky130A/cicconf/rey.yaml
 ```
 
 # The file structure 
@@ -93,7 +106,12 @@ contain standard cells and standard analog transistors (ATR) that you should be 
 ```bash
 design
   REY_EX_SKY130A
-  REY_EX.sch
+    REY_EX.sch
+    REY_EX.sym
+    REY_EX.mag
+    REY_EX.md
+    tt_um_rey_ex_analogicus.sch
+    tt_um_rey_ex_analogicus.mag
   REY_ATR_SKY130A -> ../../rey_atr_sky130a/design/REY_ATR_SKY130A
   REY_TR_SKY130A -> ../../rey_tr_sky130a/design/REY_TR_SKY130A
 ```
@@ -107,6 +125,21 @@ For example, if the cell name was `REY_EX`, then you would have
 
 All these files are text files, so you can edit them in a text editor, but
 mostly you shouldn't (except for the Markdown)
+
+### The top level
+
+`tt_um_rey_ex_analogicus` is the top level for a
+[Tiny Tapeout](https://tinytapeout.com) tile. It has the pins Tiny Tapeout
+expects, in the positions they expect, and it places one `REY_EX` inside.
+`REY_EX` starts as a placeholder with four ports, so that the top level passes
+DRC and LVS from day one.
+
+You need the top level in the project, but not in this tutorial. We're about to
+change the ports of `REY_EX`, and after that the top level no longer matches.
+That's expected, so leave it alone.
+
+The commands in `work/` use `REY_EX` unless you say otherwise. To run on the top
+level, add the cell name, for example `make lvs CELL=tt_um_rey_ex_analogicus`.
 
 ## Simulations 
 
@@ -189,8 +222,11 @@ xschem -b ../design/REY_EX_SKY130A/REY_EX.sch &
 
 ## Add Ports
 
-The template has three ports. Keep VSS, and delete VDD\_1V8 and PWRUP\_1V8,
-since a current mirror has no supply.
+The template is the placeholder for the top level. It has four ports, and two
+metal resistors that connect PWRUP\_1V8 to OSC\_TEMP\_1V8.
+
+Keep VSS. Delete the resistors, the wires, and the ports VDD\_1V8, PWRUP\_1V8 and
+OSC\_TEMP\_1V8. A current mirror has no supply.
 
 Add IBPS\_5U and IBNS\_20U ports, the P and N in the name signifies what
 transistor the current comes from. So IBPS must go into a diode connected NMOS,
@@ -238,16 +274,6 @@ Remember to save the schematic
 <sub>Figure 1: The finished REY_EX schematic - one diode connected input instance and two output instances of two devices each, between the IBPS_5U, IBNS_20U and VSS ports. Four output devices to one input device is where the 5 uA in and 20 uA out of the port names comes from</sub>
 -->
 
-## Netlist schematic
-
-Check that the netlist looks OK
-
-In work/
-``` bash
-make xsch CELL=REY_EX
-cat xsch/REY_EX.spice
-```
-
 ## Make a symbol
 
 The schematic describes what is inside a cell. The symbol describes the cell
@@ -255,8 +281,10 @@ from the outside: its name, its pins, and how it should be netlisted. A parent
 schematic only ever places the symbol, so without one, nobody can use your cell.
 
 With the schematic open, press 'a' (Symbol -> Make symbol from schematic).
-Xschem writes `design/REY_EX_SKY130A/REY_EX.sym`, next to the schematic, with a
-pin for each port. Input ports go on the left, and output ports go on the right.
+The template already has a symbol, with the old ports, so accept the question
+about overwriting. Xschem writes `design/REY_EX_SKY130A/REY_EX.sym`, next to the
+schematic, with a pin for each port. Input ports go on the left, and output ports
+go on the right.
 
 The symbol is a text file.
 
@@ -295,6 +323,25 @@ accept the question about overwriting.
 To use the cell, open another schematic, press 'Shift+i', and select
 `REY_EX_SKY130A/REY_EX.sym`. Select the instance and press 'e' to go down into the
 schematic. 'Ctrl+e' takes you back up.
+
+## Netlist schematic
+
+Check that the netlist looks OK
+
+In work/
+``` bash
+make xsch
+cat xsch/REY_EX.spice
+```
+
+The `.subckt` line should have your three ports, the order does not matter
+
+``` spice
+.subckt REY_EX IBNS_20U IBPS_5U VSS
+```
+
+Xschem takes the ports from the symbol. If you see VDD\_1V8 here, then the symbol
+is old. Make it again.
 
 ---
 
@@ -373,7 +420,11 @@ Run simulation
 ``` bash
 make typical
 ```
-and check that the output looks okish. 
+and check that the output looks okish.
+
+You'll see `Error: incomplete or empty netlist` in the output. Ignore it. Cicsim
+runs `tran.meas` through ngspice on its own, and ngspice complains that there is no
+circuit in it. The measurements still run.
 
 Try to run the simulation again 
 
@@ -500,8 +551,8 @@ search for waveforms (like `i(v0)`) that you want to find.
 Note that the search field uses [regular expressions](https://en.wikipedia.org/wiki/Regular_expression). If you don't know regex,
 then it's time to learn. I always use the perl regular expression variants.
 
-For example, searching for "i(v0)" won't actually show anything, because the
-`()` are special characters. "i\(v0\)" will find it though.
+For example, searching for `i(v0)` won't actually show anything, because the
+`()` are special characters. Searching for `i\(v0\)` will find it though.
 
 I could search for both ibps and v0 at the same time with `ibps|i\(`, so it's
 well worth learning. 
@@ -548,19 +599,23 @@ The measured outputs from ngspice will be added to `tran_SchGtAmcttTtVt.yaml`
 Delete the "return" line.
 
 Add the following lines, before the "Save new yaml file" comment (they write a
-session for each corner, and use cicwave to plot the output current)
+session for each corner, and use cicwave to plot the output current). Keep the
+two spaces in front, the lines are part of the `main` function.
 
 ```python
-import os
-import subprocess
-session = {"files": [{"path": os.path.basename(name) + ".raw"}],
-           "plots": [{"waves": [{"file": 0, "name": "i(v0)"}]}]}
-fsession = name + ".cicwave.yaml"
-with open(fsession, "w") as fo:
-  yaml.dump(session, fo)
-fname = name + ".png"
-print(f"Saving {fname}")
-subprocess.run(["cicwave", "--session", fsession, "--export", fname], check=True)
+  import os
+  import subprocess
+  raw = os.path.basename(name) + ".raw"
+  wave = {"file": 0, "name": "i(v0)"}
+  session = {"files": [{"path": raw}],
+             "plots": [{"waves": [wave]}]}
+  fsession = name + ".cicwave.yaml"
+  with open(fsession, "w") as fo:
+    yaml.dump(session, fo)
+  fname = name + ".png"
+  print(f"Saving {fname}")
+  subprocess.run(["cicwave", "--session", fsession,
+                  "--export", fname], check=True)
 ```
 
 Re-run measurements to check the python code
@@ -700,12 +755,16 @@ A foundry (the factory that makes integrated circuits) needs to know how we want
   physical locations, and how to actually instruct the foundry on how to make
   the transistors we want.
 
-Open Magic VLSI
+The template has a placeholder layout for `REY_EX`, made to fit the top level.
+Delete it, and open Magic VLSI with an empty cell
 
 ``` bash
 cd work
+rm ../design/REY_EX_SKY130A/REY_EX.mag
 magic ../design/REY_EX_SKY130A/REY_EX.mag
 ```
+
+Magic says that it couldn't read the file, and creates a new cell.
 
 Now brace yourself, Magic VLSI was created in the 1980's. For its time it was extremely modern,
 however, today it seems dated. However, it is free, so we use it.
@@ -1001,14 +1060,15 @@ git add sim/REY_EX/README.md
 # Edit info.yaml 
 
 Finally, let's setup the `info.yaml` so that all the github workflows run
-correctly. 
+correctly.
 
 Mine will look like this. 
 
 You need to setup the url (probably something like `<your username>.github.io`)
-to what is correct for you.
+to what is correct for you. Don't add the repository name, the workflow does that.
 
-I've added the doc section such that the workflows will generate the docs. 
+The doc section lists the cells that the workflows generate docs for. Remove
+`tt_um_rey_ex_analogicus` from the list, since we don't use the top level.
 
 ```yaml
 library: REY_EX_SKY130A
