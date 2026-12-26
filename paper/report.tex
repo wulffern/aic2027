@@ -1,0 +1,51 @@
+% Project report, TFE4188 Advanced Integrated Circuits
+%
+% Rule: the text and the references fit on page 1. The figures follow on
+% page 2. The style does not enforce this, you do.
+%
+% Build: pdflatex report; bibtex report; pdflatex report; pdflatex report
+\documentclass[9pt,conference,final]{IEEEtran}
+\usepackage{aicpaper}
+\graphicspath{{figures/}}
+
+\runninghead{TFE4188 / 2027 / Project report}
+\title{Say what you made, and the one number that matters}
+\author{Your Name}
+\affiliation{NTNU, Trondheim, Norway}
+
+\begin{document}
+\maketitle
+
+% Why: the problem, what others have done, what you did differently.
+Start with the problem. What have others done \cite{pertijs2005}, and
+what did you do that they did not?
+
+% How: one paragraph per circuit. Explain your choices, not the textbook.
+\section{Circuit}
+Figure~\ref{fig:circuit} shows the circuit. Why did you choose it, and
+how did you pick the currents and the transistor sizes?
+
+% Write the figure where you first mention it. It moves to the last page.
+\begin{figure}
+  % \includegraphics{circuit}
+  \caption{What should the reader see in this figure?}
+  \label{fig:circuit}
+\end{figure}
+
+% What: the evidence. How did you test it, and how did you try to break it?
+\section{Results}
+Which simulations did you run, over which corners, and what did they
+show?
+
+% So what: what is missing, and what comes next.
+\section{Discussion}
+What does not work, and what should be the next step? Where is the
+repository, so that a reader can repeat what you did?
+
+% Say it also if you did not use any.
+\section{AI declaration}
+Which AI tools did you use, and what did you use them for?
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

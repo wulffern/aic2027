@@ -10,7 +10,7 @@ ifneq ($(wildcard /pyenv/bin/.*),)
 	PYTHON=/pyenv/bin/python3
 endif
 
-.PHONY:  plots plots-one plots-data slides slides-one slides-parallel marp marp-one version tikz tikz-one tikz-check tikz-preview preview print-tikz figures prepare-docs standalone-one standalone-list book-pdf book-epub print-files examples check texts texts-parallel llms jbook-update jbook-tikz
+.PHONY:  plots plots-one plots-data slides slides-one slides-parallel marp marp-one version tikz tikz-one tikz-check tikz-preview preview print-tikz figures prepare-docs standalone-one standalone-list book-pdf book-epub print-files examples check texts texts-parallel llms jbook-update jbook-tikz paper
 
 #	lr0_logic \
 
@@ -87,7 +87,7 @@ builddir:
 	@mkdir -p ${BUILDDIR}
 	@for f in ${PDF_SOURCES}; do ln -sf "../pdf/$$f" "${BUILDDIR}/$$f"; done
 
-prepare-docs: clean-prepared version figures posts-parallel texfiles-parallel texts-parallel slides-parallel examples
+prepare-docs: clean-prepared version figures posts-parallel texfiles-parallel texts-parallel slides-parallel examples paper
 	cd ${BUILDDIR}; [ -d kaobook ] || git clone https://github.com/fmarotta/kaobook.git
 
 # ---------------------------------------------------------------------------
@@ -106,6 +106,29 @@ examples:
 	cp -f examples/*.html ${EXAMPLEDIR}/
 	cp -f examples/common/* ${EXAMPLEDIR}/common/
 
+# ---------------------------------------------------------------------------
+# Report template
+#
+# paper/ holds the LaTeX template for the project report and a worked example.
+# The example borrows figures from media/, so `make tikz` comes first. The zip
+# carries everything, figures included, and uploads to Overleaf as it is.
+
+PAPERDIR = docs/assets/paper
+PAPERBUILD = ${BUILDDIR}/paper
+PAPERFIGS = aic2026_project_analog l03_ptat_tikz lelo_osc_tikz tempFsm
+
+paper:
+	rm -rf ${PAPERBUILD} ${PAPERDIR}
+	mkdir -p ${PAPERBUILD}/aicpaper/figures ${PAPERDIR}
+	cp -r paper/* ${PAPERBUILD}/aicpaper/
+	for f in ${PAPERFIGS}; do cp media/$${f}.pdf ${PAPERBUILD}/aicpaper/figures/ || exit 1; done
+	cd ${PAPERBUILD} && ${PYTHON} -m zipfile -c aicpaper.zip aicpaper/
+	cd ${PAPERBUILD}/aicpaper && for f in report example; do \
+		pdflatex -interaction=nonstopmode -halt-on-error $$f >$$f.con && bibtex $$f >>$$f.con && \
+		pdflatex -interaction=nonstopmode -halt-on-error $$f >>$$f.con && \
+		pdflatex -interaction=nonstopmode -halt-on-error $$f >>$$f.con || { tail -40 $$f.con; exit 1; }; done
+	cp ${PAPERBUILD}/aicpaper.zip ${PAPERBUILD}/aicpaper/example.pdf ${PAPERDIR}/
+
 # Nothing to do. This used to regenerate one matplotlib figure into
 # media/; every data figure now comes from a script in ex/ through
 # py/tikzplot.py, and the generated tikz/*.tex and media/*_tikz.pdf are
@@ -118,7 +141,7 @@ clean-prepared:
 	-rm -rf ${BUILDDIR}
 	-rm -f docs/downloads.md images.txt *_images.inc
 	-rm -f docs/assets/*.pdf docs/assets/*.epub
-	-rm -rf docs/assets/html docs/assets/examples
+	-rm -rf docs/assets/html docs/assets/examples docs/assets/paper
 
 print-files:
 	@printf '%s\n' ${FILES}

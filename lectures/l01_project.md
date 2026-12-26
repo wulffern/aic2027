@@ -356,22 +356,18 @@ Milestones are important, and Milestone 0 - 5 will count towards your final grad
 
 That means, you have to start working right away. 
 
-The points have been designed such that it's impossible to get an A without
-getting some points on the layout
-
 -->
 
 | Milestone | Task                                                                       | Condition for more than 0 points                                       | Possible Points |
 |:----------|:---------------------------------------------------------------------------|:-----------------------------------------------------------------------|:----------------|
-| M0        | Complete tutorial                                                          | Link on Canvas                                                     | 5               |
+| M0        | Complete tutorial                                                          | Link on Canvas                                                         | 5               |
 | M1        | Design a circuit that can convert a temperature into a current and voltage | Description of the circuit on github docs                              | 5               |
 | M2        | Design a circuit that can convert a temperature into a frequency           | Description of the circuit on github docs. Demonstrate that it works   | 10              |
 | M3        | A verilog testbench that can convert a frequency into a digital value      | Description of the testbench on github docs. Demonstrate that it works | 10              |
 | M4        | Layout of your circuit                                                     | DRC/LVS/GDS passing on github                                          | 20              |
-| M5        | Individual report                                                          | Uploaded to Inspera                                                    | 48              |
+| M5        | Individual report                                                          | Uploaded to Inspera                                                    | 50              |
 | M6        | Tapeout                                                                    | None                                                                   | 0               |
-| Coolness  | Extra points that I may choose to award                                    |                                                                        | 10              |
-| Total     |                                                                            |                                                                        | 108             |
+| Total     |                                                                            |                                                                        | 100             |
 
 ---
 
@@ -384,8 +380,6 @@ __Goal__: force you to install the tools, and get you started.
 Follow [Sky130nm Tutorial](https://analogicus.com/aic2027/sky130nm_tutorial)
 
 __Delivery__: Submit link to your github repository on blackboard
-
-For example, my repository: [LELO\_EX\_SKY130A](http://analogicus.com/lelo_ex_sky130a/)
 
 **The exercise will teach you the skills you need to do the project**
 
@@ -407,10 +401,6 @@ and ask me questions in reference and bias lecture.
 In the git repository for your group you'll create schematics for the bandgap
 circuits, and you'll make test-benches to check that the bandgap circuit works.
 
-If you don't know what you should simulate and verify, it's good to have a chat with ChatGPT.
-See <https://chatgpt.com/share/69481b11-8830-8007-9986-c9e41d735cfc>. 
-
-Or check my test-benches at <https://github.com/wulffern/lelo_temp_sky130a/tree/main/sim/LELOTEMP_BIAS_IBP>
 
 -->
 
@@ -436,11 +426,6 @@ One way is to charge a capacitor with the current, and have a comparator trigger
 when the voltage on the capacitor reaches a voltage (CTAT voltage for example). 
 When the comparator triggers, then we can reset the capacitor.
 
-This is similar
-to what group 7 did last year (one of the groups got all the way to tapeout).
-One difference, though, is that group 7 used VDD/2 as the reference. I would
-recommend you use the CTAT voltage from the bandgap instead. That way, the
-oscillation frequency is independent (to first order) from the VDD.
 
 -->
 
@@ -493,13 +478,6 @@ __Goal__: Do the physical layout of your oscillator, and
 prove that it still works with the layout parasitics. 
 
 <!--pan_doc:
-
-If you do the layout, then your design must fit within a digital 1x1 tinytapeout
-block. I've made a template at
-<https://github.com/wulffern/lelo_temp_sky130a/blob/main/design/LELO_TEMP_SKY130A/tt_block_1x1_pg.mag>
-that you can use. If the design does not fit within that space, then you won't
-be able to tapeout.
-
 When your design is complete, then the DRC, LVS, GDS actions should be passing
 on github. 
 
@@ -521,7 +499,7 @@ DRC, LVS actions.
 __Goal__: Write a report 
 
 
-__Delivery__: A PDF copy of the report in Inspera. You'll all write an individual report. The report shall be in the IEEE template. 
+__Delivery__: A PDF copy of the report in Inspera. You'll all write an individual report. The report shall be one page of text, references included, with the figures on the page after. Use the [template](https://analogicus.com/aic2027/assets/paper/aicpaper.zip). 
 
 See further details in <https://analogicus.com/aic2027/how_to_write_a_project_report>
 

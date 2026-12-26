@@ -1,0 +1,181 @@
+% Worked example of the one-page report, TFE4188
+%
+% The text is Carsten Wulff's own documentation of LELO_TEMP, from
+% https://github.com/wulffern/lelo_temp_sky130a, cut to one page. Typos are
+% fixed and symbols made consistent. Passages between "% model" and
+% "% end model" were added by Claude to connect the parts and to state
+% the simulated numbers.
+\documentclass[9pt,conference,final]{IEEEtran}
+\usepackage{aicpaper}
+\graphicspath{{figures/}{../media/}}
+
+\runninghead{TFE4188 / 2027 / Example report}
+\title{LELO\_TEMP: A Temperature Sensor in Skywater 130\,nm}
+\author{Carsten Wulff}
+\affiliation{Norwegian University of Science and Technology, Trondheim, Norway}
+
+\begin{document}
+\maketitle
+
+One way to make a temperature sensor is to create a temperature dependent
+oscillator, and then measure the frequency of the oscillator. In
+Fig.~\ref{fig:system} we can see an overview.
+
+\begin{figure}
+  \includegraphics{aic2026_project_analog}
+  \caption{System overview. The bandgap makes a current and a voltage, the
+    oscillator turns them into a frequency, and the counter turns the
+    frequency into a number.}
+  \label{fig:system}
+\end{figure}
+
+A bandgap circuit is used to make a current that is proportional to absolute
+temperature ($I_{PTAT}$) and a voltage that is complementary to absolute
+temperature ($V_C$). A relaxation oscillator converts the current and voltage
+into a frequency ($f_{OSC}$). A digital finite-state-machine and a counter
+converts the frequency to a digital value that is proportional to temperature.
+
+This temperature sensor was made to conform to the specification in
+\cite{project}.
+% model
+In simulation of the extracted layout, the error over process and supply
+corners is within $-6.7$ to $+9.1\,^\circ$C from $-40$ to $125\,^\circ$C, with
+one calibration point.
+% end model
+
+\section{Bandgap}
+Fig.~\ref{fig:ptat} shows the bandgap core. The voltage across the resistor
+between $V_{R1}$ and $V_{D2}$ will be
+\begin{equation}
+  \Delta V = V_{R1} - V_{D2} = \frac{kT}{q}\ln(8\times 8)
+\end{equation}
+since there is a 1-to-8 ratio between the bipolars, and a 1-to-8 ratio in the
+current mirror. The current in the resistor will be $I_{PTAT} = \Delta V/R$,
+where $R$ is 12 unit resistors.
+
+\begin{figure}
+  \includegraphics{l03_ptat_tikz}
+  \caption{Principle of the bandgap core. In LELO\_TEMP $N=8$, and the mirror
+    adds another factor of 8 in current density. $V_C$ is the diode voltage
+    $V_{D1}$.}
+  \label{fig:ptat}
+\end{figure}
+
+The $V_C$ is a bit more complicated, but can be calculated to be
+\begin{equation}
+  V_C = \frac{kT}{q}\left(\ell - 3\ln T\right) + V_G
+\end{equation}
+where $\ell$ depends on the current, area and doping of the diode
+\cite{diodes}. Obviously. Not really. But it is understandable.
+
+The amplifier is a current mirror OTA. The bias is provided by the resistor
+from the tail of the differential pair to VDD. I'm not using the bias current
+from the bandgap because I don't want to complicate the loop startup behavior.
+
+\section{Oscillator}
+Fig.~\ref{fig:osc} shows the oscillator. The current charges the capacitor.
+When the voltage on the capacitor reaches $V_C$ the comparator will trigger
+(low to high). The two comparators alternate to trigger the set/reset latch.
+As such, the two capacitors are alternately charged. A single charge cycle is
+given by
+\begin{equation}
+  I = C\frac{dV}{dt} \;\Rightarrow\; dt = C\frac{V_C}{I_{PTAT}}
+  = RC\frac{V_C}{\Delta V}.
+\end{equation}
+As such, the frequency will be
+\begin{equation}
+  f_{OSC} = \frac{1}{2\,dt} = \frac{1}{2RC}\frac{\Delta V}{V_C}.
+  \label{eq:f}
+\end{equation}
+The $\Delta V$ increases with temperature and $V_C$ decreases with
+temperature, so the overall gradient is positive. Estimated values from the
+model are shown in the table below.
+
+\begin{figure}
+  \includegraphics{lelo_osc_tikz}
+  \caption{The oscillator. The latch holds one capacitor at ground while the
+    other charges, so each half makes half a period.}
+  \label{fig:osc}
+\end{figure}
+
+\begin{center}\footnotesize
+\begin{tabular}{rcccc}
+  \toprule
+  $T$ [$^\circ$C] & $I_{PTAT}$ [\textmu A] & $V_C$ [V] & $\Delta V$ [mV] &
+  $f_{OSC}$ [MHz]\\
+  \midrule
+  $-40$ & 0.90 & 0.839 & 83.6  & 1.40\\
+  25    & 1.13 & 0.741 & 106.9 & 1.99\\
+  125   & 1.43 & 0.584 & 142.7 & 3.19\\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\section{Counter}
+To measure the frequency of the oscillator we need a frequency reference. One
+reference that is usually available in a MCU system is a 32768\,Hz oscillator.
+The reason for that specific frequency is to accurately be able to count to
+1 second with a binary counter, and apparently to have a frequency for the
+crystal that is higher than 20\,kHz, so we can't hear it.
+
+The FSM in Fig.~\ref{fig:fsm} starts in an IDLE state where a counter is reset.
+Next the temperature dependent oscillator is started, and a number of
+oscillator pulses are counted. After one clock period the FSM powers down the
+oscillator. In the CAPTURE state the value of the counter is stored, and the
+FSM returns to idle.
+
+\begin{figure}
+  \includegraphics{tempFsm}
+  \caption{Finite-state machine to control the temperature sensor. The
+    oscillator runs for one period of the 32768\,Hz clock.}
+  \label{fig:fsm}
+\end{figure}
+
+\section{Results}
+I use a physical model of the oscillator to create a function to turn the
+frequency back to a temperature. It can be seen in Fig.~\ref{fig:transfer} that
+the frequency has a non-zero second order derivative, and thus, the shape of
+the curve needs to be compensated for.
+
+\begin{figure}
+  \includegraphics{lelo_transfer}
+  \caption{Simulated oscillator frequency, typical corner. Solid is the
+    schematic, dashed is the extracted layout. The wiring adds capacitance, so
+    the layout is slower.}
+  \label{fig:transfer}
+\end{figure}
+
+Typical temperature error of the sensor is low, but I've calibrated the second
+order correction for typical conditions. Over mismatch and extreme test
+conditions the temperature error increases (Fig.~\ref{fig:err}).
+% model
+With one calibration point the layout is within $-0.1$ to $+1.0\,^\circ$C in the
+typical corner, and $-6.7$ to $+9.1\,^\circ$C over corners. The limit is
+$\pm15\,^\circ$C. Ten mismatch samples give a $3\sigma$ estimate of
+$-16.1\,^\circ$C, which is outside. The current is 83\,\textmu A, and 107\,\textmu
+A in the worst corner, above the limit of 100\,\textmu A.
+% end model
+
+\begin{figure}
+  \includegraphics{lelo_err_etc}
+  \caption{Simulated temperature error over 18 corners of process and supply.
+    Top is the schematic, bottom the extracted layout. Left is calibrated at
+    one temperature, right at two. Dashed red is the limit.}
+  \label{fig:err}
+\end{figure}
+
+% model
+\section{Conclusion}
+The sensor works in simulation and meets the accuracy limit over corners, but
+not with $3\sigma$ mismatch. The current must come down. The next step is to
+measure silicon. The files are available at \cite{lelo}.
+
+\section{AI declaration}
+I wrote the documentation this text is taken from. Claude cut it to one page,
+added the simulated numbers from the repository, wrote the conclusion and the
+figure captions, and drew Fig.~\ref{fig:osc}.
+% end model
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

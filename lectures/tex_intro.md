@@ -61,19 +61,18 @@ all students made it to tapeout on  <https://tinytapeout.com/chips/ttsky26c/>!
 For 2027 I should do the following changes:
 
 - [ ] People go home the Friday before easter
-- [ ] In 2026 AIC collided with antenna technique & digital communcation. Review
+- [x] In 2026 AIC collided with antenna technique & digital communcation. Review
       timeplan next time
-- [ ] Use ISSCC template to force students to be concise in their writing.
+- [x] Use ISSCC template to force students to be concise in their writing.
       Shorter is probably more difficult for AI also. 
-- [ ] Report needs to include AI declaration
+- [x] Report needs to include AI declaration
 - [ ] Wait until after M0 for group selection
 - [ ] Talk about layout early. Force full M0 tutorial
 - [ ] Make them do TR layout early
 - [ ] Find a good sigma delta intro circuit
 - [ ] Write about FFTs
-- [ ] It helps if you use the right template for tinytapout (and not mirrored
+- [x] It helps if you use the right template for tinytapout (and not mirrored
       ports as you did in 2026)
-
 
 I love programming and automation. Not much makes me more happy than using the
 same source (the [slide

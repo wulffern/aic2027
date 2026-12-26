@@ -151,6 +151,17 @@ scripts need is vendored into `ex/data/`, so they run anywhere; only
 `tikz/*.tex` are committed, so building the book runs none of this. See
 `tikz/STYLE.md` for how to write one.
 
+### Report template
+```sh
+make paper    # docs/assets/paper/{aicpaper.zip,example.pdf}
+```
+`paper/` holds the LaTeX template for the student project report: one page of
+text, then every figure on 2x3 sheets. `aicpaper.sty` moves the figures; it
+does not enforce the page limit. `example.tex` is Carsten's own
+documentation of `lelo_temp_sky130a`, cut to one page; keep his wording. Its
+plots in `paper/figures/` are copied from that repo. The other figures come
+from `media/`, so build those first with `make tikz`.
+
 ### Docker image
 ```sh
 make ci           # Build Docker image wulffern/aic:2026_latest

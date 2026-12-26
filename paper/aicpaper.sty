@@ -1,0 +1,112 @@
+%% aicpaper.sty -- short-paper layout for the TFE4188 project report
+%%
+%% Modeled on the ISSCC digest: dense two-column text first, then every
+%% figure on bordered 2x3 sheets at the end. Not an official ISSCC or
+%% IEEE style. Derived from issccieee.sty in analogicus/jnw-actions, but
+%% needs only packages in a small TeX Live.
+%%
+%% Use with \documentclass[9pt,conference,final]{IEEEtran}.
+%%
+%% Figures are written as usual, where they are first mentioned. The style
+%% saves them and sets them in order, six to a page, after the references.
+%% Tables stay in the text. To put a table on the figure page, wrap the
+%% tabular in a figure environment.
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{aicpaper}[2026/12/26 v1.0 TFE4188 short paper]
+
+\RequirePackage[paperwidth=8.25in, paperheight=10.75in, top=0.58in,
+  bottom=0.40in, left=0.38in, right=0.38in, headheight=20pt,
+  headsep=6pt, footskip=14pt]{geometry}
+\RequirePackage{graphicx}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{booktabs}
+\RequirePackage{cite}
+\RequirePackage{xcolor}
+\RequirePackage{caption}
+\RequirePackage{fancyhdr}
+\RequirePackage{helvet}
+\RequirePackage{eso-pic}
+\RequirePackage{microtype}
+\RequirePackage[hidelinks]{hyperref}
+
+\setlength{\columnsep}{0.17in}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.3em plus 0.1em}
+\captionsetup{font=footnotesize,labelfont=bf,labelsep=colon,
+  justification=raggedright,singlelinecheck=false}
+\renewcommand{\figurename}{Fig.}
+\setcounter{secnumdepth}{0}
+
+% ---- Running head: a snow-blue band across the top of every page ----------
+\definecolor{aicsnow}{HTML}{DDECF8}
+\newcommand{\aic@head}{TFE4188 Advanced Integrated Circuits}
+\newcommand{\runninghead}[1]{\renewcommand{\aic@head}{#1}}
+\AddToShipoutPictureBG{%
+  \AtPageUpperLeft{\raisebox{-0.42in}[0pt][0pt]{%
+    \color{aicsnow}\rule{\paperwidth}{0.42in}}}%
+  \AtPageUpperLeft{\raisebox{-0.42in}[0pt][0pt]{%
+    \rule{\paperwidth}{0.8pt}}}}
+\fancypagestyle{aicpaper}{%
+  \fancyhf{}%
+  \fancyhead[L]{\raisebox{14pt}[0pt][0pt]{%
+    \sffamily\bfseries\fontsize{12}{14}\selectfont\aic@head}}%
+  \fancyfoot[C]{\sffamily\scriptsize\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}}
+\AtBeginDocument{\pagestyle{aicpaper}}
+
+% ---- Title block: top of the left column -----------------------------
+\newcommand{\aic@affil}{}
+\newcommand{\affiliation}[1]{\renewcommand{\aic@affil}{#1}}
+\renewcommand{\maketitle}{%
+  \thispagestyle{aicpaper}%
+  {\raggedright
+   {\sffamily\bfseries\fontsize{13}{15}\selectfont\@title\par}%
+   \vspace{0.5em}{\small\@author\par}%
+   {\small\itshape\aic@affil\par}}%
+  \vspace{0.6em}}
+
+\renewcommand\section{\@startsection{section}{1}{0pt}%
+  {0.8ex plus 0.3ex minus 0.2ex}{0.2ex plus 0.1ex}%
+  {\raggedright\sffamily\bfseries\small}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}%
+  {0.6ex plus 0.2ex minus 0.2ex}{-0.6em}%
+  {\sffamily\bfseries\footnotesize}}
+
+% ---- Figures: save them all, set them at the end ----------------------
+\newcommand{\aic@figures}{}
+\newcommand{\aic@save}[1]{\g@addto@macro\aic@figures{\aic@cell{#1}}}
+\RenewDocumentEnvironment{figure}{O{} +b}{\aic@save{#2}}{\ignorespacesafterend}
+\RenewDocumentEnvironment{figure*}{O{} +b}{\aic@save{#2}}{\ignorespacesafterend}
+
+\newcount\aic@n
+\newlength{\aic@w}
+\newlength{\aic@h}
+% One bordered cell. Captions sit at the bottom, pictures fill the rest.
+\newcommand{\aic@cell}[1]{%
+  \ifnum\aic@n=6 \clearpage\global\aic@n=0 \fi
+  \global\advance\aic@n by 1
+  \noindent\fbox{\begin{minipage}[t][\aic@h][t]{\aic@w}%
+    \def\@captype{figure}\centering
+    \let\aic@caption\caption
+    \renewcommand{\caption}[2][]{\par\vfill\aic@caption{##2}}%
+    \vspace*{0pt}#1\end{minipage}}%
+  \ifodd\aic@n \hfill \else \par\nointerlineskip\vspace{4pt}\fi}
+
+\AtEndDocument{%
+  \clearpage
+  \typeout{aicpaper: \the\numexpr\value{page}-1\relax\space page(s) of
+    text and references before the figures}%
+  \ifx\aic@figures\@empty\else
+    \onecolumn
+    \setlength{\parskip}{0pt}%
+    \setlength{\fboxsep}{6pt}\setlength{\fboxrule}{0.35pt}%
+    \setlength{\aic@w}{\dimexpr0.5\textwidth-2\fboxsep-2\fboxrule-2pt\relax}%
+    \setlength{\aic@h}{\dimexpr0.3333\textheight-2\fboxsep-2\fboxrule-6pt\relax}%
+    \captionsetup{skip=2pt}%
+    % A picture never grows past its cell, whatever width is asked for
+    \setkeys{Gin}{width=\linewidth,height=0.80\aic@h,keepaspectratio}%
+    \aic@figures
+  \fi}
+
+\endinput

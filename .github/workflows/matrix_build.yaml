@@ -17,6 +17,7 @@ on:
       - 'py/**'
       - 'ex/**'
       - 'examples/**'
+      - 'paper/**'
       - 'slides/**'
       - 'jupyter/**'
       - 'Makefile'
@@ -112,6 +113,7 @@ jobs:
             docs/assets/media
             docs/assets/html
             docs/assets/examples
+            docs/assets/paper
             media/*_tikz.*
             media/*/*_tikz.*
             docs/downloads.md

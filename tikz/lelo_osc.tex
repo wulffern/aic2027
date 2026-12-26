@@ -1,0 +1,52 @@
+\input{tikz/fig_header.tex}
+
+% The relaxation oscillator of LELO_TEMP, the example temperature sensor.
+% Two identical halves, A above and B below. In each, a PTAT current charges
+% a capacitor, and a comparator compares the ramp with the CTAT voltage V_C.
+% The two comparators set and reset a latch, and the latch holds one
+% capacitor at ground while the other charges, so the halves take turns.
+% Each half gives half a period of f_OSC.
+
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+
+  \input{tikz/ckt_lib.tex}
+
+  \foreach \y/\n in {0/A, -5.2/B} {
+    % current into the capacitor
+    \draw (0,{\y+4.4}) \vsupply;
+    \draw (0,{\y+4.4}) to [I, l_=$I_{PTAT}$] (0,{\y+2.2});
+    \fill (0,{\y+2.2}) circle (0.075);
+    \draw (0,{\y+2.2}) -- (0,{\y+2.0});
+    \draw (0,{\y+0.4}) \vcapacitor{$C$};
+    \draw (0,{\y+0.4}) \vground;
+    % reset switch
+    \draw (1.7,{\y+0.4}) \lvmnmos{M\n}{};
+    \draw (1.7,{\y+0.4}) \vground;
+    \draw (1.7,{\y+2.0}) -- (1.7,{\y+2.2});
+    \fill (1.7,{\y+2.2}) circle (0.075);
+    \draw (M\n.gate) -- ++(0.35,0) node[anchor=west] {$RST_{\n}$};
+    % comparator
+    \draw (4.0,{\y+3.6}) -- (4.0,{\y+1.8}) -- (5.8,{\y+2.7}) -- cycle;
+    \node[anchor=west, scale=0.9] at (4.05,{\y+3.2}) {$-$};
+    \node[anchor=west, scale=0.9] at (4.05,{\y+2.2}) {$+$};
+    \draw (0,{\y+2.2}) -- (4.0,{\y+2.2});
+    \draw (3.0,{\y+3.2}) to [short,o-] (4.0,{\y+3.2});
+    \node[anchor=east] at (2.95,{\y+3.2}) {$V_C$};
+  }
+
+  % set/reset latch
+  \draw (7.4,-2.0) rectangle (9.4,1.9);
+  \node[anchor=west] at (7.5,1.1) {S};
+  \node[anchor=west] at (7.5,-1.2) {R};
+  \node[anchor=east] at (9.3,1.1) {Q};
+  \node[anchor=east] at (9.3,-1.2) {$\overline{\mathrm{Q}}$};
+  \draw (5.8,2.7) -- (6.6,2.7) -- (6.6,1.1) -- (7.4,1.1);
+  \draw (5.8,-2.5) -- (6.6,-2.5) -- (6.6,-1.2) -- (7.4,-1.2);
+  \draw (9.4,1.1) -- (10.2,1.1) node[anchor=west] {$RST_A$};
+  \draw (9.4,-1.2) -- (11.4,-1.2);
+  \fill (10.2,-1.2) circle (0.075);
+  \draw (10.2,-1.2) -- (10.2,-2.0) node[anchor=north] {$RST_B$};
+  \draw (11.4,-1.2) to [short,-o] (11.6,-1.2) node[anchor=west] {$f_{OSC}$};
+
+\end{circuitikz}
+\end{document}
