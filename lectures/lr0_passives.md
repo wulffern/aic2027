@@ -51,8 +51,7 @@ common quantities for copper. For example, if we have 1000 $\mu$m metal wire wit
 <!--pan_skip: -->
 
 <!--![right fit](https://www.researchgate.net/publication/329551868/figure/fig1/AS:702470942629891@1544493532703/General-structure-of-an-IC-with-BEOL-evidenced-a-SEM-section-of-an-Intel-Broadwell.jpg)-->
-![right
-fit](../media/General-structure-of-an-IC-with-BEOL-evidenced-a-SEM-section-of-an-Intel-Broadwell.jpg)
+![right fit](../media/General-structure-of-an-IC-with-BEOL-evidenced-a-SEM-section-of-an-Intel-Broadwell.jpg)
 
 ---
 

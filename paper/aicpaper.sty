@@ -7,6 +7,8 @@
 %%
 %% Use with \documentclass[9pt,conference,final]{IEEEtran}.
 %%
+%% The lecture PDFs use it too, through pdf/short_tmplt.tex in aic2027.
+%%
 %% Figures are written as usual, where they are first mentioned. The style
 %% saves them and sets them in order, six to a page, after the references.
 %% Tables stay in the text. To put a table on the figure page, wrap the
@@ -27,7 +29,8 @@
 \RequirePackage{helvet}
 \RequirePackage{eso-pic}
 \RequirePackage{microtype}
-\RequirePackage[hidelinks]{hyperref}
+% Load hyperref unless the document already has, with its own options
+\@ifpackageloaded{hyperref}{}{\RequirePackage[hidelinks]{hyperref}}
 
 \setlength{\columnsep}{0.17in}
 \setlength{\parindent}{0pt}
@@ -41,6 +44,8 @@
 \definecolor{aicsnow}{HTML}{DDECF8}
 \newcommand{\aic@head}{TFE4188 Advanced Integrated Circuits}
 \newcommand{\runninghead}[1]{\renewcommand{\aic@head}{#1}}
+\newcommand{\aic@foot}{}
+\newcommand{\runningfoot}[1]{\renewcommand{\aic@foot}{#1}}
 \AddToShipoutPictureBG{%
   \AtPageUpperLeft{\raisebox{-0.42in}[0pt][0pt]{%
     \color{aicsnow}\rule{\paperwidth}{0.42in}}}%
@@ -50,6 +55,7 @@
   \fancyhf{}%
   \fancyhead[L]{\raisebox{14pt}[0pt][0pt]{%
     \sffamily\bfseries\fontsize{12}{14}\selectfont\aic@head}}%
+  \fancyfoot[L]{\sffamily\tiny\color{black!50}\aic@foot}%
   \fancyfoot[C]{\sffamily\scriptsize\thepage}%
   \renewcommand{\headrulewidth}{0pt}%
   \renewcommand{\footrulewidth}{0pt}}

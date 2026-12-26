@@ -57,11 +57,13 @@ def getPath(line):
 
     return path
 
+# \par\nobreak keeps the caption on the same page as the figure
 tmplt = r"""
 {
 \centering
 \aicfig{#path#}
 }
+\par\nobreak
 """
 
 #tmplt = r"""

@@ -43,12 +43,12 @@ The table below is my current view of the abstraction levels of analog design au
 
 | Status             | Abstraction | Design        | Layout       | Why                                                     |
 |:------------------|:------------|:--------------|:-------------|:--------------------------------------------------------|
-| :construction:     | Chip        | SystemVerilog | digital      | Complex connections, few analog interfaces              |
-| :construction:     | Module      | SystemVerilog | digital      | Large amount of digital signals, few analog signals     |
-| :warning:          | Block       | Schematic     | programmatic | Large amount of critical analog interfaces, few digital |
-| :white_check_mark: | Cell        | Netlist/JSON  | compiled     | Few analog interfaces, few digital interfaces           |
-| :white_check_mark: | Device      | JSON          | compiled     | Polygon pushing                                         |
-| :white_check_mark: | Technology  | JSON/Rules    | compiled     | Custom for each technology                              |
+| 🚧     | Chip        | SystemVerilog | digital      | Complex connections, few analog interfaces              |
+| 🚧     | Module      | SystemVerilog | digital      | Large amount of digital signals, few analog signals     |
+| ⚠️          | Block       | Schematic     | programmatic | Large amount of critical analog interfaces, few digital |
+| ✅ | Cell        | Netlist/JSON  | compiled     | Few analog interfaces, few digital interfaces           |
+| ✅ | Device      | JSON          | compiled     | Polygon pushing                                         |
+| ✅ | Technology  | JSON/Rules    | compiled     | Custom for each technology                              |
 
 
 ---

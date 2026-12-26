@@ -46,6 +46,7 @@ DROP_DIRECTIVE_RE = re.compile(r"^\s*\[\.[^\]]*\]\s*$")
 FIT_HEADING_RE = re.compile(r"^(#+)\s*\[\s*fit\s*\]\s*(.*)$", re.M)
 # A top level heading, including Deckset's #[fit] form.
 HEADING_RE = re.compile(r"^#{1,2}(?=[\s\[])")
+HEADING3_RE = re.compile(r"^#{1,4}(?=[\s\[])")
 # The heading a slide opens with, as python-markdown renders it.
 LEAD_HEADING_RE = re.compile(r"^\s*<h([1-3])[^>]*>(.*?)</h\1>\s*", re.S)
 # An inline figure that is a paragraph of its own.
@@ -55,6 +56,18 @@ FIG_PARA_RE = re.compile(r'<p>\s*(<img class="fig fig-inline"[^>]*>)\s*</p>')
 # headings are used as slide breaks instead. Five is deliberately generous:
 # nothing anyone actually presents has four slide breaks in it.
 AUTOSPLIT_BELOW = 5
+
+# How much one slide can hold, in characters of running text. A slide well
+# above SPLIT_ABOVE shrinks until nobody can read it, so it is cut into slides
+# of about SPLIT_TARGET. Real slides stay below; prose written as notes does not.
+SPLIT_ABOVE = 1300
+SPLIT_TARGET = 800
+
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+YOUTUBE_RE = re.compile(r"https?://(?:youtu\.be/|www\.youtube\.com/(?:watch\?v=|embed/))([\w-]+)")
+CITE_RE = re.compile(r"\s*\[@[^\]]+\]")
+FOOTDEF_RE = re.compile(r"^\[\^(\w+)\]:\s*", re.M)
+FOOTREF_RE = re.compile(r"\[\^(\w+)\]")
 
 # pan_doc bodies are dropped, pan_skip bodies are kept.
 DROP_PAN = {"doc", "latex"}
@@ -83,8 +96,14 @@ class Figure:
         return "../media/" + self.image.filesrc
 
     def html(self):
+        # Deckset plays a video written as an image
+        m = YOUTUBE_RE.match(self.src)
+        if m:
+            return (f'<iframe src="https://www.youtube.com/embed/{m.group(1)}" '
+                    f'allowfullscreen></iframe>')
         style = ""
-        if self.scale:
+        # Above 100 % a figure leaves the slide; it already fills its box
+        if self.scale and self.scale < 100:
             style = f' style="width:{self.scale}%"'
         cls = "fig fig-" + self.placement
         return f'<img class="{cls}" src="{self.url}" alt=""{style}>'
@@ -135,7 +154,12 @@ class Deck:
         breaks = sum(1 for line in body if SLIDE_BREAK_RE.match(line))
         self.autosplit = breaks < AUTOSPLIT_BELOW
 
-        self._split(body)
+        out = []
+        for i, part in enumerate(self._parts(body)):
+            if i:
+                out.append("---\n")
+            out += part
+        self._split(out)
 
     def _frontmatter(self, lines):
         """Deckset frontmatter runs to the first blank line."""
@@ -180,9 +204,137 @@ class Deck:
             out.append(line)
         return out
 
+    # -- cutting up slides that hold too much ------------------------------
+
+    def _parts(self, lines):
+        """Yield the lines of each slide, long ones cut into several."""
+        part = []
+        fenced = False
+        for line in lines + ["---\n"]:
+            if FENCE_RE.match(line):
+                fenced = not fenced
+            if not fenced and SLIDE_BREAK_RE.match(line):
+                yield from self._cut(part)
+                part = []
+            elif (self.autosplit and not fenced and HEADING_RE.match(line)
+                  and any(p.strip() for p in part)):
+                yield from self._cut(part)
+                part = [line]
+            else:
+                part.append(line)
+
+    @staticmethod
+    def _weight(block):
+        text = "".join(block)
+        if FENCE_RE.match(block[0]):
+            return 60 * len(block)
+        if "<iframe" in text or IMG_RE.search(text):
+            return 500
+        if block[0].lstrip().startswith("|"):
+            return sum(max(70, len(re.sub(r"\s+", " ", l))) for l in block)
+        if "$$" in text:
+            return 130 * max(1, text.count("$$") // 2)
+        if re.match(r"\s*#", block[0]):
+            return 100
+        text = re.sub(r"\]\([^)]*\)", "]", text)
+        return max(60, len(text))
+
+    @staticmethod
+    def _blocks(lines):
+        """Split on blank lines, but never inside code or an equation."""
+        blocks, cur, fenced, math = [], [], False, False
+        for line in lines:
+            if FENCE_RE.match(line):
+                if not fenced and cur:
+                    blocks.append(cur)
+                    cur = []
+                fenced = not fenced
+                cur.append(line)
+                if not fenced:
+                    blocks.append(cur)
+                    cur = []
+                continue
+            if not fenced and line.count("$$") % 2:
+                math = not math
+            if not fenced and not math and (not line.strip()
+                                            or HEADING3_RE.match(line)):
+                if cur:
+                    blocks.append(cur)
+                cur = [line] if line.strip() else []
+                if cur:
+                    blocks.append(cur)
+                    cur = []
+                continue
+            cur.append(line)
+        if cur:
+            blocks.append(cur)
+        return blocks
+
+    def _cut(self, lines):
+        placed = any(re.search(r"\b(left|right)\b", m.group(1))
+                     for l in lines for m in IMG_RE.finditer(l))
+        if placed or any(COLUMN_RE.match(l) for l in lines):
+            return [lines]
+        blocks = self._blocks(lines)
+        heads = [i for i, b in enumerate(blocks) if HEADING_RE.match(b[0])]
+        if (any(i > 0 for i in heads)
+                and any(IMG_RE.search("".join(b)) for b in blocks)):
+            # Several headings and a figure are several slides
+            cuts = sorted({0, *heads}) + [len(blocks)]
+            groups = [blocks[a:b] for a, b in zip(cuts, cuts[1:])]
+        else:
+            groups = [blocks]
+        return [part for g in groups for part in self._fill(g)]
+
+    def _fill(self, blocks):
+        """Pack blocks into as many slides as they need."""
+        if sum(self._weight(b) for b in blocks) <= SPLIT_ABOVE:
+            return [[l for b in blocks for l in b + ["\n"]]]
+
+        # A long table is cut between rows, with its header repeated
+        pieces = []
+        for b in blocks:
+            if b[0].lstrip().startswith("|") and self._weight(b) > SPLIT_TARGET:
+                row = []
+                rows = b[2:]
+                share = self._weight(rows) / -(-self._weight(rows) // SPLIT_TARGET)
+                for line in rows:
+                    if row and self._weight(row + [line]) > share + 60:
+                        pieces.append(b[:2] + row)
+                        row = []
+                    row.append(line)
+                pieces.append(b[:2] + row)
+            else:
+                pieces.append(b)
+
+        out, cur, size = [], [], 0
+        title = None
+        for i, b in enumerate(pieces):
+            heading = bool(re.match(r"\s*#", b[0]))
+            w = self._weight(b)
+            # A heading must not be the last thing on a slide
+            need = w + (self._weight(pieces[i + 1])
+                        if heading and i + 1 < len(pieces) else 0)
+            only_title = all(re.match(r"\s*#", c[0]) for c in cur)
+            # A line or two is not worth a slide of its own
+            if cur and not only_title and size > 200 and (size + need > SPLIT_TARGET
+                                           or (heading and size > SPLIT_TARGET / 3)):
+                out.append(cur)
+                cur, size = [], 0
+                if not heading and title:
+                    cur, size = [title], 100
+            if heading:
+                title = b
+            cur.append(b)
+            size += w
+        if cur:
+            out.append(cur)
+        return [[l for b in s for l in b + ["\n"]] for s in out]
+
     def _split(self, lines):
         slide = Slide()
         for line in lines:
+            # _parts has made every break, heading or not, into a ---
             if SLIDE_BREAK_RE.match(line):
                 if not slide.isempty():
                     self.slides.append(slide)
@@ -202,10 +354,6 @@ class Deck:
                 continue
             if DROP_DIRECTIVE_RE.match(line):
                 continue
-
-            if self.autosplit and HEADING_RE.match(line) and not slide.isempty():
-                self.slides.append(slide)
-                slide = Slide()
 
             line = self._hoist_images(line, slide)
             slide.add(line)
@@ -230,6 +378,21 @@ class Deck:
         # Deckset's #[fit] means "set this heading as large as it will go".
         text = FIT_HEADING_RE.sub(r"\1 \2 {: .fit}", text)
 
+        # Code is code: a $ in Verilog does not start an equation
+        code = []
+
+        def hold(m):
+            code.append(m.group(0))
+            return f"@@CODE{len(code) - 1}@@"
+
+        text = re.sub(r"^(```|~~~).*?^\1[ \t]*$", hold, text, flags=re.S | re.M)
+        text = re.sub(r"`[^`\n]+`", hold, text)
+
+        # Citation keys mean nothing on a slide, and a footnote is a number
+        text = CITE_RE.sub("", text)
+        text = FOOTDEF_RE.sub(r"<sup>\1</sup> ", text)
+        text = FOOTREF_RE.sub(r"<sup>\1</sup>", text)
+
         math = []
 
         def keep(body, display):
@@ -238,6 +401,8 @@ class Deck:
 
         text = re.sub(r"\$\$(.+?)\$\$", lambda m: keep(m.group(1), True), text, flags=re.S)
         text = re.sub(r"\$([^$\n]+?)\$", lambda m: keep(m.group(1), False), text)
+
+        text = re.sub(r"@@CODE(\d+)@@", lambda m: code[int(m.group(1))], text)
 
         out = markdown.markdown(text, extensions=["tables", "fenced_code", "attr_list"])
 
@@ -250,6 +415,11 @@ class Deck:
                 out = out.replace(standalone, f'<p class="katex-display">\\[{body}\\]</p>')
             else:
                 out = out.replace(token, f"\\({body}\\)")
+
+        # Let a long link break after a slash or an underscore
+        out = re.sub(r">([^<>\s]{18,})</a>",
+                     lambda m: ">" + re.sub(r"([/_])(?=[^/_])", r"\1<wbr>", m.group(1)) + "</a>",
+                     out)
 
         for i, fig in enumerate(self.figures):
             out = out.replace(f"@@FIG{i}@@", fig.html())
@@ -296,17 +466,22 @@ class Deck:
 
         stack = ""
         if fill:
-            figs = "".join(f.html() for f in fill)
+            figs = "".join(f'<div class="cell">{f.html()}</div>' for f in fill)
             stack = f'<div class="fill">{figs}</div>'
 
         flowcls = "flow has-fig" if has_fig else "flow"
 
-        if left or right:
+        # Figures alone on a slide share it side by side
+        alone = left + fill + right
+        if len(alone) > 0 and (left or right) and not texts and not title:
+            stack = "".join(f'<div class="fill">{f.html()}</div>' for f in alone)
+            inner = f'<div class="split">{stack}</div>'
+        elif left or right:
             centre = (f'<div class="{flowcls}"><div class="inner">'
                       f'{title_html}{body}{stack}</div></div>')
-            side = "".join(f.html() for f in left + right)
-            aside = f'<div class="aside">{side}</div>'
-            order = [aside, centre] if left else [centre, aside]
+            def aside(figs):
+                return [f'<div class="aside">{f.html()}</div>' for f in figs]
+            order = aside(left) + [centre] + aside(right)
             inner = f'<div class="split">{"".join(order)}</div>'
         else:
             inner = (f'{title_html}<div class="{flowcls}"><div class="inner">'
@@ -328,6 +503,8 @@ class Deck:
 
     def _wrap(self, slide, number, cls, inner):
         style = []
+        if (slide.bg or "").lower() in ("#000000", "#000", "black"):
+            cls += " dark"
         if slide.bg:
             style.append(f"--bg:{slide.bg}")
         if slide.fg:
@@ -464,16 +641,22 @@ h2.title {
 .split { display:flex; flex-direction:row; align-items:center; gap: calc(var(--u) * 3); flex:1 1 auto; min-height:0; }
 .split > .flow { align-self:stretch; }
 .split > * { flex:1 1 50%; min-width:0; min-height:0; }
+.split > .aside, .split > .fill { flex-basis:0; height:100%; }
+.split > .flow { flex-basis:0; }
 .aside { display:flex; align-items:center; justify-content:center; height:100%; }
 .cols { display:flex; flex-direction:row; gap: calc(var(--u) * 4); flex:0 0 auto; }
 .cols > .col { flex:1 1 0; min-width:0; }
-.fill { flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; }
+.fill { flex:1 1 auto; min-height:0; min-width:0; display:flex; align-items:center; justify-content:center; gap: calc(var(--u) * 2); }
+.cell { flex:1 1 0; min-width:0; min-height:0; height:100%; }
 
 /* A placed figure fills its box in both directions: Deckset's `fit` scales an
    image up as well as down, and max-width alone only ever shrinks. object-fit
    keeps the aspect ratio, so this letterboxes rather than distorts. */
 img.fig { display:block; margin:0 auto; object-fit:contain; }
 .fill img.fig, .aside img.fig { width:100%; height:100%; }
+/* Most figures are black lines on nothing, so give them paper on a dark slide */
+.dark img.fig { background:#fff; }
+iframe { display:block; border:0; width: calc(var(--u) * 60); height: calc(var(--u) * 33.75); max-width:100%; margin:0 auto; }
 
 /* A wide equation must shrink to its column, not run into the next one.
    MathJax's SVG output has an intrinsic width, so without this a long inline
@@ -489,8 +672,10 @@ h3 { margin:0 0 calc(var(--u) * 1) 0; }
 p, li { margin: calc(var(--u) * 0.8) 0; }
 ul, ol { margin: calc(var(--u) * 0.8) 0; padding-left: calc(var(--u) * 3.5); }
 a { color:var(--accent); }
+.dark a { color:#7db8f0; }
 code, pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size:0.85em; }
 pre { background:rgba(127,127,127,.12); padding: calc(var(--u) * 1.2); overflow:auto; }
+pre.wrap, pre.wrap code { white-space:pre-wrap; overflow-wrap:anywhere; }
 table { border-collapse:collapse; font-size:0.9em; }
 th, td { border-bottom:1px solid rgba(127,127,127,.4); padding: calc(var(--u) * 0.5) calc(var(--u) * 1); text-align:left; }
 sub sub { font-size:0.7em; }
@@ -537,6 +722,11 @@ function autoscale(canvas) {
   const flows = [...canvas.querySelectorAll('.flow')];
   if (flows.length) {
     const grow = !flows.some(f => f.classList.contains('has-fig'));
+    // Columns and code clip what is too wide, so ask them too
+    const wide = e => e.scrollWidth <= e.clientWidth + 1;
+    const pres = [...canvas.querySelectorAll('pre')];
+    pres.forEach(p => p.classList.remove('wrap'));
+    let wrapped = false;
     const fits = kk => {
       flows.forEach(f => f.style.setProperty('--k', kk));
       return !over() && flows.every(f => {
@@ -545,18 +735,33 @@ function autoscale(canvas) {
         const room = [...figs].reduce((s, e) => s + e.clientHeight, 0);
         return inner.scrollHeight <= f.clientHeight + 1
             && inner.scrollWidth <= f.clientWidth + 1
+            && [...f.querySelectorAll('.col')].every(c =>
+                 [...c.querySelectorAll('h1, h2, h3, a, table')].every(e =>
+                   e.getBoundingClientRect().right <= c.getBoundingClientRect().right + 1
+                   && (e.tagName == 'A' || wide(e))))
+            && (wrapped || [...f.querySelectorAll('pre')].every(wide))
             && (!figs.length || room >= FIG_SHARE * f.clientHeight);
       });
     };
-    let lo = 0.5, hi = grow ? 1.5 : 1;
-    if (fits(hi)) lo = hi;
-    else if (fits(lo)) {
-      for (let i = 0; i < 8; i++) {
-        const mid = (lo + hi) / 2;
-        if (fits(mid)) lo = mid; else hi = mid;
+    const search = () => {
+      let lo = 0.5, hi = grow ? 1.5 : 1;
+      if (fits(hi)) return hi;
+      if (fits(lo)) {
+        for (let i = 0; i < 8; i++) {
+          const mid = (lo + hi) / 2;
+          if (fits(mid)) lo = mid; else hi = mid;
+        }
       }
+      return lo;
+    };
+    let kk = search();
+    // Better a wrapped line of code than a page of tiny code
+    if (kk < 0.7 && pres.some(p => { fits(0.8); return !wide(p); })) {
+      wrapped = true;
+      pres.forEach(p => p.classList.add('wrap'));
+      kk = search();
     }
-    fits(lo);
+    fits(kk);
   }
 
   // Still too big at the floor: shrink everything, title included.

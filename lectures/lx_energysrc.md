@@ -39,19 +39,11 @@ Introduction to **Energy Harvesting**
 
 [.column]
 
---
---
---
---
 
 #[fit] Lithium Battery
 
 [.column]
 
---
---
---
---
 
 Energy density $$ \Rightarrow [250,693]\text{ }mWh/cm^3 $$
 

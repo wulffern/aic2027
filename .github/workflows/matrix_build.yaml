@@ -204,7 +204,7 @@ jobs:
       - name: Standalone cache key
         id: pdfkey
         shell: bash
-        run: echo "key=standalone-pdf-${{ matrix.shard }}-${{ hashFiles('lectures/**', 'media/**', 'tikz/**', 'cictikz/**', 'pdf/**', 'py/**') }}" >> "$GITHUB_OUTPUT"
+        run: echo "key=standalone-pdf-${{ matrix.shard }}-${{ hashFiles('lectures/**', 'media/**', 'tikz/**', 'cictikz/**', 'pdf/**', 'paper/**', 'py/**') }}" >> "$GITHUB_OUTPUT"
 
       - name: Restore standalone PDF cache
         id: pdfcache

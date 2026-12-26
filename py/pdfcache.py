@@ -8,7 +8,7 @@ therefore hashes what actually determines the PDF's content:
   - .build/<f>_fiximg.tex          (the full chapter body, images substituted)
   - every media file it \\includegraphics's
   - .build/<f>_chapter.inc         (carries the chapter title)
-  - .build/short_tmplt.tex, .build/pandoc.tex, .build/version.tex? no — version is
+  - .build/short_tmplt.tex, .build/aicpaper.sty, .build/pandoc.tex, .build/version.tex? no — version is
     excluded on purpose: an unchanged chapter keeps the date it was last
     actually built, which is what that date claims to be anyway.
 
@@ -42,7 +42,8 @@ def fiximg_path(name):
 def chapter_key(name):
     h = hashlib.sha256()
     for path in [fiximg_path(name), f".build/{name}_chapter.inc",
-                 ".build/short_tmplt.tex", ".build/pandoc.tex"]:
+                 ".build/short_tmplt.tex", ".build/aicpaper.sty",
+                 ".build/pandoc.tex"]:
         with open(path, "rb") as fi:
             body = fi.read()
         h.update(body)

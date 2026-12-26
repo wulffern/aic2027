@@ -86,6 +86,7 @@ PDF_SOURCES = Makefile aic.tex aic.bib incoming.bib fix_svg.py \
 builddir:
 	@mkdir -p ${BUILDDIR}
 	@for f in ${PDF_SOURCES}; do ln -sf "../pdf/$$f" "${BUILDDIR}/$$f"; done
+	@ln -sf ../paper/aicpaper.sty ${BUILDDIR}/aicpaper.sty
 
 prepare-docs: clean-prepared version figures posts-parallel texfiles-parallel texts-parallel slides-parallel examples paper
 	cd ${BUILDDIR}; [ -d kaobook ] || git clone https://github.com/fmarotta/kaobook.git

@@ -120,13 +120,13 @@ The below table shows the ISM band and the size of a quarter wavelength antenna.
 [.column]
 | ISM band |$$\lambda/4$$ | Unit|OK/NOK|
 |---|---:|---:|---:|
-| 40.68 MHz | 1.8  | m |:x:|
-| 433.92 MHz | 17 | cm|:x:|
+| 40.68 MHz | 1.8  | m |❌|
+| 433.92 MHz | 17 | cm|❌|
 | 915 MHz | 8.2 | cm||
-| 2450 MHz | 3.06 | cm|:white_check_mark:|
-| 5800 MHz | 1.29 | cm|:white_check_mark:|
-| 24.125 GHz | 3.1 | mm|:white_check_mark:|
-| 61.25 GHz | 1.2 | mm|:white_check_mark:|
+| 2450 MHz | 3.06 | cm|✅|
+| 5800 MHz | 1.29 | cm|✅|
+| 24.125 GHz | 3.1 | mm|✅|
+| 61.25 GHz | 1.2 | mm|✅|
 
 ---
 
@@ -174,12 +174,12 @@ Assume TX = 0 dBm, assume RX sensitivity is -80 dBm
 
 | Freq | **$$20 log_{10}\left(c/4 \pi f\right)\text{ [dB]}$$** | D [m]| OK/NOK|
 | ----|:----:| ---: | ---:|
-| 915 MHz | -31.7 | 260.9 | :white_check_mark:|
-| **2.45 GHz** | **-40.2** | **97.4** |:white_check_mark:|
-| 5.80 GHz | -47.7 | 41.2 |:white_check_mark:|
-| 24.12 GHz | -60.1 | 9.9 | :x:|
-| 61.25 GHz | -68.2 | 3.9 | :x:|
-| 160 GHz | -76.52| 1.5 | :x:|
+| 915 MHz | -31.7 | 260.9 | ✅|
+| **2.45 GHz** | **-40.2** | **97.4** |✅|
+| 5.80 GHz | -47.7 | 41.2 |✅|
+| 24.12 GHz | -60.1 | 9.9 | ❌|
+| 61.25 GHz | -68.2 | 3.9 | ❌|
+| 160 GHz | -76.52| 1.5 | ❌|
 
 ---
 
@@ -200,9 +200,9 @@ So the real world range of a radio can vary more than an order of magnitude. Sti
 
 | Freq | **$$20 log_{10}\left(c/4 \pi f\right)\text{ [dB]}$$**| D@n=2 [m]|D@n=6 [m] | OK/NOK|
 | ----|:----:| ---: | ---:| ---:|
-| **2.45 GHz** | **-40.2** | **97.4** | **4.6** |:white_check_mark:|
-| 5.80 GHz | -47.7 | 41.2 | 3.45 |:white_check_mark:|
-| 24.12 GHz | -60.1 | 9.9 | 2.1 | :x:|
+| **2.45 GHz** | **-40.2** | **97.4** | **4.6** |✅|
+| 5.80 GHz | -47.7 | 41.2 | 3.45 |✅|
+| 24.12 GHz | -60.1 | 9.9 | 2.1 | ❌|
 
 
 ---

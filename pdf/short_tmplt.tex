@@ -1,5 +1,5 @@
 
-\documentclass[final,a4paper,journal]{IEEEtran}
+\documentclass[9pt,conference,final]{IEEEtran}
 %\documentclass[final,a4paper,journal]{report}
 
 \input{pandoc.tex}
@@ -20,6 +20,28 @@
   pdfcreator={}}
 \usepackage{flafter}
 \usepackage{longtable,booktabs,array}
+
+% Same layout as the project report (paper/). Lecture images are plain
+% \includegraphics, not figure environments, so they stay in the text.
+\usepackage{aicpaper}
+\runninghead{TFE4188 Advanced Integrated Circuits}
+\runningfoot{__version__}
+% Chapters often open a subsection with a figure or an equation, so give
+% the headings their own line instead of running them into the text.
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}%
+  {1.4ex plus 0.5ex minus 0.2ex}{0.4ex plus 0.1ex}%
+  {\raggedright\sffamily\bfseries\large}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}%
+  {1.2ex plus 0.4ex minus 0.2ex}{0.2ex plus 0.1ex}%
+  {\raggedright\sffamily\bfseries\footnotesize}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{0pt}%
+  {0.6ex plus 0.2ex minus 0.2ex}{0.1ex plus 0.1ex}%
+  {\raggedright\sffamily\itshape\footnotesize}}
+% Plain code blocks in the same size as the highlighted ones
+\def\verbatim@font{\scriptsize\ttfamily}
+\makeatother
+\usepackage{needspace}
 
 \newcommand{\myfigwidth}{90mm}
 \newcommand{\myfigheight}{80mm}
@@ -75,11 +97,15 @@
 %  columns    = {co=1,valign=t},
 %}
 %
-\renewenvironment{longtable}{\begin{center}\scriptsize\begin{tabular}}{\end{tabular}\end{center}}
+% Pandoc writes longtable, which does not work in two columns, so set it
+% as a tabular. Its \bottomrule comes before the rows, as a longtable footer:
+% drop it there, and draw it at the end of the table instead.
+\let\aicbottomrule\bottomrule
+\renewenvironment{longtable}{\begin{center}\scriptsize
+  \renewcommand{\arraystretch}{1.15}\begin{tabular}}%
+  {\aicbottomrule\end{tabular}\end{center}}
 \renewcommand{\endhead}{}
-\renewcommand{\toprule}[2]{\hline}
-\renewcommand{\midrule}[2]{\hline}
-\renewcommand{\bottomrule}[2]{\hline}
+\renewcommand{\bottomrule}{}
 
 %\makeatletter
 %\let\oldlt\longtable
@@ -106,8 +132,6 @@
 \title{__title__}
 \author{__author__}
 
-\markboth{Advanced Integrated Circuits - __version__}{Carsten Wulff}
-
 \begin{document}
 
 \bibliographystyle{IEEEtran}
@@ -120,6 +144,8 @@
 \bibliographystyle{IEEEtran}
 \bibliography{aic.bib}
 
+% The portrait does not break across columns
+\needspace{15\baselineskip}
 \input{authors.tex}
 
 
