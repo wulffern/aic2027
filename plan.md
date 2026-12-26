@@ -17,11 +17,11 @@ permalink: /plan/
 | 9    | CJM 18               |         | Oversampling converters   | FOM, Quantization, Oversampling, Noise shaping, Sigma-Delta  |
 | 10   | CJM 7.4, CFAS,+DC/DC | M2      | Voltage regulation        | LDO, ULP, BUCK, BOOST, PWM, PFM                              |
 | 11   | CJM 19, CFAS         |         | PLLs                      | VCO, PFD, Loop-filter, dividers                              |
-| 12   | Paper                |         | Oscillators               | RC-Oscillators, Crystal oscillators                          |
-| 13   | Slides               | M3      | Low-power radio receivers | GFSK, QPSK, PSK, QAM, radio blocks                           |
-| 14   |                      |         | Easter                    |                                                              |
+| 12   |                      |         | Easter                    |                                                              |
+| 13   | Paper                |         | Oscillators               | RC-Oscillators, Crystal oscillators                          |
+| 14   | Slides               | M3      | Low-power radio receivers | GFSK, QPSK, PSK, QAM, radio blocks                           |
 | 15   |                      |         | Energy Sources            | Energy Harvesting,                                           |
 | 16   |                      | M4      | Analog SystemVerilog      | Analog system verilog behavioral models                      |
 | 17   |                      |         | Q & A                     |                                                              |
-| 18   |                      | M5      |                           | Project deadline is May 1'st                                 |
-|      |                      | M6      |                           | TTSKY26b (June 2026)                                         |
+| 18   |                      | M5      |                           | Project deadline is April 30'th                                 |
+|      |                      | M6      |                           | TTSKY27b (September 2027)                                         |

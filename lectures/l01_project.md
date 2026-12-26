@@ -363,7 +363,7 @@ getting some points on the layout
 
 | Milestone | Task                                                                       | Condition for more than 0 points                                       | Possible Points |
 |:----------|:---------------------------------------------------------------------------|:-----------------------------------------------------------------------|:----------------|
-| M0        | Complete tutorial                                                          | Link on blackboard                                                     | 5               |
+| M0        | Complete tutorial                                                          | Link on Canvas                                                     | 5               |
 | M1        | Design a circuit that can convert a temperature into a current and voltage | Description of the circuit on github docs                              | 5               |
 | M2        | Design a circuit that can convert a temperature into a frequency           | Description of the circuit on github docs. Demonstrate that it works   | 10              |
 | M3        | A verilog testbench that can convert a frequency into a digital value      | Description of the testbench on github docs. Demonstrate that it works | 10              |
