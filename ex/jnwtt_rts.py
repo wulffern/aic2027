@@ -89,7 +89,7 @@ ax.plot([min(x), max(x)],
         [math.exp(my + slope * (min(x) - mx)),
          math.exp(my + slope * (max(x) - mx))],
         colour="black", style="thick, dashed", decimate=False)
-ax.annotate(min(x) + 0.3, 260, f"$E_a$ = {slope * 1e3:.0f} meV",
-            anchor="south west", colour="gray!50!black")
+ax.annotate(max(x), 230, f"$E_a$ = {slope * 1e3:.0f} meV",
+            anchor="south east", colour="gray!50!black")
 
 fig.save("jnwtt_rts_life")

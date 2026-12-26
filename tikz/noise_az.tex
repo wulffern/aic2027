@@ -1,0 +1,55 @@
+\input{tikz/fig_header.tex}
+
+% An autozeroed amplifier. Same switch convention as the switched
+% capacitor chapter: a switch is closed in the phase it is labelled with.
+%
+% Phase 1: the left plate of C is grounded and the amplifier is in unity
+% gain feedback, so its inverting input sits at the noise voltage and C
+% stores it. Phase 2: the loop opens and the left plate moves to the
+% input. The inverting input is then the input plus the stored noise,
+% and the noise on the other input cancels it.
+%
+% Red is what is stored and then subtracted: offset and slow noise,
+% drawn as one source in series with the non-inverting input.
+
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \def\yi{2.4}
+
+  % input switch, and the switch to ground
+  \draw (0,\yi) \portIn{$v_i$} -- (0.5,\yi);
+  \scSwH{0.5}{\yi}{2}
+  \draw (1.5,\yi) -- (2.2,\yi);
+  \fill (2.2,\yi) circle (0.075);
+  \draw (2.2,\yi) -- (2.2,{\yi-0.5});
+  \scSwV{2.2}{\yi-0.5}{1}
+  \draw (2.2,{\yi-1.5}) -- (2.2,0.3) \vground;
+
+  % the storage capacitor
+  \draw (2.2,\yi) \hcapacitor{};
+  \node[anchor=north] at (3.0,{\yi-0.3}) {$C$};
+  \draw (3.8,\yi) -- (5.2,\yi);
+
+  % the amplifier and its noise
+  \draw (5.2,\yi) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- (4.9,{\yi-0.8});
+  \draw[red] (4.9,{\yi-0.8}) to [V, l_=$v_n$] (4.9,0.3);
+  \draw (4.9,0.3) \vground;
+
+  % the loop, closed in phase 1
+  \fill (4.4,\yi) circle (0.075);
+  \draw (4.4,\yi) -- (4.4,4.0) -- (5.6,4.0);
+  \scSwH{5.6}{4.0}{1}
+  \draw (6.6,4.0) -- (8.2,4.0) -- (8.2,{\yi-0.4});
+  \fill (8.2,{\yi-0.4}) circle (0.075);
+  \draw (cicOtaS_out) -- (8.9,{\yi-0.4}) \portmIn{$v_o$};
+
+  % the two phases, in words
+  \node[anchor=north west, align=left, scale=0.9] at (6.0,0.9)
+    {1: store the noise on $C$\\2: amplify the input};
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,94 @@
+\input{tikz/fig_header.tex}
+
+% A chopper amplifier, and where the signal and the flicker noise are at
+% four places along it.
+%
+% A chopper is four switches that swap the two wires at f_chop, which
+% multiplies the signal by a square wave of plus and minus one. The first
+% one moves the signal up to f_chop before the amplifier adds its flicker
+% noise. The second one moves the signal back down, and in the same step
+% moves the flicker noise up, where the low pass filter removes it.
+%
+% The dashed wires in a chopper are the other half of the clock period.
+% Red is the amplifier's flicker noise, blue the signal. The harmonics
+% of the square wave are left out of the spectra.
+
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+
+  \input{tikz/ckt_lib.tex}
+
+  \def\yp{1.6}
+  \def\yn{0}
+
+  % a chopper with its left edge at #1: straight wires, or crossed
+  \newcommand{\nzChop}[1]{%
+    \draw ({#1},-0.5) rectangle ({#1+1.6},2.1);
+    \draw ({#1},\yp) -- ({#1+1.6},\yp);
+    \draw ({#1},\yn) -- ({#1+1.6},\yn);
+    \draw[dashed] ({#1+0.25},\yp) -- ({#1+1.35},\yn);
+    \draw[dashed] ({#1+0.25},\yn) -- ({#1+1.35},\yp);
+    \node[anchor=south] at ({#1+0.8},2.1) {$f_{chop}$};
+  }
+
+  % input
+  \draw (0,\yp) \portIn{$+$} -- (1.2,\yp);
+  \draw (0,\yn) \portIn{$-$} -- (1.2,\yn);
+  \node[anchor=east] at (-0.35,0.8) {$v_{i}$};
+  \nzChop{1.2}
+
+  % the amplifier, with its noise in series with one input
+  \draw (2.8,\yp) -- (3.7,\yp);
+  \draw[red] (3.7,\yp) to [V] (4.9,\yp);
+  \node[red, anchor=south] at (4.3,2.1) {flicker noise};
+  \draw (2.8,\yn) -- (4.9,\yn);
+  \draw (4.9,\yp) \cicOtaSWP{$+$}{$-$}{$-$}{$+$};
+  \draw (7.5,\yp) -- (8.3,\yp);
+  \draw (7.5,\yn) -- (8.3,\yn);
+  \nzChop{8.3}
+
+  % the filter
+  \draw (9.9,\yp) -- (11.1,\yp);
+  \draw (9.9,\yn) -- (11.1,\yn);
+  \draw (11.1,-0.5) rectangle (12.7,2.1);
+  \node[align=center] at (11.9,0.8) {Low\\pass};
+  \draw (12.7,\yp) -- (13.3,\yp) \portmIn{$+$};
+  \draw (12.7,\yn) -- (13.3,\yn) \portmIn{$-$};
+  \node[anchor=west] at (13.65,0.8) {$v_{o}$};
+
+  % the four spectra: origin at (#1,-4), taken at x = #2 on the lower wire
+  \newcommand{\nzAxes}[2]{%
+    \draw[gray, dotted] (#2,-0.65) -- ({#1+1.2},-1.55);
+    \draw[->] ({#1-0.1},-4) -- ({#1+2.7},-4);
+    \draw[->] ({#1},-4.1) -- ({#1},-1.9);
+    \draw ({#1+1.7},-3.93) -- ({#1+1.7},-4.07);
+    \node[anchor=north, scale=0.9] at ({#1+1.7},-4.08) {$f_{chop}$};
+    \node[anchor=north, scale=0.9] at ({#1},-4.12) {$0$};
+  }
+  \newcommand{\nzSigLow}[1]{%
+    \fill[blue!30] ({#1+0.03},-4) rectangle ({#1+0.38},-2.6);
+    \draw[blue] ({#1+0.03},-2.6) -- ({#1+0.38},-2.6) -- ({#1+0.38},-4);}
+  \newcommand{\nzSigHigh}[1]{%
+    \fill[blue!30] ({#1+1.35},-4) rectangle ({#1+2.05},-2.6);
+    \draw[blue] ({#1+1.35},-4) -- ({#1+1.35},-2.6) -- ({#1+2.05},-2.6)
+      -- ({#1+2.05},-4);}
+
+  \nzAxes{-0.6}{0.6}  \nzSigLow{-0.6}
+  \nzAxes{2.7}{3.3}   \nzSigHigh{2.7}
+  \nzAxes{6.4}{7.9}   \nzSigHigh{6.4}
+  \draw[red, very thick] plot[domain=0.09:2.5, samples=60]
+    ({6.4+\x}, {-4+0.18/\x});
+  \nzAxes{9.9}{10.5}  \nzSigLow{9.9}
+  \draw[red, very thick] plot[domain=0.12:1.61, samples=60]
+    ({9.9+\x}, {-4+0.18/(1.7-\x)});
+  \draw[red, very thick] (11.51,-2.0) -- (11.69,-2.0);
+  \draw[red, very thick] plot[domain=1.79:2.5, samples=40]
+    ({9.9+\x}, {-4+0.18/(\x-1.7)});
+  \draw[gray, dashed] (9.9,-2.35) -- (10.45,-2.35) -- (10.85,-4);
+
+  \node[blue, anchor=north, scale=0.9] at (0.6,-4.75) {the signal};
+  \node[blue, anchor=north, scale=0.9] at (3.9,-4.75) {moved up};
+  \node[red, anchor=north, scale=0.9] at (7.6,-4.75) {flicker noise added};
+  \node[anchor=north, scale=0.9] at (11.1,-4.75) {the two have swapped};
+
+\end{circuitikz}
+\end{document}

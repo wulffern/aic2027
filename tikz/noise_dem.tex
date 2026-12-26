@@ -1,0 +1,60 @@
+\input{tikz/fig_header.tex}
+
+% A current mirror that rotates its units, so that one bad unit averages
+% out: dynamic element matching.
+%
+% Four equal transistors share one gate. Three of them carry the input
+% current and one carries the output current, so I_out = I_in/3, and the
+% switches take turns on which one it is. A unit whose current is too
+% large by a fraction d makes the output d too large when it is the
+% output unit, and d/3 too small in each of the three turns when it is one
+% of the input units. Over four turns that sums to zero, to first order.
+%
+% Red is the unit with the trap, shown while it is the output unit.
+
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+
+  \input{tikz/ckt_lib.tex}
+
+  \def\yin{3.7}     % input rail
+  \def\yout{4.5}    % output rail
+  \def\ybus{-0.8}   % gate bus
+
+  % #1 x, #2 name
+  \newcommand{\nzUnit}[2]{%
+    \draw (#1,0) \vground;
+    \draw (#1,0) \lvnmos{#2}{};
+    \draw (#1,1.6) -- (#1,2.1);
+    \draw (#2.gate) -- (#2.gate |- 0,\ybus);
+    \draw ({#1-0.4},2.9) -- ({#1-0.4},\yin);
+    \draw ({#1+0.4},2.9) -- ({#1+0.4},\yout);
+    \fill (#1,2.1) circle (0.055);
+    \fill ({#1-0.4},2.9) circle (0.055);
+    \fill ({#1+0.4},2.9) circle (0.055);
+  }
+
+  \nzUnit{0}{MA}
+  \draw (0,2.1) -- (-0.4,2.9);
+  \begin{scope}[red] \nzUnit{2.6}{MB} \end{scope}
+  \draw[red] (2.6,2.1) -- (3.0,2.9);
+  \nzUnit{5.2}{MC}
+  \draw (5.2,2.1) -- (4.8,2.9);
+  \nzUnit{7.8}{MD}
+  \draw (7.8,2.1) -- (7.4,2.9);
+  \node[red, anchor=west] at (2.7,0.8) {trap};
+
+  % the rails
+  \draw (-2.0,\yin) -- (7.4,\yin);
+  \draw (0.4,\yout) -- (8.6,\yout) \portmIn{$I_{out} = I_{in}/3$};
+  \foreach \x in {-0.4,2.2,4.8} { \fill (\x,\yin) circle (0.075); }
+  \foreach \x in {3.0,5.6,8.2} { \fill (\x,\yout) circle (0.075); }
+
+  % the input, and the diode connection to the gate bus
+  \draw (-2.0,5.4) to [short, o-, i=$I_{in}$] (-2.0,\yin);
+  \fill (-2.0,\yin) circle (0.075);
+  \draw (-2.0,\yin) -- (-2.0,\ybus);
+  \draw (-2.0,\ybus) -- (MD.gate |- 0,\ybus);
+  \foreach \m in {MA,MB,MC} { \fill (\m.gate |- 0,\ybus) circle (0.075); }
+
+\end{circuitikz}
+\end{document}

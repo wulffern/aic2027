@@ -2240,8 +2240,8 @@ gate, is $4kT\gamma/g_m$ - spend current, get quiet. Flicker noise only
 cares about gate area. The corner $f_c$ where they cross can sit anywhere
 from kilohertz to beyond a hundred megahertz in nanoscale CMOS, so never
 assume flicker is a low frequency detail. If flicker hurts: more area, a
-PMOS input pair (holes run a little deeper, away from the interface
-traps), or the circuit tricks - chopping and autozeroing.
+PMOS input pair (holes see a higher barrier into the oxide, so fewer
+traps are in reach), or the circuit tricks - chopping and autozeroing.
 
 -->
 
