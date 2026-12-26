@@ -9,6 +9,7 @@ with docs/ through a copy.
 Usage: python3 py/mkbooksite.py
 """
 
+import html
 import os
 import re
 import shutil
@@ -204,29 +205,85 @@ def main():
     make_slides_page(order, posts)
 
 
+#- The figure on the front of each deck on the slides page. A deck that is not
+#  here gets its first TikZ figure, and one without figures only its title.
+COVERS = {
+    "l00_diode": "antenna_diode_leak_tikz", "l01_intro": "l01_universe_tikz",
+    "l00_sv": "mixed_simulator_tikz", "l01_project": "l03_ptat_tikz",
+    "l01_silicon": "jnwtt_transfer_tikz", "l02_esd": "esd_ggnmos_xsec_tikz",
+    "l03_refbias": "l03_vref1_tikz", "l04_afe": "l4_radio_tikz",
+    "l04_dac": "dac_bin_states_tikz", "l05_sc": "l5_shaaf_tikz",
+    "l06_adc": "l6_ct_tikz", "l07_vreg": "l7_ind_boost_tikz",
+    "l08_pll": "l08_pll_2mod_tikz", "l09_osc": "at_crystal_tikz",
+    "l10_lpradio": "ble_channel_map_tikz", "l11_aver": "tt06_sar_top_tikz",
+    "lr0_circuits": "amp_diff_tikz", "lr0_maxwell": "mx_antenna_tikz",
+    "lr0_mosfet": "mosfet_strong_inversion_tikz",
+    "lr0_noise": "noise_gate_diode_tikz", "lr0_ota": "l04_ota_diff_tikz",
+    "lr0_passives": "pas_pn_tikz", "lx_energysrc": "l11_pv_pn_tikz",
+}
+
+SLIDES_HEAD = """\
+<style>
+.decks { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:1.25rem; }
+.decks .deck { display:block; color:inherit; text-decoration:none; }
+.decks span { display:block; line-height:1.35; }
+.decks .front { aspect-ratio:16/9; background:#1c1c1c; color:#58C4DD; border-radius:4px;
+  padding:7%; display:flex; align-items:flex-end; font-size:1.35rem; font-weight:650; line-height:1.1; }
+/* the dark theme gives every SVG white paper; these are drawn for dark */
+.decks .front img { width:100%; height:100%; object-fit:contain; background:none !important; padding:0 !important; border-radius:0 !important; }
+.decks .name { margin-top:.5rem; font-weight:600; }
+.decks .count { font-size:.85rem; opacity:.8; }
+.decks .deck:hover .name, .decks .deck:focus-visible .name { text-decoration:underline; }
+</style>
+
+The slides of every lecture. Scroll, swipe or use the arrow keys to move. Press
+`f` for fullscreen, `d` to switch between dark and light, and `c` to show the
+captions. Tap a figure that is built in steps to see the next step. The PDFs are
+light, for reading and printing.
+
+"""
+
+
 def make_slides_page(order, posts):
-    """One page linking every HTML slide deck."""
+    """One page with a picture of every HTML slide deck, in book order."""
     htmldir = os.path.join(ROOT, "docs", "assets", "html")
     if not os.path.isdir(htmldir):
         print("no docs/assets/html - skipping the slides page")
         return
-    decks = {f[:-5] for f in os.listdir(htmldir) if f.endswith(".html")}
 
-    lines = ["Every lecture as an HTML slide deck - scroll, swipe or use the",
-             "arrow keys; `f` is fullscreen.", ""]
-    listed = set()
+    cards = []
     for lid in order:
-        if lid not in decks:
+        deck = os.path.join(htmldir, lid + ".html")
+        if not os.path.exists(deck):
             continue
-        title = re.search(r"title:\s*(.*)", posts[lid]).group(1).strip()
-        lines.append(f"- [{title}](/aic2027/assets/html/{lid}.html)")
-        listed.add(lid)
+        with open(deck) as fi:
+            text = fi.read()
+        title = html.escape(
+            re.search(r"title:\s*(.*)", posts[lid]).group(1).strip())
+        count = text.count('<section class="slide')
+        figures = re.findall(r'data-base="([^"]+)"', text)
+        cover = COVERS.get(lid)
+        if cover not in figures:
+            if cover:
+                print(f"slides page: {lid} no longer has {cover}")
+            cover = figures[0] if figures else None
+        front = (f'<img src="/aic2027/assets/media/slides/{cover}.dark.svg" '
+                 f'alt="" loading="lazy">' if cover else title)
+        pdf = os.path.join(ROOT, "docs", "assets", "slides", lid + ".pdf")
+        pdf = (f' &middot; <a href="/aic2027/assets/slides/{lid}.pdf">PDF</a>'
+               if os.path.exists(pdf) else "")
+        cards.append(
+            f'<div><a class="deck" href="/aic2027/assets/html/{lid}.html">'
+            f'<span class="front">{front}</span>'
+            f'<span class="name">{title}</span></a>'
+            f'<span class="count">{count} slides{pdf}</span></div>')
 
     write_page(
         os.path.join(BOOK, "pages", "06_slides.md"),
-        "Slides", 6, "/slides/", "\n".join(lines) + "\n",
+        "Slides", 6, "/slides/",
+        SLIDES_HEAD + '<div class="decks">\n' + "\n".join(cards) + "\n</div>\n",
     )
-    print(f"wrote slides page with {len(listed)} decks")
+    print(f"wrote slides page with {len(cards)} decks")
 
     # keep the 404 page working
     src404 = os.path.join(ROOT, "docs", "404.html")

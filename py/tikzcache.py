@@ -25,6 +25,7 @@ import concurrent.futures
 import hashlib
 import os
 import shutil
+import re
 import subprocess
 import sys
 
@@ -44,6 +45,11 @@ def figure_key(src, libs):
     h = libs.copy()
     with open(src, "rb") as fi:
         h.update(fi.read())
+    #- foo_s1.tex is a step of foo.tex, and inputs it
+    base = re.sub(r"_s\d+\.tex$", ".tex", src)
+    if base != src and os.path.exists(base):
+        with open(base, "rb") as fi:
+            h.update(fi.read())
     return h.hexdigest()[:32]
 
 

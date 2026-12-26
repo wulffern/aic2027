@@ -13,9 +13,19 @@
 % Red is what the figure is about: the two diodes, and the path of the
 % charge through them.
 
+%
+% On a slide the figure is built in steps: \step{n}{...} draws from step n
+% on. The noise_gate_diode_s1 and _s2 files set \figstep and input this one;
+% on its own it draws everything. The bounding box is fixed, so nothing
+% moves between the steps.
+\providecommand{\figstep}{9}
+\newcommand{\step}[2]{\ifnum\figstep<#1\relax\else#2\fi}
+
 \begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
 
   \input{tikz/ckt_lib.tex}
+  \tikzset{every node/.append style={font=\large}}
+  \useasboundingbox (-4.7,-0.35) rectangle (8.7,5.6);
 
   \def\xl{0}
   \def\xr{4.0}
@@ -54,18 +64,22 @@
   \draw (M2.gate) -- (\xpr,0 |- M2.gate) \portmIn{$v_-$};
 
   % the reverse diodes: anode on the substrate, cathode on the gate
+  \step{2}{
   \draw[red] (\xdl,0) \vground;
   \draw[red] (\xdl,0) \vdiode{} -- (gl);
   \draw[red] (\xdr,0) \vground;
   \draw[red] (\xdr,0) \vdiode{} -- (gr);
   \fill (gl) circle (0.075);
   \fill (gr) circle (0.075);
+  }
 
   % which way the charge goes
+  \step{3}{
   \draw[red, very thick, ->] ({\xdl-0.5},1.4) -- ({\xdl-0.5},0.3);
   \node[red, anchor=east] at ({\xdl-0.6},0.85) {$I_{leak}$};
   \draw[red, very thick, ->] ({\xdr+0.5},1.4) -- ({\xdr+0.5},0.3);
   \node[red, anchor=west] at ({\xdr+0.6},0.85) {$I_{leak}$};
+  }
 
 \end{circuitikz}
 \end{document}

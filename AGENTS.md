@@ -127,6 +127,26 @@ CDN, so a deck works with no network. Needs `markdown` (in
 `requirements-ci.txt`) and `pdftocairo` from poppler to turn PDF figures into
 SVG for the browser.
 
+The decks are dark, in the colours of Manim, because they are also recorded for
+YouTube. `d` switches to light, `c` shows captions and slide numbers. Nothing
+sits at the bottom of a slide otherwise, since a video has its subtitles there.
+`py/slidefig.py` makes a dark and a light version of each figure in
+`docs/assets/media/slides/`, with thicker lines; `media/` and the book keep
+the thin ones. Photos and layouts keep their own white background, and the
+exceptions are listed in `KEEP` and `INK` in that file.
+
+A figure can be built in steps on a slide. Wrap parts of the TikZ source in
+`\step{n}{...}`, fix the bounding box, and add `<name>_s1.tex`, `<name>_s2.tex`
+that set `\figstep` and input it. See `tikz/noise_gate_diode.tex`. The lecture
+refers to the figure as usual.
+
+`make slides-pdf` prints the decks with Chrome to `docs/assets/slides/`, light and
+with captions (`py/slidepdf.py`). It fails if a deck does not give one page per
+slide.
+
+`/slides/` on the site is a page with a picture of every deck, made by
+`make_slides_page` in `py/mkbooksite.py`; choose the picture in `COVERS`.
+
 ### TikZ figures
 ```sh
 make tikz   # Builds tikz/*.tex files → media/*_tikz.{pdf,svg}

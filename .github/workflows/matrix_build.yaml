@@ -285,18 +285,14 @@ jobs:
           path: artifact/docs/assets
           if-no-files-found: error
 
-  # Marp decks of the Makefile's lectures: a PDF per lecture and an HTML
-  # deck to present from. No TeX needed - the TikZ figures came in the
-  # prepared sources - but marp-cli needs Node and Chrome, which the
-  # plain runner has and the TeX image does not.
-  marp:
+  # The slide decks as PDF. The decks came in the prepared sources; what is
+  # missing is Chrome, which the plain runner has and the TeX image does not.
+  slides_pdf:
     needs: prepare
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          submodules: recursive
 
       - name: Download prepared sources
         uses: actions/download-artifact@v8
@@ -304,38 +300,25 @@ jobs:
           name: prepared-sources
           path: .
 
-      - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-
-      - name: Install marp-cli
+      - name: Print the decks
         run: |
-          npm install -g @marp-team/marp-cli@4.5.1
-          pip install click
-          # The runner image's package index goes stale between image
-          # releases; without an update apt asks the mirror for a poppler
-          # version that has been superseded and gets a 404.
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends poppler-utils
           # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          make slides-pdf
 
-      - name: Build Marp decks
-        run: make marp
-
-      - name: Upload Marp decks
+      - name: Upload slide PDFs
         uses: actions/upload-artifact@v7
         with:
-          name: marp
-          path: docs/assets/marp
+          name: slides-pdf
+          path: docs/assets/slides
+          if-no-files-found: error
 
   jekyll_preview:
     needs:
       - prepare
       - standalone
       - book
-      - marp
+      - slides_pdf
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -362,11 +345,11 @@ jobs:
           name: book
           path: docs/assets
 
-      - name: Download Marp decks
+      - name: Download slide PDFs
         uses: actions/download-artifact@v8
         with:
-          name: marp
-          path: docs/assets/marp
+          name: slides-pdf
+          path: docs/assets/slides
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

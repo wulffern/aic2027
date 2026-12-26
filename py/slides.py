@@ -30,6 +30,7 @@ import re
 import click
 import markdown
 
+import slidefig
 from lecture import Image
 
 # ---------------------------------------------------------------- directives
@@ -50,7 +51,7 @@ HEADING3_RE = re.compile(r"^#{1,4}(?=[\s\[])")
 # The heading a slide opens with, as python-markdown renders it.
 LEAD_HEADING_RE = re.compile(r"^\s*<h([1-3])[^>]*>(.*?)</h\1>\s*", re.S)
 # An inline figure that is a paragraph of its own.
-FIG_PARA_RE = re.compile(r'<p>\s*(<img class="fig fig-inline"[^>]*>)\s*</p>')
+FIG_PARA_RE = re.compile(r'<p>\s*(<img class="fig fig-inline[^"]*"[^>]*>)\s*</p>')
 
 # Below this, a lecture was written as a document rather than a deck, and its
 # headings are used as slide breaks instead. Five is deliberately generous:
@@ -65,6 +66,10 @@ SPLIT_TARGET = 800
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 YOUTUBE_RE = re.compile(r"https?://(?:youtu\.be/|www\.youtube\.com/(?:watch\?v=|embed/))([\w-]+)")
+CAPTION_RE = re.compile(r"<sub>\s*Figure\s+[\d.]+\s*:?\s*(.*?)</sub>", re.S)
+CREDIT_RE = re.compile(r"redrawn|courtesy|copyright|licen[cs]e|CC[ -]BY|photo", re.I)
+# Shown in place of the player on paper
+VIDEO_LINK = '<a class="video" href="https://youtu.be/%s">youtu.be/%s</a>'
 CITE_RE = re.compile(r"\s*\[@[^\]]+\]")
 FOOTDEF_RE = re.compile(r"^\[\^(\w+)\]:\s*", re.M)
 FOOTREF_RE = re.compile(r"\[\^(\w+)\]")
@@ -90,6 +95,31 @@ class Figure:
                 self.scale = int(m.group(1))
         self.image = Image(src, options)
         self.src = src
+        self.kind = "paper"  # or "ink", a drawing that can be inverted
+        self.variants = []   # slide versions of a TikZ figure, one per step
+
+    def make_variants(self, folder):
+        """Dark and light versions of a TikZ figure, for each of its steps.
+
+        A figure that is built in steps has media/<name>_s1_tikz.svg and so
+        on next to it; the figure itself is the last step."""
+        m = re.search(r"media/(.+)_tikz\.(?:pdf|svg)$", self.src)
+        if not m:
+            if slidefig.isdrawing(os.path.join(folder, self.src)):
+                self.kind = "ink"
+                src = os.path.join(folder, self.src)
+                if slidefig.isvector(src):
+                    src = re.sub(r"\.pdf$", ".svg", src)
+                    self.variants = [slidefig.write(src, os.path.basename(src))]
+            return
+        media = os.path.join(folder, "..", "media")
+        names, k = [], 1
+        while os.path.exists(f"{media}/{m.group(1)}_s{k}_tikz.svg"):
+            names.append(f"{m.group(1)}_s{k}_tikz.svg")
+            k += 1
+        for name in names + [m.group(1) + "_tikz.svg"]:
+            if os.path.exists(f"{media}/{name}"):
+                self.variants.append(slidefig.write(f"{media}/{name}", name))
 
     @property
     def url(self):
@@ -100,13 +130,24 @@ class Figure:
         m = YOUTUBE_RE.match(self.src)
         if m:
             return (f'<iframe src="https://www.youtube.com/embed/{m.group(1)}" '
-                    f'allowfullscreen></iframe>')
+                    f'allowfullscreen></iframe>'
+                    + VIDEO_LINK % ((m.group(1),) * 2))
         style = ""
         # Above 100 % a figure leaves the slide; it already fills its box
         if self.scale and self.scale < 100:
             style = f' style="width:{self.scale}%"'
         cls = "fig fig-" + self.placement
-        return f'<img class="{cls}" src="{self.url}" alt=""{style}>'
+        if not self.variants:
+            return f'<img class="{cls} {self.kind}" src="{self.url}" alt=""{style}>'
+        # Without the script the last step shows, which is the whole figure
+        def img(base, extra=""):
+            return (f'<img class="{cls}{extra}" src="../media/slides/{base}.dark.svg" '
+                    f'data-base="{base}" alt=""{style}>')
+        if len(self.variants) == 1:
+            return img(self.variants[0])
+        steps = "".join(img(b, " on" if b == self.variants[-1] else "")
+                        for b in self.variants)
+        return f'<div class="steps">{steps}</div>'
 
 
 class Slide:
@@ -137,6 +178,8 @@ class Deck:
         self.title = ""
         self.slides = []
         self.figures = []
+        self.captions = {}
+        self.running = ""    # the last title, for slides that have none
         self._read()
 
     # -- parsing ----------------------------------------------------------
@@ -145,6 +188,7 @@ class Deck:
         with open(self.filename) as fi:
             lines = fi.readlines()
 
+        self._read_captions("".join(lines))
         body = self._frontmatter(lines)
         body = self._strip_pan(body)
 
@@ -160,6 +204,20 @@ class Deck:
                 out.append("---\n")
             out += part
         self._split(out)
+
+    def _read_captions(self, text):
+        """The book puts a caption after each figure. Its first sentence, and
+        any credit, goes on the slide too."""
+        images = list(IMG_RE.finditer(text))
+        ends = [m.start() for m in images[1:]] + [len(text)]
+        for m, end in zip(images, ends):
+            c = CAPTION_RE.search(text, m.end(), end)
+            if not c:
+                continue
+            parts = re.split(r"(?<=[^.\d][^.])\.\s+(?=[A-Z])",
+                             " ".join(c.group(1).split()))
+            keep = parts[:1] + [q for q in parts[1:] if CREDIT_RE.search(q)]
+            self.captions.setdefault(m.group(2), ". ".join(keep).rstrip(". "))
 
     def _frontmatter(self, lines):
         """Deckset frontmatter runs to the first blank line."""
@@ -416,6 +474,10 @@ class Deck:
             else:
                 out = out.replace(token, f"\\({body}\\)")
 
+        # A player written as HTML needs its link too
+        out = re.sub(r'<iframe[^>]*youtube\.com/embed/([\w-]+)[^>]*>\s*</iframe>',
+                     lambda m: m.group(0) + VIDEO_LINK % ((m.group(1),) * 2), out)
+
         # Let a long link break after a slash or an underscore
         out = re.sub(r">([^<>\s]{18,})</a>",
                      lambda m: ">" + re.sub(r"([/_])(?=[^/_])", r"\1<wbr>", m.group(1)) + "</a>",
@@ -446,10 +508,39 @@ class Deck:
                 texts[0] = texts[0][m.end():]
                 texts = [t for t in texts if t.strip()]
 
+        # An inline figure with nothing beside it is the slide
+        if len(texts) == 1 and not slide.media:
+            only = re.fullmatch(r"\s*(?:<p>\s*<img class=\"fig fig-inline[^\"]*\"[^>]*>\s*</p>\s*)+",
+                                texts[0])
+            if only:
+                srcs = re.findall(r'src="([^"]*)"', texts[0])
+                byurl = {}
+                for f in self.figures:
+                    byurl[f.url] = f
+                    for v in f.variants:
+                        byurl[f"../media/slides/{v}.dark.svg"] = f
+                slide.media = [byurl[u] for u in srcs]
+                fill = list(slide.media)
+                texts = []
+
         # A heading alone is a section divider, and the first one is the
         # title slide.
+        if number == 1 and title and len(texts) == 1 and not slide.media:
+            # "TFE4188 - Lecture 8" over the real title
+            m = re.fullmatch(r"\s*<h[1-3][^>]*>(.*?)</h[1-3]>\s*", texts[0], re.S)
+            if m:
+                return self._section_html(slide, number, m.group(1).strip(), title)
         if title and not texts and not slide.media:
             return self._section_html(slide, number, title)
+
+        # A slide that is only figures: they get the whole slide. One tall
+        # figure goes beside the title, which the script decides when it
+        # knows the shape.
+        figs = left + fill + right
+        if figs and not texts:
+            return self._figure_html(slide, number, title, figs)
+        if title:
+            self.running = title
 
         title_html = f'<h2 class="title">{title}</h2>' if title else ""
 
@@ -471,12 +562,7 @@ class Deck:
 
         flowcls = "flow has-fig" if has_fig else "flow"
 
-        # Figures alone on a slide share it side by side
-        alone = left + fill + right
-        if len(alone) > 0 and (left or right) and not texts and not title:
-            stack = "".join(f'<div class="fill">{f.html()}</div>' for f in alone)
-            inner = f'<div class="split">{stack}</div>'
-        elif left or right:
+        if left or right:
             centre = (f'<div class="{flowcls}"><div class="inner">'
                       f'{title_html}{body}{stack}</div></div>')
             def aside(figs):
@@ -489,7 +575,29 @@ class Deck:
 
         return self._wrap(slide, number, "slide", inner)
 
-    def _section_html(self, slide, number, title):
+    def _caption(self, figs):
+        """The captions of these figures, as one line of HTML."""
+        caps = [self.captions[f.src] for f in figs if f.src in self.captions]
+        caps = [re.sub(r"</?p>", "", self._markdown(c)).strip()
+                for c in dict.fromkeys(caps)]
+        return " &nbsp;&middot;&nbsp; ".join(caps)
+
+    def _figure_html(self, slide, number, title, figs):
+        cells = "".join(f'<div class="cell">{f.html()}</div>' for f in figs)
+        if title:
+            self.running = title
+            head = f'<h2 class="title">{title}</h2>'
+        else:
+            head = (f'<h2 class="title again">{self.running}</h2>'
+                    if self.running else "")
+        cap = self._caption(figs)
+        cap = f'<p class="cap notes">{cap}</p>' if cap else ""
+        cls = "slide figure" + (" one" if len(figs) == 1 else "")
+        inner = f'{head}<div class="fill">{cells}</div>{cap}'
+        return self._wrap(slide, number, cls, inner)
+
+    def _section_html(self, slide, number, title, over=""):
+        self.running = title if number > 1 else ""
         cls = "slide section"
         sub = ""
         if number == 1:
@@ -497,26 +605,26 @@ class Deck:
             meta = [self.meta.get("footer", ""), self.meta.get("date", "")]
             meta = [m for m in meta if m]
             if meta:
-                sub = f'<p class="meta">{" &middot; ".join(meta)}</p>'
-        inner = f'<div class="sect"><h1>{title}</h1>{sub}</div>'
+                sub = f'<p class="meta">{"<br>".join(meta)}</p>'
+        over = f'<p class="meta over">{over}</p>' if over else ""
+        inner = f'<div class="sect"><div>{over}<h1>{title}</h1></div>{sub}</div>'
         return self._wrap(slide, number, cls, inner)
 
     def _wrap(self, slide, number, cls, inner):
         style = []
         if (slide.bg or "").lower() in ("#000000", "#000", "black"):
-            cls += " dark"
+            slide.bg = slide.fg = None
         if slide.bg:
             style.append(f"--bg:{slide.bg}")
         if slide.fg:
             style.append(f"--fg:{slide.fg}")
         attr = f' style="{";".join(style)}"' if style else ""
 
-        footer = self.meta.get("footer", "")
-        chrome = ""
-        if footer:
-            chrome += f'<div class="footer">{footer}</div>'
+        # The name is on the title slide; the rest of the deck needs the room
+        done = 100 * number / max(1, len(self.slides))
+        chrome = f'<div class="bar notes" style="width:{done:.1f}%"></div>'
         if self.meta.get("slidenumbers", "").lower() == "true":
-            chrome += f'<div class="number">{number}</div>'
+            chrome += f'<div class="number notes">{number}</div>'
 
         return (f'<section class="{cls}" id="s{number}"{attr}>'
                 f'<div class="canvas">{inner}{chrome}</div></section>')
@@ -537,6 +645,7 @@ class Deck:
         for fig in self.figures:
             try:
                 fig.image.copy()
+                fig.make_variants(os.path.dirname(self.filename))
             except FileNotFoundError:
                 self.missing.append(fig.src)
 
@@ -565,15 +674,26 @@ TEMPLATE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%%TITLE%%</title>
 <style>
-:root { --bg:#ffffff; --fg:#111111; --accent:#0b5cad; }
+/* Dark by default, in the colours of Manim: white is the circuit, red the
+   problem, blue the signal, yellow what to look at. d switches to light, for
+   a bright room; c shows captions and slide numbers. Nothing sits at the
+   bottom otherwise, since that is where a video has its subtitles. */
+:root { --bg:#1c1c1c; --fg:#f2f2f2; --muted:#a8a8a8; --line:#444444;
+        --snow:#1c1c1c; --accent:#58C4DD; --head:#F7D96F; --big:#58C4DD; --code:#2a2a2a; }
+:root.light { --bg:#ffffff; --fg:#13202b; --muted:#5d6b77; --line:#d5dfe7;
+        --snow:#deedf9; --accent:#0b5cad; --head:#5d6b77; --big:#13202b; --code:#f1f6fa; }
+:root:not(.showing) .notes { display:none; }
 * { box-sizing: border-box; }
 html {
   height:100%;
   overflow-y:scroll;
   scroll-snap-type: y mandatory;
+  scrollbar-width:none;
 }
-body { margin:0; padding:0; background:#222; }
-body { font-family: Helvetica, Arial, sans-serif; }
+html::-webkit-scrollbar { display:none; }
+body { margin:0; padding:0; background:var(--bg);
+       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+       -webkit-font-smoothing:antialiased; }
 
 /* Navigation is the browser's own scrolling, snapped one slide at a time.
    Scroll wheel, trackpad, swipe, arrows, space and Page Up/Down therefore all
@@ -594,9 +714,9 @@ body { font-family: Helvetica, Arial, sans-serif; }
      does, because every size below is calc()ed from it. */
   --u: 1vw;
   background:var(--bg); color:var(--fg);
-  padding: calc(var(--u) * 5) calc(var(--u) * 6);
+  padding: calc(var(--u) * 3.4) calc(var(--u) * 5) calc(var(--u) * 4.4);
   font-size: calc(var(--u) * 2.6);
-  line-height:1.35;
+  line-height:1.4;
   overflow:hidden;
   display:flex; flex-direction:column;
 }
@@ -625,38 +745,76 @@ p.figp img.fig-inline { width:100%; height:100%; max-height:none; margin:0; obje
 .inner > .fill { flex:1 1 0; min-height:0; }
 
 h2.title {
-  font-size: calc(var(--u) * 4.2); line-height:1.15;
-  margin:0 0 calc(var(--u) * 2) 0; flex:0 0 auto;
+  font-size: calc(var(--u) * 3.8); line-height:1.12; font-weight:650;
+  letter-spacing:-0.022em; text-wrap:balance;
+  margin:0 0 calc(var(--u) * 1.6) 0; flex:0 0 auto;
 }
-.flow h1 { font-size:2.2em; } .flow h2 { font-size:1.7em; } .flow h3 { font-size:1.3em; }
-.flow h1.fit, .flow h2.fit { font-size: calc(var(--u) * 9); }
+.flow h1 { font-size:1.9em; } .flow h2 { font-size:1.5em; } .flow h3 { font-size:1.2em; }
+.flow h1, .flow h2, .flow h3 { font-weight:650; letter-spacing:-0.018em; }
+.flow h1.fit, .flow h2.fit { font-size: calc(var(--u) * 8); }
+
+/* A slide that is only figures. The figure owns the slide and runs close to
+   its edges; the title is one line above it, the caption one line below. */
+.figure .canvas { padding: calc(var(--u) * 2.6) calc(var(--u) * 3) calc(var(--u) * 1.5); }
+.figure h2.title { font-size: calc(var(--u) * 3.6); margin-bottom: calc(var(--u) * 1.2); padding-left: calc(var(--u) * 1); }
+.figure .fill { flex:1 1 0; width:100%; }
+.figure .cap {
+  flex:0 0 auto; margin: calc(var(--u) * 1) calc(var(--u) * 6) 0 calc(var(--u) * 1);
+  min-height: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 1.45); line-height:1.35; color:var(--muted);
+}
+/* The slide before this one had the title */
+.again { display:none; }
+
+/* One figure that is not much wider than it is tall: title and caption move
+   beside it, and it gets the full height. */
+.beside .canvas {
+  display:grid; grid-template-columns:27% minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
+  column-gap: calc(var(--u) * 2.5);
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 2.5) calc(var(--u) * 2.2) calc(var(--u) * 4);
+}
+.beside h2.title { grid-area:1/1; display:block; font-size: calc(var(--u) * 3.6); margin: calc(var(--u) * 1.6) 0; padding:0; }
+.beside h2.again { color:var(--muted); }
+.beside .cap { grid-area:2/1; margin:0; font-size: calc(var(--u) * 1.75); line-height:1.45; }
+.beside .fill { grid-area:1/2/3/3; height:100%; }
 
 /* A heading alone on a slide opens a section. */
-.section .canvas { justify-content:center; }
-.sect { border-left: calc(var(--u) * 0.8) solid var(--accent); padding-left: calc(var(--u) * 3); }
-.sect h1 { font-size: calc(var(--u) * 7); margin:0; color:var(--fg); }
-.titleslide .sect h1 { font-size: calc(var(--u) * 9); }
-.sect .meta { font-size: calc(var(--u) * 2.4); margin: calc(var(--u) * 2) 0 0 0; opacity:.6; }
+.section .canvas { --bg:var(--snow); justify-content:flex-end; padding: calc(var(--u) * 6); }
+.sect h1 { color:var(--big); font-size: calc(var(--u) * 7.6); line-height:1.02; margin:0; font-weight:700; letter-spacing:-0.035em; text-wrap:balance; }
+.titleslide .canvas { justify-content:space-between; }
+.titleslide .sect { display:flex; flex-direction:column; justify-content:space-between; height:100%; }
+.titleslide .sect h1 { font-size: calc(var(--u) * 11); }
+.sect .meta { font-size: calc(var(--u) * 2); line-height:1.5; margin:0; color:var(--muted); }
+.sect .over { font-size: calc(var(--u) * 2.6); margin-bottom: calc(var(--u) * 1.4); }
 
+/* A figure beside text gets more than half, unless the text needs the room:
+   the script takes .more off again if the text would become small. */
 .split { display:flex; flex-direction:row; align-items:center; gap: calc(var(--u) * 3); flex:1 1 auto; min-height:0; }
 .split > .flow { align-self:stretch; }
-.split > * { flex:1 1 50%; min-width:0; min-height:0; }
-.split > .aside, .split > .fill { flex-basis:0; height:100%; }
-.split > .flow { flex-basis:0; }
+.split > * { flex:1 1 0; min-width:0; min-height:0; }
+.more .split > .aside { flex-grow:1.6; }
 .aside { display:flex; align-items:center; justify-content:center; height:100%; }
 .cols { display:flex; flex-direction:row; gap: calc(var(--u) * 4); flex:0 0 auto; }
 .cols > .col { flex:1 1 0; min-width:0; }
 .fill { flex:1 1 auto; min-height:0; min-width:0; display:flex; align-items:center; justify-content:center; gap: calc(var(--u) * 2); }
-.cell { flex:1 1 0; min-width:0; min-height:0; height:100%; }
+.cell { flex:1 1 0; min-width:0; min-height:0; height:100%; display:flex; align-items:center; }
 
 /* A placed figure fills its box in both directions: Deckset's `fit` scales an
    image up as well as down, and max-width alone only ever shrinks. object-fit
    keeps the aspect ratio, so this letterboxes rather than distorts. */
 img.fig { display:block; margin:0 auto; object-fit:contain; }
-.fill img.fig, .aside img.fig { width:100%; height:100%; }
-/* Most figures are black lines on nothing, so give them paper on a dark slide */
-.dark img.fig { background:#fff; }
+.fill img.fig, .aside img.fig { width:100%; height:100%; max-height:none; margin:0; }
+/* A photo or a layout keeps its colours and brings its own paper; a drawing
+   turns to white on dark, with its hues kept */
+img.paper { background:#fff; }
+:root:not(.light) img.ink { filter:invert(1) hue-rotate(180deg); mix-blend-mode:screen; }
+/* A figure built in steps: the steps lie on top of each other, and the next
+   one fades in over the one before */
+.steps { position:relative; width:100%; height:100%; }
+.steps img.fig { position:absolute; inset:0; opacity:0; transition:opacity .05s linear .45s; }
+.steps img.on { opacity:1; transition:opacity .45s ease; }
 iframe { display:block; border:0; width: calc(var(--u) * 60); height: calc(var(--u) * 33.75); max-width:100%; margin:0 auto; }
+.fill iframe, .aside iframe { width:100%; height:100%; }
 
 /* A wide equation must shrink to its column, not run into the next one.
    MathJax's SVG output has an intrinsic width, so without this a long inline
@@ -665,33 +823,51 @@ mjx-container { max-width:100%; }
 mjx-container svg { max-width:100%; height:auto; }
 .col { min-width:0; overflow:hidden; }
 img.fig-inline { max-width:100%; max-height: calc(var(--u) * 34); margin: calc(var(--u) * 1) auto; }
+.fill img.fig-inline { max-height:none; margin:0; }
 
 h1 { margin:0 0 calc(var(--u) * 2) 0; line-height:1.1; }
 h2 { margin:0 0 calc(var(--u) * 1.5) 0; line-height:1.15; }
 h3 { margin:0 0 calc(var(--u) * 1) 0; }
-p, li { margin: calc(var(--u) * 0.8) 0; }
-ul, ol { margin: calc(var(--u) * 0.8) 0; padding-left: calc(var(--u) * 3.5); }
-a { color:var(--accent); }
-.dark a { color:#7db8f0; }
+p { margin: calc(var(--u) * 0.8) 0; }
+/* A list is a few statements with room between them, not bullets */
+ul { list-style:none; margin: calc(var(--u) * 0.8) 0; padding:0; }
+ul > li { margin: 0.6em 0; }
+li ul { padding-left:1.2em; font-size:0.88em; color:var(--muted); }
+ol { margin: calc(var(--u) * 0.8) 0; padding-left:1.5em; }
+ol > li { margin: 0.6em 0; } ol > li::marker { color:var(--muted); }
+blockquote { margin:0; padding:0; font-size:1.15em; line-height:1.35; letter-spacing:-0.01em; }
+a { color:var(--accent); text-decoration-thickness:1px; text-underline-offset:0.15em; }
 code, pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size:0.85em; }
-pre { background:rgba(127,127,127,.12); padding: calc(var(--u) * 1.2); overflow:auto; }
+pre { background:var(--code); border-radius: calc(var(--u) * 0.6); padding: calc(var(--u) * 1.4); overflow:auto; }
 pre.wrap, pre.wrap code { white-space:pre-wrap; overflow-wrap:anywhere; }
-table { border-collapse:collapse; font-size:0.9em; }
-th, td { border-bottom:1px solid rgba(127,127,127,.4); padding: calc(var(--u) * 0.5) calc(var(--u) * 1); text-align:left; }
+table { border-collapse:collapse; font-size:0.92em; line-height:1.3; font-variant-numeric:tabular-nums; }
+th { font-weight:500; font-size:0.86em; color:var(--head); }
+th, td { border-bottom:1px solid var(--line); padding: 0.42em 1.1em 0.42em 0; text-align:left; }
+tr:last-child td { border-bottom:0; }
+/* A whole line in <sub> is a remark: quieter, but still readable */
+p > sub:only-child, p > sub:only-child sub { font-size:1em; vertical-align:baseline; color:var(--muted); }
 sub sub { font-size:0.7em; }
 
-.footer, .number {
-  position:absolute; bottom: calc(var(--u) * 1.8);
-  font-size: calc(var(--u) * 1.5); opacity:.45;
+.number {
+  position:absolute; bottom: calc(var(--u) * 1.4); right: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 1.2); color:var(--muted); font-variant-numeric:tabular-nums;
 }
-.footer { left: calc(var(--u) * 6); }
-.number { right: calc(var(--u) * 6); }
+.beside .number { left: calc(var(--u) * 4); right:auto; }
+/* How far into the deck this is */
+.bar { position:absolute; left:0; bottom:0; height: calc(var(--u) * 0.3); background:var(--accent); opacity:.75; }
 
+/* One slide per page, each at the size the script fitted it for */
+@page { size:1280px 720px; margin:0; }
+.printing .slide { width:1280px; height:720px; }
+.printing .canvas { width:1280px; height:720px; }
+a.video { display:none; }
 @media print {
-  html, body { background:#fff; }
-  .slide { display:flex !important; page-break-after:always; break-after:page;
-           width:100%; height:auto; }
-  .canvas { width:100%; height:auto; aspect-ratio:16/9; }
+  html, body { background:var(--bg); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .slide { width:1280px; height:720px; break-after:page; break-inside:avoid; overflow:hidden; }
+  .slide:last-of-type { break-after:auto; }
+  .canvas { width:1280px; height:720px; }
+  .steps img.fig { opacity:0 !important; } .steps img:last-child { opacity:1 !important; }
+  iframe { display:none; } a.video { display:block; margin:auto; }
 }
 </style>
 </head>
@@ -704,9 +880,21 @@ sub sub { font-size:0.7em; }
 const slides = [...document.querySelectorAll('.slide')];
 const fitted = new Set();
 // A figure gets at least this share of the body height; the text shrinks to make room.
-const FIG_SHARE = 0.55;
+const FIG_SHARE = 0.66;
+// Below this width to height ratio a figure is larger beside its title than under it.
+const BESIDE = 1.55;
+// Text smaller than this gets half the slide back from the figure next to it.
+const SMALL = 0.8;
 
 function autoscale(canvas) {
+  const slide = canvas.parentElement;
+  if (slide.classList.contains('one')) {
+    const img = [...canvas.querySelectorAll('img.fig')].find(i => i.naturalHeight);
+    const shape = img && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 9;
+    slide.classList.toggle('beside', shape < BESIDE
+      && (!!canvas.querySelector('.title') || (!!canvas.querySelector('.cap')
+          && document.documentElement.classList.contains('showing'))));
+  }
   // Sizes are calc()ed from --u, so shrinking one number shrinks the slide.
   const base = canvas.clientWidth / 100;
   let k = 1;
@@ -744,7 +932,7 @@ function autoscale(canvas) {
       });
     };
     const search = () => {
-      let lo = 0.5, hi = grow ? 1.5 : 1;
+      let lo = 0.5, hi = grow ? 1.6 : 1;
       if (fits(hi)) return hi;
       if (fits(lo)) {
         for (let i = 0; i < 8; i++) {
@@ -754,7 +942,14 @@ function autoscale(canvas) {
       }
       return lo;
     };
+    // A figure next to text: try to give it more room than the text
+    const aside = canvas.querySelector('.aside');
+    if (aside) slide.classList.add('more');
     let kk = search();
+    if (aside && kk < SMALL) {
+      slide.classList.remove('more');
+      kk = search();
+    }
     // Better a wrapped line of code than a page of tiny code
     if (kk < 0.7 && pres.some(p => { fits(0.8); return !wide(p); })) {
       wrapped = true;
@@ -763,6 +958,17 @@ function autoscale(canvas) {
     }
     fits(kk);
   }
+
+  // object-fit would paint the whole box white: give a picture that has its
+  // own paper the size it is shown at
+  canvas.querySelectorAll('.fill img.paper, .aside img.paper').forEach(i => {
+    if (!i.naturalWidth) return;
+    i.style.width = i.style.height = '';
+    const box = i.parentElement;
+    const z = Math.min(box.clientWidth / i.naturalWidth, box.clientHeight / i.naturalHeight);
+    i.style.width = i.naturalWidth * z + 'px';
+    i.style.height = i.naturalHeight * z + 'px';
+  });
 
   // Still too big at the floor: shrink everything, title included.
   for (let i = 0; i < 24 && over(); i++) {
@@ -788,6 +994,13 @@ if (window.IntersectionObserver) {
   fitAll();
 }
 
+// The shape of a figure is known once it has loaded
+slides.forEach(s => s.querySelectorAll('img.fig').forEach(i =>
+  i.complete || i.addEventListener('load', () => {
+    const canvas = s.querySelector('.canvas');
+    if (fitted.has(canvas)) autoscale(canvas);
+  })));
+
 let resizeTimer;
 addEventListener('resize', () => {
   clearTimeout(resizeTimer);
@@ -801,6 +1014,58 @@ function current() {
     return r.top <= mid && r.bottom > mid;
   }));
 }
+// ---- figures that are built in steps
+const stepsOf = s => [...s.querySelectorAll('.steps')];
+const at = f => [...f.children].findIndex(i => i.classList.contains('on'));
+function show(f, k) {
+  [...f.children].forEach((i, n) => i.classList.toggle('on', n === k));
+}
+// Take one step on this slide; false when there is none left to take
+function step(s, d) {
+  let moved = false;
+  for (const f of stepsOf(s || document.createElement('i'))) {
+    const k = at(f) + d;
+    if (k >= 0 && k < f.children.length) { show(f, k); moved = true; }
+  }
+  return moved;
+}
+document.querySelectorAll('.steps').forEach(f => {
+  show(f, 0);
+  // A tap takes a step too, and starts over after the last one
+  f.addEventListener('click', () => show(f, (at(f) + 1) % f.children.length));
+});
+
+function next() { if (!step(slides[current()], 1)) go(current() + 1); }
+function back() { if (!step(slides[current()], -1)) go(current() - 1); }
+
+// ---- looks, remembered in this browser
+const root = document.documentElement;
+function look() {
+  const kind = root.classList.contains('light') ? 'light' : 'dark';
+  document.querySelectorAll('img[data-base]').forEach(i => {
+    const src = `../media/slides/${i.dataset.base}.${kind}.svg`;
+    if (i.getAttribute('src') !== src) i.src = src;
+  });
+}
+function toggle(name) {
+  const on = root.classList.toggle(name);
+  try { localStorage.setItem('slides-' + name, on ? '1' : ''); } catch (e) {}
+  look();
+  if (name === 'showing') { fitted.clear(); fitAll(); }
+}
+for (const name of ['light', 'showing']) {
+  try { if (localStorage.getItem('slides-' + name)) root.classList.add(name); } catch (e) {}
+}
+// ?print: what py/slidepdf.py prints, light and with captions
+if (location.search === '?print') root.className = 'light showing printing';
+look();
+
+// Printing from the browser: fit the slides to the page, then back
+addEventListener('beforeprint', () => { root.classList.add('printing'); fitAll(); });
+addEventListener('afterprint', () => {
+  if (location.search !== '?print') { root.classList.remove('printing'); fitAll(); }
+});
+
 function go(n) {
   const t = slides[Math.max(0, Math.min(slides.length - 1, n))];
   if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -811,10 +1076,12 @@ function go(n) {
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
-  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(k)) { go(current() + 1); e.preventDefault(); }
-  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) { go(current() - 1); e.preventDefault(); }
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(k)) { next(); e.preventDefault(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) { back(); e.preventDefault(); }
   else if (k === 'Home') { go(0); e.preventDefault(); }
   else if (k === 'End') { go(slides.length - 1); e.preventDefault(); }
+  else if (k === 'd') toggle('light');
+  else if (k === 'c') toggle('showing');
   else if (k === 'f') {
     const el = document.documentElement;
     // Safari still only has the prefixed call.
