@@ -372,6 +372,31 @@ That means, you have to start working right away.
 ---
 
 
+## Using AI
+
+You are free to use AI, but without struggle you will learn less.
+
+If you find something interesting, choose to do it the hard way.
+
+<!--pan_doc:
+
+You can use AI for any part of the project. Declare what you used it for in the
+report, see [AI declaration](https://analogicus.com/aic2027/how_to_write_a_project_report#ai-declaration).
+
+But be warned. The struggle is where you learn. If the AI finds the answer, you
+have an answer, but you skipped the wrong turns that would have taught you why
+it is right.
+
+You don't have time to do everything the hard way, so choose. Let the AI help
+with the parts you don't care about. When you find something interesting, do it
+yourself. Size the transistors, get it wrong, and find out why.
+
+Pictures by Carsten, Written by model, Approved by Carsten
+
+-->
+
+---
+
 ## Milestone 0: The tutorial 
 
 

@@ -306,6 +306,10 @@ the list.
 
 ## AI declaration
 
+You are free to use AI, but without struggle you will learn less. If you find
+something interesting, choose to do it the hard way. See
+[Using AI](https://analogicus.com/aic2027/the_project#using-ai).
+
 The report must have an AI declaration, just before the references. Say which
 tools you used, and what you used them for. If you did not use any, say so.
 
