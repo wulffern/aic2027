@@ -1,0 +1,71 @@
+\input{tikz/fig_header.tex}
+
+% A differential pair with a reverse diode on each gate.
+%
+% The same pair as amp_diff. The input pair of an amplifier is the
+% critical gate this figure is about: a trap there goes straight into the
+% signal. Each gate has an n+ diode in the p-well, cathode on the gate
+% wire and anode on the substrate. In operation the gate is above ground,
+% so the diode is reverse biased and only leaks. During processing the
+% leakage carries the plasma charge on the wire to the substrate, in
+% place of the gate oxide.
+%
+% Red is what the figure is about: the two diodes, and the path of the
+% charge through them.
+
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+
+  \input{tikz/ckt_lib.tex}
+
+  \def\xl{0}
+  \def\xr{4.0}
+  \def\xm{2.0}
+  \def\ysrc{1.8}    % source level of the pair
+  \def\ydr{3.4}     % drain level (\ysrc + \grid)
+  \def\ytop{5.0}    % supply level
+  \def\xdl{-2.0}    % the diodes, one on each input wire
+  \def\xdr{6.0}
+  \def\xpl{-4.0}    % the ports, far out: the wire is the antenna
+  \def\xpr{8.0}
+
+  % tail current source
+  \draw (\xm,0) \vground;
+  \draw (\xm,1.4) to [I, l=$I_{DC}$] (\xm,0);
+  \draw (\xl,\ysrc) -- (\xl,1.4) -- (\xr,1.4) -- (\xr,\ysrc);
+  \fill (\xm,1.4) circle (0.075);
+
+  % the pair
+  \draw (\xl,\ysrc) \lvnmos{M1}{};
+  \draw (\xr,\ysrc) \lvmnmos{M2}{};
+
+  % current source loads
+  \draw (\xl,\ytop) to [I, l=$\frac{I_{DC}}{2}$] (\xl,\ydr);
+  \draw (\xr,\ytop) to [I, l_=$\frac{I_{DC}}{2}$] (\xr,\ydr);
+  \draw (\xl,\ytop) \vsupply;
+  \draw (\xr,\ytop) \vsupply;
+  \draw (\xl,\ydr) to [short,*-o] ++(-0.7,0);
+  \node[anchor=east] at ({\xl-0.8},\ydr) {$v_{o-}$};
+  \draw (\xr,\ydr) \portOut{$v_{o+}$};
+
+  % the gate wires
+  \coordinate (gl) at (\xdl,0 |- M1.gate);
+  \coordinate (gr) at (\xdr,0 |- M2.gate);
+  \draw (M1.gate) -- (\xpl,0 |- M1.gate) \portIn{$v_+$};
+  \draw (M2.gate) -- (\xpr,0 |- M2.gate) \portmIn{$v_-$};
+
+  % the reverse diodes: anode on the substrate, cathode on the gate
+  \draw[red] (\xdl,0) \vground;
+  \draw[red] (\xdl,0) \vdiode{} -- (gl);
+  \draw[red] (\xdr,0) \vground;
+  \draw[red] (\xdr,0) \vdiode{} -- (gr);
+  \fill (gl) circle (0.075);
+  \fill (gr) circle (0.075);
+
+  % which way the charge goes
+  \draw[red, very thick, ->] ({\xdl-0.5},1.4) -- ({\xdl-0.5},0.3);
+  \node[red, anchor=east] at ({\xdl-0.6},0.85) {$I_{leak}$};
+  \draw[red, very thick, ->] ({\xdr+0.5},1.4) -- ({\xdr+0.5},0.3);
+  \node[red, anchor=west] at ({\xdr+0.6},0.85) {$I_{leak}$};
+
+\end{circuitikz}
+\end{document}

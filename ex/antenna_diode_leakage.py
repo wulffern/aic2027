@@ -139,7 +139,7 @@ the leakage at room temperature where the chip will eventually run.""")
     ax = tfig.axes(xlabel="Temperature [K]",
                    ylabel="Reverse leakage [A/$\\mu$m$^2$]",
                    ylog=True, width=11.0, height=6.5,
-                   legend_pos="north west")
+                   legend_pos="south east")
     ax.vspan(300, 375, colour="red", label="Plasma etch")
     ax.vspan(470, 675, colour="blue", label="Plasma deposition")
     ax.plot(T, I_s, colour="blue", label="Diffusion $I_S$",

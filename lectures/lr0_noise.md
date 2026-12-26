@@ -887,6 +887,10 @@ $$ 4kT\gamma g_m = 4kT\frac{n}{2}\frac{I_D}{nV_T} = 2qI_D $$
 
 <!--pan_doc: 
 
+This half of the chapter has one message. A single defect in the oxide, which
+catches an electron and lets it go, gives burst noise. Many of them give flicker
+noise.
+
 If you have not read the "Refresher" chapter, then I highly recommend you look
 at that now. To understand the following chapters you'll need to have a mental
 concept of quantum states, bonds between atoms (sharing of electrons), crystal
@@ -895,7 +899,7 @@ lattice, band structures, energy bands, bound states, Hamiltonian.
 If you can't be bothered to read another chapter first, then here's a brief. 
 
 The states of electrons are governed by the mathematics of quantum mechanics
-(QED Lagrangian). The equations tell us that around atom nucleus the electron
+(QED Lagrangian). The equations tell us that around the atom nucleus the electron
 can only exist in certain energy states, bound states. If there is no state that
 the electron can transition to, then it does not change its state. The probability of
 transitions between states is ruled by QED Lagrangian.
@@ -916,7 +920,7 @@ interaction, other interactions are weak.
 Materials are not perfect. Silicon is not a perfect crystal. The world is messy. Silicon and Silicon oxide do not have the same 
 lattice spacing. Amorphous oxide has defects, grain boundaries, oxygen vacancies and strained bonds. 
 
-These imperfections lead to atoms that do not share their electrons orbitals with all their neighbours. 
+These imperfections lead to atoms that do not share their electron orbitals with all their neighbours. 
 These "unshared orbitals" are dangling states, or traps, where electrons can jump to. 
 
 Materials are inherently neutral. There is an equal number of protons 
@@ -929,14 +933,7 @@ nullify dangling bonds. Hydrogen will share its electron with the dangling bond,
 and thus the available state is no more. 
 During processing, however, there are high energy steps, like plasma etch, and
 plasma deposition, that can introduce charges to MOSFET gates, or high impedance nodes,
-and release the hydrogen, or indeed, break the silicon oxide co-valent bonds, and create new traps.
-
-For any critical MOSFET gate it's a good idea to have an n-diode to the
-substrate. It's ok to have a reverse diode only, because both plasma etch, and
-plasma deposition happen at high temperatures, and the diode leakage is larger
-than the injected charges per second. For chemical mechanical
-polish the potential is often negative compared to the substrate, so an n-diode
-would be forward biased, and protects the gate.
+and release the hydrogen, or indeed, break the silicon oxide covalent bonds, and create new traps.
 
 -->
 
@@ -948,6 +945,59 @@ would be forward biased, and protects the gate.
 
 ---
 
+## Reverse diode on MOSFET gates
+
+<!--pan_doc:
+
+For any critical MOSFET gate it's a good idea to have an n-diode to the
+substrate. It's ok to have a reverse diode only, because plasma deposition
+happens at high temperature, and the diode leakage is larger than the injected
+charges per second. For chemical mechanical
+polish the potential is often negative compared to the substrate, so an n-diode
+would be forward biased, and protects the gate.
+
+Figure 1 shows a differential pair with a diode on each gate. The input pair is a
+critical gate, since a trap there goes straight into the signal. Notice which way the
+diodes point.
+
+-->
+
+![fit](../media/noise_gate_diode_tikz.pdf)
+
+<!--pan_doc:
+<sub>Figure 1: A differential pair with a reverse diode, in red, from each gate to the substrate</sub>
+
+When the circuit is in use, the gates are above ground, and the diodes are off. During
+processing, the wires collect charge from the plasma, and the diodes leak it to the
+substrate before it damages the gate oxide.
+
+-->
+
+---
+
+<!--pan_doc:
+
+Does the diode leak enough? Figure 2, from the diode chapter, shows the leakage at
+different temperatures. The shaded bands are the plasma steps. Follow the black line,
+and compare the leakage in the two bands.
+
+-->
+
+![fit](../media/antenna_diode_leak_tikz.pdf)
+
+<!--pan_doc:
+<sub>Figure 2: Reverse leakage of a 1 µm² n+/p-well diode at 1 V, against temperature. The shaded bands are the wafer temperature during plasma etch and plasma deposition</sub>
+
+During deposition the diode leaks picoamperes to nanoamperes, and a small diode is
+enough. Plasma etch is colder, and the same diode leaks only about 1 fA at room
+temperature. That's fine for a wire of a few µm, but a 1 mm wire can collect 1 pA. For
+long wires, the router jumps to a higher metal layer close to the gate, so most of the
+wire is not connected while it's etched [@cheung01].
+
+-->
+
+---
+
 ## The channel electron has a tail
 
 <!--pan_doc: 
@@ -955,7 +1005,7 @@ would be forward biased, and protects the gate.
 In the MOSFET chapter we learned that the inversion layer is a thin two
 dimensional sheet underneath the gate, and that the probability density of where
 you'll find the electrons is the magnitude squared of the wave function,
-$\vert\psi\vert^2$, as seen in Figure 1.
+$\vert\psi\vert^2$, as seen in Figure 3.
 
 -->
 
@@ -963,7 +1013,7 @@ $\vert\psi\vert^2$, as seen in Figure 1.
 
 <!--pan_doc:
 
-<sub>Figure 1: The model of the inversion layer, how it usually is drawn.</sub>
+<sub>Figure 3: The model of the inversion layer, how it usually is drawn.</sub>
 
 -->
 
@@ -975,7 +1025,7 @@ Although most of the electrons are away from the surface, there is a probability
 that they can jump to states inside the oxide, should there be a state to jump
 to. 
 
-The equation below describe the exponential decay of a wave function as it
+The equation below describes the exponential decay of a wave function as it
 penetrates or tunnels into a potential energy barrier. 
 
 $$ \psi_{ch}(x) \propto e^{-\kappa x} \text{ in the oxide}, \quad \kappa =
@@ -1003,7 +1053,7 @@ and the probability of finding an electron drops a decade every 0.18 nm.
 
 How do I know that? 
 
-In Figure 2 we can see how the log of probability is a
+In Figure 4 we can see how the log of probability is a
 linear function of distance into the oxide and how the probability of finding an
 electron decreases. 
 
@@ -1013,7 +1063,7 @@ electron decreases.
 
 <!--pan_doc:
 
-<sub>Figure 2: The time constant for an electron to jump into a state, should a state exist. 
+<sub>Figure 4: The time constant for an electron to jump into a state, should a state exist. 
 </sub>
 -->
 
@@ -1024,8 +1074,8 @@ I've annotated the mean time for an electron to jump into a state,
 should there be one. The mean time equation below is from Paul Dirac [@dirac27], but often referred to as Fermi's golden rule.
 There is an initial state ($\psi_{ch}$), a final state ($\psi_T$), the
 perturbation ($H'$) that couples them, and the density of final states
-$\rho(E)$. The probability (magnitude squared of the new wavefuntion) is the previous
-equation, and we can see how it falls of with $\kappa$.
+$\rho(E)$. The probability (magnitude squared of the new wavefunction) is the previous
+equation, and we can see how it falls off with $\kappa$.
 
 -->
 
@@ -1070,7 +1120,11 @@ I find this amazing. It's one of the few phenomena where we, on human timescales
 
 Imagine one of our electrons jumps into one of the available states. It creates an ionized atom, maybe an oxygen ion, or a silicon ion.
 The fact that there is one more electron in that region changes the fields, and how the atoms share electrons. As a result, 
-we can imagine that the atoms actually move a bit, or at least, that the electron orbitals move a bit. In Figure 3 we can see an illustration.
+we can imagine that the atoms actually move a bit, or at least, that the electron orbitals move a bit. In Figure 5 we can see an illustration.
+
+The figure has one curve for the empty trap, and one for the full trap. The horizontal
+axis is where the atoms sit, and the vertical axis is the total energy. Look for the
+point where the two curves cross.
 
 
 -->
@@ -1078,204 +1132,162 @@ we can imagine that the atoms actually move a bit, or at least, that the electro
 ![inline](../media/rtsq_ccd_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 3: The configuration coordinate diagram. The trap is empty on the blue curve and full on the red one, and the atoms around a full trap sit somewhere else. The electron can only hop where the curves cross, so it waits for a thermal fluctuation of the lattice to get there</sub>
+<sub>Figure 5: Total energy against the position of the atoms, with the trap empty (blue) and full (red). The electron can only hop where the curves cross</sub>
 
-The total energy - electron plus lattice - is a parabola in the lattice
-coordinate, and there is one parabola for the empty trap and another
-for the full one, shifted sideways. 
-
-The electron cannot drop straight from one to the other. 
-
-At a fixed lattice position the full state
-costs more energy than the electron has, and the lattice cannot absorb
-the difference in one go. The hop happens where the two curves cross,
-and the lattice reaches the crossing only by a thermal fluctuation.
-
-That wait is $e^{E_B/kT}$. In golden-rule language, the density of
-final states $\rho(E)$ now counts lattice vibrations - phonons - and
-the overlap of lattice states before and after is what makes the rate
-thermally activated. Henry and Lang worked out this multiphonon capture
-in 1977 [@henry77].
+The electron can only hop where the two curves cross, and the atoms only get there
+when heat shakes them. The wait grows as $e^{E_B/kT}$, so a trap should switch
+faster on a warm chip [@henry77].
 
 -->
 
 ---
 
-## Capture and emission
+## What one trap looks like
 
 <!--pan_doc:
 
-Capture needs an electron in the channel near the trap, so its rate
-grows with the inversion density $n_s$. Beyond that it is the product
-of the two factors we have: tunnel to depth $x_T$, and wait for the
-lattice.
+So far the trap has been theory. Figure 6 shows sixty seconds from GR06, a
+temperature sensor on a chip from this course. The temperature was held still, so
+the reading should be one flat, noisy line. Look for the times when it isn't.
 
 -->
-
-$$ \frac{1}{\tau_c} \propto e^{-x_T/\lambda}\, e^{-E_B/kT}\, n_s $$
-
-$$ \frac{\tau_c}{\tau_e} = \frac{1}{g}e^{(E_T - E_F)/kT}, \quad g = 2 $$
-
-$$ \frac{\partial \ln(\tau_c/\tau_e)}{\partial V_{GS}} = -\frac{q}{kT}\frac{x_T}{t_{ox}} $$
-
-<!--pan_doc:
-
-
-
-Emission is the reverse trip, and the ratio of the two is fixed by
-thermal equilibrium: the trap must be occupied with the Fermi-Dirac
-probability. An empty trap can accept an electron of either spin, and
-a second electron costs extra Coulomb energy, so it belongs to a
-different level further up. "Full" is two quantum states and "empty" is
-one: that is the factor $g = 2$.
-
-A trap only switches if $E_T$ is within a few $kT$ of $E_F$. Far below,
-it is always full; far above, always empty; either way it is silent.
-
-The gate moves $E_F$ past $E_T$. In strong inversion the surface
-potential is pinned, so extra gate voltage drops across the oxide, and
-a trap a fraction $x_T/t_{ox}$ of the way to the gate sees that
-fraction of it. Measure $\tau_c/\tau_e$ against $V_{GS}$, and the slope
-tells you how deep the trap is. Kirton and Uren made a catalogue of
-traps this way [@kirton89].
-
--->
-
----
-
-#[fit] What one trap looks like
-
-<!--pan_doc:
-
-So far the trap has been theory. Before we work out how big its effect
-is, here is one in a chip from this course.
-
--->
-
----
 
 ![fit](../media/jnwtt_rts_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 4: Sixty seconds of the GR06 temperature sensor from the measurement chapter, slow drift removed. The reading sits on one level, drops by about 0.6 K to another, stays a second or two, and returns</sub>
+<sub>Figure 6: Sixty seconds of the GR06 temperature sensor from the measurement chapter, slow drift removed. The reading drops by about 0.6 K, stays there a second or two, and returns</sub>
 
-The temperature sensor's output is
-not a fuzzy band but two levels, which is what a single trap would do:
-empty, or full. The sensor turns currents and voltages into a
-temperature reading, so the step shows up in kelvin. Whether it really
-is a trap, and in which transistor, is a question we come back to once
-we know how big one trap's step can be.
+The reading has two levels, because one defect in one transistor is either empty or
+full.
 
-Ralls and colleagues first saw the same thing in the drain current of
-small MOSFETs in 1984 [@ralls84]. It goes by three names: random
-telegraph noise, popcorn noise, and burst noise.
+Ralls and colleagues saw the same thing in the drain current of small MOSFETs in
+1984 [@ralls84]. It has three names: random telegraph noise, popcorn noise, and
+burst noise.
 
 -->
 
 ---
 
+## Warm traps are fast
+
 <!--pan_doc:
 
-If the lattice has to move before the electron can, the trap should
-switch faster on a warmer chip. Figure 5 measures how long the trap
-stays in one state at different temperatures.
+If heat is what moves the atoms, then the trap should be slower on a cold chip.
+Figure 7 tests that. It shows how long the trap stays in the low state, on a log
+axis, with the cold chip to the right. Look for a straight line that rises towards
+the cold side.
 
 -->
 
 ![fit](../media/jnwtt_rts_life_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 5: The GR06 trap's mean time in the low state against inverse thermal energy. A straight line is an Arrhenius law, with an activation energy of 226 meV</sub>
+<sub>Figure 7: The GR06 trap's mean time in the low state against inverse thermal energy. The line is an Arrhenius law with an activation energy of 226 meV</sub>
 
-It does. The time the trap stays in one state
-falls exponentially with temperature: a straight line against $1/kT$,
-slope 226 meV. Tunnelling alone would give a time constant almost
-independent of temperature. The 226 meV is the $E_B$ of Figure 3 plus
-the Fermi-Dirac shift of the previous slide - the lattice has to move
-before the electron can.
+The points scatter, but they do rise. The slope of the line is an energy, 226 meV.
+With tunnelling alone the line would be almost flat, so the atoms do have to move.
 
 -->
 
 ---
 
-## Not one Gaussian
+## Traps are noisy near the Fermi level
 
 <!--pan_doc:
 
-The central limit theorem of the first part says that many small
-independent sources add up to a Gaussian. One trap is not many sources,
-so its histogram should look different. Figure 6 is the histogram of
-two hours of GR06.
+A trap only makes noise if it switches. On average it waits a time $\tau_c$ to
+capture an electron, and a time $\tau_e$ to emit it. The equation below gives the
+ratio of the two. What matters is the exponent, the distance from the trap energy
+$E_T$ to the Fermi level $E_F$.
+
+-->
+
+$$ \frac{\tau_c}{\tau_e} = \frac{1}{g}e^{(E_T - E_F)/kT}, \quad g = 2 $$
+
+<!--pan_doc:
+
+Far below the Fermi level the exponential is tiny, and the trap is always full. Far
+above it is huge, and the trap is always empty. Either way it is silent. Only a trap
+within a few $kT$ of $E_F$ makes noise. The $g = 2$ is there because an empty trap
+can take an electron of either spin.
+
+The gate voltage moves $E_F$ past $E_T$. Kirton and Uren used that to measure how
+deep individual traps are [@kirton89].
+
+-->
+
+---
+
+## Two levels, two Gaussians
+
+<!--pan_doc:
+
+A histogram shows how often we get each reading. Many small noise sources add up to
+a Gaussian, so we'd expect one hump. A trap should give two, one for each level, and
+the taller hump is where it spends most of its time. Figure 8 is the histogram of two
+hours of GR06.
 
 -->
 
 ![inline fit](../media/jnwtt_trap_long_hist_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 6: Two hours of the GR06 reading against its slow baseline. One trap gives two Gaussians, 534 mK apart, weighted 72 % and 28 % by the time spent in each state, each as wide as the 183 mK noise inside a state. The dashed line is that sum, not a fit</sub>
+<sub>Figure 8: Two hours of the GR06 reading. The dashed line is two Gaussians 534 mK apart, weighted 72 % and 28 % by the time spent at each level</sub>
 
-The trap's amplitude has two values, and the rest of the sensor's noise blurs
-each of them into a Gaussian of its own. A histogram is the quickest
-test there is for a telegraph signal hiding in a noisy reading.
-
--->
-
----
-
-## Two states, one Lorentzian
-
-<!--pan_doc:
-
-From here on the quantum mechanics is done, and we are back in the
-statistics of the first part. A trap has two states, and the time it
-spends in each is random, with means $\tau_c$ and $\tau_e$. The
-autocorrelation of such a signal, and its spectrum, are below.
-
--->
-
-$$ R_x(\tau) = \Delta I^2 \frac{\tau_c\tau_e}{(\tau_c + \tau_e)^2} e^{-\vert\tau\vert/\tau_{rts}}, \quad \frac{1}{\tau_{rts}} = \frac{1}{\tau_c} + \frac{1}{\tau_e} $$
-
-$$ S_x(f) = 4\int_0^\infty R_x(\tau)\cos(\omega\tau)d\tau = \frac{4\,\Delta I^2}{(\tau_c+\tau_e)\left[\left(\frac{1}{\tau_c}+\frac{1}{\tau_e}\right)^2 + (2\pi f)^2\right]} $$
-
-<!--pan_doc:
-
-Since the trap has no memory
-of how long it has waited, the autocorrelation decays exponentially.
-Fourier transform it with the one-sided definition from the first part
-and you get a Lorentzian: flat below the corner
-$f_0 = 1/(2\pi\tau_{rts})$, falling as $1/f^2$ above it. Machlup worked it
-out in 1954 [@machlup54].
-
-The factor $\tau_c\tau_e/(\tau_c+\tau_e)^2$ is the variance of a coin
-that lands full a fraction $f_T$ of the time, $f_T(1-f_T)$. It is
-largest when the coin is fair, $\tau_c = \tau_e$. With $g = 2$ that is
-not at $E_T = E_F$, where the trap is full two thirds of the time, but at
-$E_T - E_F = kT\ln 2$.
+There are two humps, 534 mK apart. The rest of the sensor's noise gives them their
+width. If you suspect a trap in a noisy signal, plot the histogram first.
 
 -->
 
 ---
 
-## The Lorentzian, measured
+## Two levels, one Lorentzian
 
 <!--pan_doc:
 
-The Lorentzian is a prediction we can test. Figure 7 is the spectrum of
-the same two hours of GR06, with the formula drawn on top.
+Next, the spectrum. A trap has no memory. The chance that it lets go in the next
+millisecond does not depend on how long it has held on. From that, Machlup worked out
+the spectrum in 1954 [@machlup54]. It needs three numbers, the step $\Delta I$ and
+the two mean times.
 
 -->
 
-![inline fit](../media/jnwtt_trap_long_psd_tikz.pdf)
+$$ S(f) = \frac{4\,\Delta I^2}{(\tau_c+\tau_e)\left[\left(\frac{1}{\tau_c}+\frac{1}{\tau_e}\right)^2 + (2\pi f)^2\right]} $$
 
 <!--pan_doc:
-<sub>Figure 7: The spectrum of the same two hours, as measured. The dashed line is Machlup's Lorentzian with the measured step and dwell times, not a fit: flat below 0.15 Hz, falling as $1/f^2$ above. The slow temperature drift rises below 30 mHz. Above 1 Hz the reading has more than one trap: short visits the detector misses, and the sensor's own noise</sub>
 
-Put the step, 534 mK, and the two mean dwell times, 3.7 s and 1.4 s,
-into the formula on the previous slide, and you have a prediction of
-the spectrum with nothing left to adjust. It lands on the measurement:
-the plateau, the corner and the $1/f^2$ slope. The dwell times come from
-counting edges in the time domain, the spectrum from a Fourier
-transform of the raw reading, and the Lorentzian ties the two together.
+Look at the square bracket. At low frequency the first term wins, and the spectrum is
+flat. At high frequency the second term wins, and the spectrum falls as $1/f^2$. The
+corner is where the two are equal.
+
+-->
+
+$$ f_0 = \frac{1}{2\pi}\left(\frac{1}{\tau_c}+\frac{1}{\tau_e}\right) $$
+
+<!--pan_doc:
+
+This shape is called a Lorentzian.
+
+-->
+
+---
+
+<!--pan_doc:
+
+For GR06 the step is 534 mK, and the mean times are 3.7 s and 1.4 s, which puts the
+corner at 0.15 Hz. The dashed line in Figure 9 is the equation with those three
+numbers. Compare it with the measured spectrum: the flat part, the corner, and the
+slope.
+
+-->
+
+![fit](../media/jnwtt_trap_long_psd_tikz.pdf)
+
+<!--pan_doc:
+<sub>Figure 9: The spectrum of the same two hours. The dashed line is the Lorentzian with the measured step and times, not a fit. Slow temperature drift dominates at the lowest frequencies, and the rest of the sensor's noise above 1 Hz</sub>
+
+All three agree, and nothing is fitted. Around the corner, almost all of the noise in
+this sensor comes from one trap.
 
 -->
 
@@ -1285,14 +1297,21 @@ transform of the raw reading, and the Lorentzian ties the two together.
 
 <!--pan_doc:
 
-The GR06 step is 0.53 K. To judge whether one electron can cause it, we
-need the size of one electron's step in a transistor.
+How much does the current change when the trap catches one electron? Seen from the
+gate, the electron is a small shift in threshold voltage. The equation divides the
+charge $q$ by the gate capacitance $C_{ox}WL$, so a small transistor gets a large
+shift. The bracket says that a trap deep in the oxide counts less.
 
 -->
 
 $$ \Delta V_T = \frac{q}{C_{ox}WL}\left(1 - \frac{x_T}{t_{ox}}\right), \quad \Delta I_D = g_m \Delta V_T $$
 
----
+<!--pan_doc:
+
+The table has the numbers for three transistor sizes, from minimum size to large.
+Follow the last column down.
+
+-->
 
 | W x L | $\Delta V_T$ | $\Delta I_D/I_D$ at $g_m/I_D$ = 20 |
 |:-----:|:-------:|:-------:|
@@ -1300,25 +1319,16 @@ $$ \Delta V_T = \frac{q}{C_{ox}WL}\left(1 - \frac{x_T}{t_{ox}}\right), \quad \De
 | 1 µm x 1 µm | 19 µV | 0.04 % |
 | 10 µm x 10 µm | 0.19 µV | 0.0004 % |
 
-<sub>sky130 nfet_01v8: $t_{oxe}$ = 4.148 nm, $C_{ox}$ = 8.3 fF/µm²</sub>
+<sub>sky130 nfet_01v8: $t_{oxe}$ = 4.148 nm, $C_{ox}$ = 8.3 fF/µm². Trap at the interface</sub>
 
 <!--pan_doc:
 
-One electron in the oxide images one electron's worth of charge onto
-the gate and the channel. Seen from the gate it is a threshold shift
-$q/(C_{ox}WL)$, slightly less for a trap deep in the oxide, and the
-drain current moves by $g_m$ times that. The oxide thickness is in the
-model card: sky130's 1.8 V nfet has an electrical oxide thickness
-$t_{oxe}$ of 4.148 nm, the pfet 4.23 nm, which with $\varepsilon_{ox} =
-3.9\varepsilon_0$ is 8.3 and 8.2 fF/µm².
+In a minimum-size transistor, a single electron changes the current by more than half
+a percent. In a large one you'd never notice.
 
-In a minimum-size sky130 transistor that is a third of a millivolt -
-more than half a percent of the current, from a single electron. Measured steps are often larger
-still, because the current does not flow evenly across the channel
-and a trap sitting on a busy path blocks more than its share. The
-charged trap also scatters the electrons that pass it, so mobility
-fluctuates along with the number of carriers. Hung's unified model
-combines the two effects [@hung90].
+Measured steps can be several times larger. The current does not flow evenly
+across the channel, and a trap on a busy path blocks more than its share
+[@hung90].
 
 -->
 
@@ -1328,18 +1338,20 @@ combines the two effects [@hung90].
 
 <!--pan_doc:
 
-A small transistor may have one active trap, or none. To know which,
-count the traps whose time constant falls in one decade.
+The other question is how many traps there are. We count the ones that switch within
+one decade of time constant. They must be within about $kT$ of the Fermi level, and in
+a slab of oxide $\lambda \ln 10$ thick. Multiply by the gate area and the trap
+density $N_t$, and we have the number.
 
 -->
 
-Per decade of time constant
-
 $$ N \approx N_t \cdot kT \cdot W L \cdot \lambda \ln 10 $$
 
-$N_t = 4 \times 10^{17}$ cm$^{-3}$eV$^{-1}$ (sky130 nfet), $kT$ = 26 meV, $\lambda$ = 0.1 nm
+<!--pan_doc:
 
----
+The table has the same three transistors as before.
+
+-->
 
 | W x L             | Active traps per decade |
 |:-----------------:|:-----------------------:|
@@ -1347,28 +1359,15 @@ $N_t = 4 \times 10^{17}$ cm$^{-3}$eV$^{-1}$ (sky130 nfet), $kT$ = 26 meV, $\lamb
 | 1 µm x 1 µm       | 2.4                     |
 | 10 µm x 10 µm     | 240                     |
 
+<sub>$N_t = 4 \times 10^{17}$ cm$^{-3}$eV$^{-1}$ and $\lambda$ = 0.1 nm from the sky130 nfet model, $kT$ = 26 meV</sub>
+
 <!--pan_doc:
 
-A trap is only noisy if its level is near $E_F$ and its time constant
-is inside the band you care about. Weighted by how noisy each one is,
-the energy window is $kT$ wide (we will meet that integral again). A
-decade of time constant is $\lambda\ln 10$ of depth. Here we use $\lambda$ =
-0.1 nm rather than our 0.08 nm, because that is what the simulator assumes, and
-the trap density below is read from the simulator's model. A decade is then
-about a quarter of a nanometre. So count the traps in a slab that thick and $kT$ wide.
+Compare the two tables. A small transistor has few traps, but large steps. A large
+transistor has many traps, but small steps.
 
-The trap density is in the model card too, if you know where to look.
-Read through Hung's model, the flicker noise parameter NOIA of sky130's
-nfet is 2.5e42 J$^{-1}$m$^{-3}$, which is $4 \times 10^{17}$
-cm$^{-3}$eV$^{-1}$; the pfet's 1.5e42 is $2.4 \times 10^{17}$. The next
-part of the chapter shows why the noise parameter is a trap density.
-
-The count is the point. A minimum-size transistor has, on average,
-about one active trap per seven decades of time constant. Most such devices are quiet, and
-the unlucky one has a large telegraph signal. Noise on small devices is
-not a number but a distribution, and it varies from device to device
-like mismatch does. Large devices have hundreds of traps per decade, and
-their steps blur into something smooth.
+So the noise of a small transistor is a lottery. Most are quiet, some are terrible,
+and it varies from device to device like mismatch does.
 
 -->
 
@@ -1378,9 +1377,13 @@ their steps blur into something smooth.
 
 <!--pan_doc:
 
-So far the step has been $g_m \Delta V_T$, with $g_m$ taken as given.
-But $g_m/I_D$ changes by a factor of ten from weak to strong inversion,
-and the step changes with it. Two effects set its size.
+The size of the step also depends on how we bias the transistor. A trapped electron
+does two things. It removes a carrier from the channel, and it scatters the carriers
+that are left. In the equations below, the term with $\alpha$ is the scattering, and
+the other term is the missing carrier [@hung90].
+
+The first equation is the step in the drain current. The second is the same step seen
+from the gate.
 
 -->
 
@@ -1388,72 +1391,24 @@ $$ \frac{\Delta I_D}{I_D} = \Delta V_T\left(\frac{g_m}{I_D} + \alpha\mu C_{ox}\r
 
 $$ \Delta V_G = \frac{\Delta I_D}{g_m} = \Delta V_T\left(1 + \alpha\mu C_{ox}\frac{I_D}{g_m}\right) $$
 
+---
+
 <!--pan_doc:
 
-The trapped electron removes carriers from the channel, and it scatters
-the ones that are left. The first is the $g_m \Delta V_T$ of the
-previous slide. The second is a change in mobility, proportional to the
-same trapped charge through a scattering coefficient $\alpha$, and it
-does not care how the transistor is biased [@hung90].
-
-Divide by the current, and the number term goes with $g_m/I_D$ while
-the mobility term is flat. Divide by $g_m$ instead, to refer the step
-to the gate, and the number term is a constant $\Delta V_T$ while the
-mobility term grows as $I_D/g_m$.
-
-So the step depends on where you look. At the drain, a trap is loudest
-in weak inversion. At the gate, it is quietest there. Figure 8 puts
-numbers on both for a sky130 nfet.
+Figure 10 plots the first equation at the top, and the second at the bottom. Strong
+inversion is to the left, and weak inversion to the right. Notice that the two curves
+go in opposite directions.
 
 -->
-
----
 
 ![fit](../media/rts_inversion_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 8: One electron in a 1 µm x 1 µm sky130 nfet. Top: the step in drain current, number fluctuation plus mobility fluctuation, against $g_m/I_D$. Bottom: the same step referred to the gate. $\alpha\mu C_{ox}$ = 2.5 /V is an assumed order of magnitude</sub>
+<sub>Figure 10: One electron in a 1 µm x 1 µm sky130 nfet, against $g_m/I_D$. Top: the step in drain current. Bottom: the same step referred to the gate. $\alpha\mu C_{ox}$ = 2.5 /V is an assumed order of magnitude</sub>
 
-From $g_m/I_D$ = 25 to 5, the current step falls from 530 ppm to
-150 ppm, while the gate-referred step rises from 21 µV to 29 µV. The
-mobility term sets a floor on the first and a rise on the second. With
-$\alpha \approx 10^4$ Vs/C it only takes over in deep strong inversion,
-so the number term dominates for most designs.
-
-The model assumes a uniform channel. In weak inversion the current
-crowds into the low spots of a lumpy barrier, and a trap over one of
-them makes a step several times larger than $q/(C_{ox}WL)$. That
-pushes both curves up on the right-hand side of the figure.
-
-Bias also changes which traps you hear, not only how loud they are.
-Figure 9 follows one trap's time constants across $V_{GS}$.
-
--->
-
----
-
-![fit](../media/rts_activity_tikz.pdf)
-
-<!--pan_doc:
-<sub>Figure 9: Top: capture and emission time of one trap 1 nm into the oxide, against $V_{GS}$ for the simulated sky130 nfet. Bottom: the current-noise power of three traps, each half full at a different $V_{GS}$. Inversion charge from an EKV fit to the simulated $g_m/I_D$; the trap energies are chosen</sub>
-
-Capture needs channel
-electrons, so $\tau_c$ falls with the inversion charge: exponentially
-in weak inversion, slowly in strong. Emission depends on where the trap
-level sits against the conduction band, which only the oxide field
-moves, so $\tau_e$ hardly changes in weak inversion and climbs in
-strong.
-
-A trap is loud where the two cross. In weak inversion the Fermi level
-moves fast, so a trap switches on and off again within about 0.12 V.
-In strong inversion the surface is pinned, only the fraction $x_T/t_{ox}$
-of the gate voltage reaches the trap, and the window widens to 0.35 V.
-Multiply by the step, and the weak-inversion trap is the loudest one by
-far.
-
-This is why a telegraph signal can appear or vanish when you change a
-bias current. It is not a new trap. It is an old one moving through the
-Fermi window.
+In weak inversion the step in the current is at its largest, and the step seen from the
+gate is at its smallest. So yes, inversion matters, but there is no bias that is best
+for both.
 
 -->
 
@@ -1463,8 +1418,8 @@ Fermi window.
 
 <!--pan_doc:
 
-Put the two figures together, and the best bias depends on what the
-transistor does in the circuit.
+It depends on what the transistor does in the circuit. Find the job in the first
+column of the table, and read the best bias in the last.
 
 -->
 
@@ -1476,26 +1431,38 @@ transistor does in the circuit.
 
 <!--pan_doc:
 
-There is no sharp optimum, but each job has a clear direction.
+Run current mirrors as far into strong inversion as headroom allows, and input pairs
+in moderate inversion. It's the same rule as for mismatch, for the same reason.
 
-A transistor that sets a current should run at low $g_m/I_D$. Its step
-falls in proportion until the mobility floor, which in practice is
-further into strong inversion than headroom allows. This is the same
-rule as for current mirror mismatch, and for the same reason: a
-threshold error matters less when it is small against $V_{eff}$.
+Area beats both. $g_m/I_D$ changes the step by a factor of a few, while the step
+falls as $1/WL$.
 
-A transistor that senses a voltage should run at high $g_m/I_D$. The
-gain is there, and the gate-referred step is close to its minimum. Deep
-weak inversion buys little more and gives the percolation tail room to
-bite, so moderate inversion is a reasonable target.
+-->
 
-Neither choice beats area. $g_m/I_D$ moves the step by a factor of a
-few; $WL$ moves it by $1/WL$, and with enough traps the telegraph
-signal turns into smooth flicker noise. The GR06 ramp mirrors set a
-current with single, small units in weak inversion - the worst place in
-this table.
+---
 
-Pictures by Carsten, Written by model, Approved by Carsten
+## Bias decides which traps you hear
+
+<!--pan_doc:
+
+The gate voltage also decides which traps are active. The top plot in Figure 11 shows
+the capture and emission time of one trap. Where the two lines cross, the trap is full
+half the time, and that's where it is loudest. The bottom plot shows the noise from
+three traps with different energies. Notice that each has its own window of gate
+voltage.
+
+-->
+
+![fit](../media/rts_activity_tikz.pdf)
+
+<!--pan_doc:
+<sub>Figure 11: Top: capture and emission time of one trap 1 nm into the oxide, against $V_{GS}$ for the simulated sky130 nfet. Bottom: the noise power of three traps with different energies</sub>
+
+The window is about 0.12 V wide in weak inversion, and 0.35 V in strong inversion.
+Outside it, the trap is silent.
+
+That is why a telegraph signal can appear or vanish when you change a bias
+current. The trap was there all along.
 
 -->
 
@@ -1503,115 +1470,65 @@ Pictures by Carsten, Written by model, Approved by Carsten
 
 #[fit] Which transistor in GR06?
 
-<!--pan_doc:
-
-We now know how big one trap's step can be. Back to GR06: which of its
-transistors holds the trap?
-
--->
-
 ---
 
 ## How GR06 works
 
 <!--pan_doc:
 
-Before blaming a transistor, write down what the pulse width depends
-on.
+One of the transistors in GR06 has the trap, but which one? To find it, we need to know
+how the sensor works.
+
+A current $I$, proportional to temperature, charges a capacitor $C$. A comparator trips
+when the voltage reaches $V_{ref}$, which is a third of the supply. The time that takes
+is the pulse width $t$, and that's what we measure.
 
 -->
 
-- A PTAT current, divided by 100 in two tenfold mirrors, charges a 54 fF MIM capacitor and 26 fF of wiring
-- A comparator trips when the ramp reaches $V_{ref} = V_{DD}/3$, from three poly resistors
-- Pulse width $t = C V_{ref}/I \approx$ 7.1 µs, so $I \approx$ 7 nA
-- Every analog transistor is a 3.2/0.94 µm unit, deep in weak inversion; the reset switch is 1.92/0.22
-
-$$ \frac{\Delta t}{t} = \frac{\Delta V_{ref} + V_{os}}{V_{ref}} - \frac{\Delta I}{I} = 1760 \text{ ppm} $$
+$$ t = \frac{C V_{ref}}{I} \approx 7.1 \text{ µs}, \quad V_{ref} = \frac{V_{DD}}{3} $$
 
 <!--pan_doc:
 
-The wiring is a third of the capacitance, and it is not in the schematic.
-With the MIM capacitor alone, a 7.1 µs pulse would mean 4.5 nA, and the
-simulator says 6.95 nA. The netlist extracted from the layout settles
-it: it gives a 7.5 µs pulse, within 6 % of the chip.
+The equation gives us the suspects. If $t$ steps, it's because of the supply that sets
+$V_{ref}$, the comparator that decides when we have reached $V_{ref}$, or the current
+$I$. The step we're looking for is 0.53 K, which is 1760 ppm of the pulse width.
 
-A step of 0.53 K at 304 K is a fractional step of 1760 ppm in the
-pulse width. That is 1.06 mV at the comparator input, or 0.18 % of
-the charging current.
-
-The reference is a resistive divider from the supply. Anything that
-steps the supply by 0.18 % - 3 mV - would look exactly like a trap. That
-is the first suspect to rule out.
+Let's take the suspects one at a time.
 
 -->
 
 ---
 
-## Is it the supply?
+## It's not the supply
 
 <!--pan_doc:
 
-GR07, the other sensor on the die, can rule the supply in or out.
-Figure 10 records both sensors at once.
+GR07 is another sensor on the same chip, with the same supply. If the supply made GR06
+step, then GR07 would have to step at the same time, by $-1763$ ppm. Figure 12 shows
+both sensors during the same minute. Look for steps in the lower plot that line up with
+the ones in the upper plot.
 
 -->
 
 ![inline fit](../media/jnwtt_trap_supply_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 10: One minute of GR06 and GR07, recorded together on the same die, as fractional deviations on the same scale. While GR06 reads low, GR07 moves $-11 \pm 12$ ppm. A supply step would have moved it $-1763$ ppm</sub>
+<sub>Figure 12: One minute of GR06 and GR07, recorded together on the same die, as fractional deviations on the same scale</sub>
 
-GR07 compares against $V_{DD}/4$ from its
-own divider and reports a frequency instead of a width. A fractional
-supply step moves both by the same amount, with opposite signs. So
-record both at once, label each moment by GR06's state, and ask how
-far GR07 moves between the two labels.
-
-It moves $-11 \pm 12$ ppm. The error bar comes from the data: slide
-GR06's labels 20 s to 400 s against GR07, where nothing real can line
-up, and the same calculation scatters by 12 ppm. A supply step would
-have given $-1763$ ppm. The supply is less than about 2 % of the step.
+There are none. GR07 moves $-11 \pm 12$ ppm when GR06 steps, so it's not the supply.
 
 -->
 
 ---
 
-## Memoryless
+## It's most likely the current
 
 <!--pan_doc:
 
-Machlup's Lorentzian assumes a trap with no memory. The two hours of
-GR06 can test that directly: cut the record into visits to each level,
-and look at how long they last.
-
--->
-
-![inline fit](../media/jnwtt_trap_long_dwell_tikz.pdf)
-
-$$ \tau_{rts} = \left(\frac{1}{3.7 \text{ s}} + \frac{1}{1.4 \text{ s}}\right)^{-1} = 1.0 \text{ s}, \quad f_0 = \frac{1}{2\pi\tau_{rts}} = 0.15 \text{ Hz} $$
-
-<!--pan_doc:
-<sub>Figure 11: Two hours of GR06 at about 31 °C, cut into 2797 visits to the two levels. The fraction of visits that lasted longer than $t$ falls as a straight line on a log axis, over three decades - an exponential. The dashed lines are exponentials with the measured means, not fits</sub>
-
-A trap has no memory: the chance it lets go in the next millisecond does
-not depend on how long it has held on. That makes the dwell times
-exponential, and a log survival plot turns an exponential into a
-straight line. Both levels give one, down to one visit in a thousand.
-
-The two means put the Lorentzian corner at 0.15 Hz, the corner of
-Figure 7.
-
--->
-
----
-
-## The suspects
-
-<!--pan_doc:
-
-With the supply ruled out, the step must come from a transistor. The
-table lists each candidate, its threshold step for one electron, and
-how far that step would move the pulse width.
+That leaves the comparator and the current. The table takes one transistor at a time,
+puts one electron in its oxide, and lists how much the pulse width moves, from hand
+calculation and ngspice. Compare the last column with the measured step in the bottom
+row.
 
 -->
 
@@ -1620,86 +1537,23 @@ how far that step would move the pulse width.
 | Comparator input pair | 4 x 3.2/0.94 | 1.6 µV | 3 ppm |
 | Comparator load | 3.2/0.94 | 6.4 µV | 11 ppm |
 | Reset switch, off leakage | 1.92/0.22 | 46 µV | < 1 ppm |
-| PTAT amplifier input | 3.2/0.94 | 6.4 µV | 27 ppm |
-| PTAT amplifier load | 3.2/0.94 | 6.4 µV | 130 ppm |
-| PTAT current sources | 3.2/0.94 | 6.4 µV | 50, 150 ppm |
-| Mirror, diode unit | 3.2/0.94 | 6.4 µV | 12-15 ppm |
-| Mirror, output unit | 3.2/0.94 | 6.4 µV | 100-155 ppm |
+| Current core | 3.2/0.94 | 6.4 µV | 27-150 ppm |
+| Current mirrors | 3.2/0.94 | 6.4 µV | 12-155 ppm |
 | **Measured** | | | **1760 ppm** |
 
-<sub>$C_{ox}$ = 8.2 fF/µm² (pfet), 8.3 fF/µm² (nfet), from $t_{oxe}$ in the sky130 model cards. PTAT and mirror rows from ngspice on the GR06 schematic</sub>
-
 <!--pan_doc:
 
-Every number in the last column is one electron's
-$\Delta V_T = q/(C_{ox}WL)$, carried through to the pulse width.
+The comparator is more than a hundred times too small. The best candidates in the
+current path are eleven times too small, which is possible if the trap sits on a busy
+path.
 
-The comparator is the least likely culprit. Its input pair is the
-largest device in the sensor, so one electron shifts its offset by
-1.6 µV, and the step needs 1.06 mV. Its load refers to the input at
-about the same weight as the pair, because both run at the same current
-in weak inversion.
+Temperature points the same way. The step falls from about 2500 ppm at 5 °C to
+1750 ppm at 45 °C. A step in a weak inversion current should fall with temperature,
+while a step in the comparator should not.
 
-The reset switch is small, but it is off during the ramp. It leaks
-about 2 pA against 7 nA, and one electron changes that leakage by a
-tenth of a percent.
-
-The current path is the best candidate. Move one gate at a time in the
-simulator, and see how far the ramp current moves. Six transistors stand
-out: the three single units that carry the current from the core to the
-capacitor, one current source in the core, and the two loads of the
-core's amplifier. Each turns one electron into 100 to 155 ppm, at least
-eleven times short of the measurement.
-
-Eleven times is not a contradiction. The $\Delta V_T$ formula assumes the
-charge is spread evenly over the gate. In weak inversion it is not:
-the random dopants leave a lumpy barrier, the current crowds into the
-low spots, and a trap above one of them removes more than its share.
-The trapped charge also scatters the electrons that pass it [@hung90].
-Both push the step up, and in weak inversion they can push it up a
-lot. A 3 µm² pfet has about four active traps per decade of time
-constant, so one near a second is no surprise.
-
--->
-
----
-
-## How to tell
-
-<!--pan_doc:
-
-The table points at the current path, but it does not prove it. The
-two remaining suspects respond differently to temperature and to the
-supply, and that gives a test.
-
--->
-
-| Source | Step $\Delta t/t$ vs $T$ | Step $\Delta t/t$ vs $V_{DD}$ |
-|:------|:-------:|:-------:|
-| Comparator offset | constant | $\propto 1/V_{DD}$ |
-| Supply | ruled out | ruled out |
-| Weak inversion current | $\propto 1/T$ or faster | constant |
-| Measured | falls, 2500 to 1750 ppm from 5 °C to 45 °C | not measured |
-
-<!--pan_doc:
-
-A threshold step is a fixed voltage. At the comparator it is compared
-with $V_{ref}$, so its fractional effect does not depend on temperature
-and scales as $1/V_{DD}$. In a weak-inversion mirror it is compared with
-$nkT/q$, so its fractional effect falls with temperature and does not
-care about the supply.
-
-The chamber sweep of the measurement chapter has the temperature
-column. The fractional step falls from about 2500 ppm at 5 °C to
-1750 ppm at 45 °C - faster than $1/T$, and the points scatter, but it
-falls. That points at the current path. The two-hour run at 31 °C gave
-1760 ppm, below the trend, which shows how large the scatter is. Above 50 °C the two levels
-merge into the noise and the step estimate is biased low, so those
-points are left out.
-
-The supply column would settle it. Run the board's core supply at a
-few voltages around 1.8 V: a step that stays at 1760 ppm is in the
-current path, a step that scales as $1/V_{DD}$ is at the comparator.
+We can't say which transistor it is. But the current path is built from small
+transistors in weak inversion, and that is the worst choice for a current. The fix
+is more area.
 
 -->
 
@@ -1707,227 +1561,110 @@ current path, a step that scales as $1/V_{DD}$ is at the comparator.
 
 #[fit] Many traps
 
-<!--pan_doc:
-
-One trap gives a Lorentzian. A real transistor has many, at many
-depths, and their sum is flicker noise.
-
--->
-
 ---
 
-## McWhorter: uniform in depth is $1/f$
+## Many traps give $1/f$
 
 <!--pan_doc:
 
-McWhorter asked what the traps add up to if they are spread evenly
-through the oxide. The tunnelling time constant turns depth into
-$\ln\tau$, and the sum becomes an integral.
+What happens when a transistor has many traps? McWhorter spread them evenly through the
+oxide [@mcwhorter57]. The wait is exponential in depth, so an even spread in depth gives
+as many traps per decade around a microsecond as around a second. That's the first
+equation below.
+
+The second equation adds up the Lorentzians from all the traps. Notice what's left at
+the end.
 
 -->
 
 $$ \tau = \tau_0 e^{x/\lambda} \Rightarrow dx = \lambda\frac{d\tau}{\tau} $$
 
-$$ S(f) \propto \int_{\tau_1}^{\tau_2} \frac{\tau}{1 + \omega^2\tau^2}\frac{d\tau}{\tau} = \frac{1}{\omega}\left[\arctan(\omega\tau)\right]_{\tau_1}^{\tau_2} \approx \frac{\pi}{2\omega} $$
-
-for $1/\tau_2 \ll \omega \ll 1/\tau_1$
+$$ S(f) \propto \int \frac{\tau}{1 + (2\pi f\tau)^2}\frac{d\tau}{\tau} \approx \frac{1}{4f} $$
 
 <!--pan_doc:
 
-Spread the traps evenly in depth. Each one contributes a Lorentzian,
-$\tau/(1+\omega^2\tau^2)$. Since $\tau$ is exponential in depth, an even
-spread in depth is an even spread in $\ln\tau$: as many traps per
-decade of time constant at a microsecond as at a second. Add up the
-Lorentzians, and the sum is $1/f$ between the slowest and the
-fastest trap.
-
-This is McWhorter's model [@mcwhorter57]. It needs nothing exotic -
-just traps scattered through the oxide, and the exponential that
-Schrödinger put in the tail of the channel electron.
-
-Figure 12 does the same sum numerically.
+The sum is $1/f$, and that is flicker noise.
 
 -->
 
 ---
+
+<!--pan_doc:
+
+Figure 13 does the same sum numerically. The top plot is one trap in time, and the
+middle plot is its spectrum. The bottom plot is the spectrum of forty traps. Compare
+the slopes of the last two.
+
+-->
 
 ![fit](../media/rts_noise_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 12: A single trap gives a two-level random telegraph signal (top) whose spectrum is a Lorentzian, flat then falling as $1/f^2$ (middle). Forty traps with time constants spread over three decades sum to a straight $1/f$, measured slope $-1.02$ between 100 Hz and 10 kHz (bottom)</sub>
+<sub>Figure 13: One simulated trap (top) has a Lorentzian spectrum (middle). Forty traps, with time constants spread evenly over three decades, add up to $1/f$ (bottom)</sub>
 
-Nothing was fitted: forty
-telegraph signals, time constants spread evenly in $\log\tau$, added. Above the corner of the
-fastest trap the slope steepens back towards $1/f^2$, because there are
-no faster traps left. A real flicker noise spectrum ends the same way,
-for the same reason.
+One trap is flat, and then falls as $1/f^2$. Forty traps fall as $1/f$ the whole way.
 
 -->
 
 ---
 
-## Back to the design equation
+## What sets the flicker noise?
 
 <!--pan_doc:
 
-Keep every constant in the McWhorter integral, and the result is the
-flicker noise formula of the MOSFET chapter.
+Keep all the constants in the sum, and we get the flicker noise voltage at the gate.
+It is the $K_f/(WLC_{ox}f)$ of the MOSFET chapter, with $K_f$ opened up. Look for what
+you, as a designer, can change.
 
 -->
 
 $$ S_{V_G}(f) = \frac{q^2\, kT\, \lambda\, N_t}{W L\, C_{ox}^2\, f} $$
 
-- $\lambda$: Schrödinger, the tunnelling length
-- $kT$: Fermi-Dirac, $\int f(1-f)\,dE = kT$
-- $N_t$: the process, how broken the oxide is
-- $1/WL$: more traps, each smaller - $WL \times (1/WL)^2$
-
 <!--pan_doc:
 
-This is the number-fluctuation model of flicker noise. It is the $K_f/(WLC_{ox}f)$
-of the MOSFET chapter's noise equations, with $K_f$ opened up.
+The trap density $N_t$ is how many traps the process has. The $kT$ is how close to the
+Fermi level a trap must be to switch, and $\lambda$ is how far the electron tunnels. You
+can't do much about those.
 
-Every factor is a piece of this chapter. The $\lambda$ is the 0.08 nm
-tunnelling length. The $kT$ is not thermal noise sneaking in: it is the
-width of the energy window where traps switch, since only traps near
-$E_F$ are noisy and the variance of each, $f_T(1-f_T)$, integrates over
-energy to exactly $kT$. The $N_t$ is the process. And the $1/WL$ is
-the competition between more traps and smaller steps: a bigger device
-has more traps, proportional to $WL$, but each step in $V_T$ shrinks as
-$1/WL$, and power goes as the step squared.
+The area is yours. The number of traps grows with $WL$, but the power of each step
+falls as $1/(WL)^2$. What's left is $1/WL$.
 
-That is why flicker noise falls with gate area and nothing else in the
-hand formula, and why a PMOS is often quieter: holes see a higher barrier
-into the oxide, about 4.5 eV against 3.1 eV for electrons, so their tail is
-shorter and fewer traps are in reach.
+A PMOS is often quieter: holes see a higher barrier into the oxide, about 4.5 eV
+against 3.1 eV for electrons, so their tail is shorter and fewer traps are in reach.
 
 -->
 
 ---
 
-## The model card knows
+## SPICE knows the average, not your trap
 
 <!--pan_doc:
 
-If the theory is right, the simulator should contain it. Here is the
-flicker noise model ngspice uses for sky130, with the foundry's
-parameters.
+The flicker noise model in SPICE is the physics of this chapter [@hung90] [@bsim]. In
+sky130's model card, the parameter NOIA is the trap density $N_t$. It's
+$4 \times 10^{17}$ cm$^{-3}$eV$^{-1}$ for the nfet, and $2.4 \times 10^{17}$ for the
+pfet.
+
+A density is an average, so SPICE gives us the noise of an average transistor. The
+table compares that with GR06. The first two rows are the noise, and the last row is
+the size of the step from one trap.
 
 -->
 
-BSIM4, flicker noise model 1, as used by ngspice:
-
-$$ S_{I_D} \propto \frac{q^2\, kT\, \mu\, I_D}{10^{10}\, f^{EF} A_{bulk} C_{oxe} L^2} \left[\text{NOIA} \ln(\ldots) + \ldots\right] $$
-
-| sky130 01v8 | $t_{oxe}$ | NOIA [J$^{-1}$m$^{-3}$] | $N_t$ [cm$^{-3}$eV$^{-1}$] | EF |
-|:-----:|:-----:|:-----:|:-----:|:-----:|
-| nfet | 4.148 nm | 2.5e42 | $4.0 \times 10^{17}$ | 0.84 |
-| pfet | 4.23 nm | 1.5e42 | $2.4 \times 10^{17}$ | 1.0 |
+| GR06 | ngspice | Measured |
+|:------|:-------:|:-------:|
+| Noise at 1 Hz [K²/Hz] | 0.022 | 0.009 |
+| Noise at 10 Hz [K²/Hz] | 0.0028 | 0.0008 |
+| Step [ppm] | 84 to 135 rms | 1760 |
 
 <!--pan_doc:
 
-The simulator's flicker noise model is this chapter, compiled. BSIM4's
-unified model is Hung's [@hung90], and Hung's is McWhorter's number
-fluctuation plus the mobility fluctuation of a charged trap. The
-constant $10^{10}$ in the denominator is not a fudge: it is the
-tunnelling attenuation coefficient, $1/\lambda$ in metres, so the
-simulator assumes $\lambda$ = 0.1 nm, close to our 0.08 nm. The $kT$
-is the Fermi-Dirac window. And NOIA, the parameter the foundry fits to
-measured noise, is the trap density $N_t$ in J$^{-1}$m$^{-3}$ - multiply by
-the electron charge, $1.602 \times 10^{-19}$ J/eV, to get eV$^{-1}$m$^{-3}$.
+SPICE predicts two to four times more noise than we measure at 1 Hz and 10 Hz. But it
+does not know that this chip has a trap with a step more than ten times the typical one.
 
-EF is the exponent of $f$. The pfet's is 1, McWhorter's ideal. The
-nfet's is 0.84: its spectrum falls slower than $1/f$, so it has more
-fast traps than an even spread would give. In the tunnelling picture
-the traps are not uniform in depth - they crowd towards the interface,
-where the time constants are short.
-
-So the next time a simulation hands you a flicker noise corner, you
-know what it is made of: a trap density, a tunnelling length, a Fermi
-window and an area.
-
--->
-
----
-
-## Can SPICE predict the GR06 trap?
-
-<!--pan_doc:
-
-If the model card is a trap density, the simulator should be able to
-say something about GR06. It can answer two questions: how much flicker
-noise the sensor should have, and how likely a trap as large as the one
-we saw is.
-
-Simulate the whole GR06 current generator, from the PTAT core to the
-capacitor, and ngspice gives the noise of the ramp current. A fractional
-current error is the same fractional error in temperature. Per
-transistor, the flicker variance in one decade, $f S \ln 10$, is shared
-among the $N$ active traps of the "How many traps?" slide. That gives
-the size of a typical step.
-
--->
-
-$$ S_T(f) = T^2 \frac{S_I(f)}{I^2}, \qquad \overline{\left(\frac{\Delta I}{I}\right)^2} = \frac{f S_I(f)}{I^2} \frac{\ln 10}{N} $$
-
-| GR06 | ngspice | Trap active | Trap quiet |
-|:------|:-------:|:-------:|:-------:|
-| Noise at 1 Hz [K²/Hz] | 0.022 | 0.009 | 0.0024 |
-| Noise at 10 Hz [K²/Hz] | 0.0028 | 0.0008 | 0.0007 |
-| Step [ppm] | 84 to 135 rms | 1760 | none seen |
-
----
-
-![fit](../media/rts_spice_tikz.pdf)
-
-<!--pan_doc:
-<sub>Figure 13: Top: two hours of GR06 in October with the trap active, two hours in December with it quiet, Machlup's Lorentzian for the trap, and the noise ngspice predicts for the current generator. Bottom: the expected number of traps on one chip at least as large as a given step, for step distributions that share the simulator's mean square</sub>
-
-The trap went quiet. Two recordings, in October and on 19 December,
-found the same one: 534 and 539 mK, with mean dwell times within 8 % of
-each other. On 25 December it was gone. Two hours with both sensors, and
-eight minutes of GR06 alone, show no 0.5 K step. It is the same chip:
-GR06 and GR07 still agree with the August chamber calibration to
-0.03 %. Nor is it the temperature: GR06 read 32.4 °C, between the 31.5
-and 33.1 °C of the two runs with the trap, and the board stayed
-connected in between. We do not know why it stopped, or whether it will
-come back.
-
-What is left is GR06 without its trap. Around 0.1 Hz the noise fell
-14 to 18 times, so almost all of it was one trap. At 10 Hz it
-barely moved.
-
-It also shows how pessimistic the simulator is: 17 times too high near
-0.1 Hz, 9 times at 1 Hz and 4 times at 10 Hz. With the trap active the
-gap at 1 Hz looks like 2.5, because the trap fills it.
-
-BSIM's flicker noise describes an average over many devices. The
-process corners do not close the gap: they move both the current and
-the noise by less than 15 %. This is one chip. If a few large steps
-carry most of the noise, one chip can sit below the average, or, like
-this one in October, be ruled by a single trap. Whether that covers a
-factor of nine, one chip cannot tell.
-
-The trap is where the simulator stops. BSIM knows the mean square of the
-steps, not their spread. Measured steps are spread out, because the
-current in weak inversion crowds into a few paths, and how far decides
-the odds. If the steps are exponentially distributed, one as large as
-GR06's turns up on fewer than one chip in a million. If they are as
-skewed as a lognormal can be, we expect 0.08 per chip. Markov's
-inequality caps the expected number at 0.8 for any spread with the
-simulator's mean square.
-
-So GR06 is an unlucky chip, but not an impossible one. Larger steps
-across the board would make the trap likely, but they would also raise
-the simulated flicker noise, and that is already too high. The real
-test is more chips.
-
-To see the trap in a transient simulation, add it by hand. ngspice has
-a random telegraph source: in series with the gate of the last mirror
-transistor, `trnoise(0 10m 0 0 92u 3.7 1.4)` steps by 92 µV, which is
-1760 ppm divided by its $g_m/I_D$ of 19 /V, with the measured mean dwell
-times. The simulator then reproduces the waveform, but only because we
-put it there.
+To see a trap in a transient simulation, you must add it yourself. In ngspice
+[@ngspice], put a source with `trnoise(0 10m 0 0 92u 3.7 1.4)` in series with the gate
+of a mirror transistor. It steps by 92 µV, with the mean times we measured.
 
 Pictures by Carsten, Written by model, Approved by Carsten
 
@@ -1937,23 +1674,19 @@ Pictures by Carsten, Written by model, Approved by Carsten
 
 # Summary
 
-<!--pan_doc:
+Noise is random. Describe the amplitude by its distribution, usually Gaussian, and the
+power by its spectral density. Integrate the density over the band you keep, and you
+have the power your signal must beat. Uncorrelated sources add in power, and with gain
+up front, only the noise of the first stage matters.
 
-The one-page version of this chapter:
+Thermal noise is $4kTR$ below 6 THz. In weak inversion, the transistor has shot noise,
+$2qI$.
 
--->
+One trap in the oxide gives burst noise, with two levels and a Lorentzian spectrum. Many
+traps give flicker noise, $1/f$. Small transistors have few traps with large steps, so
+their noise varies from device to device. Area helps.
 
-- Noise is random: describe the amplitude by its distribution (usually Gaussian) and the power by its spectral density
-- Integrate the density over the band you keep to get the power the signal must beat; uncorrelated sources add in power
-- Friis: with gain up front, only the first stage's noise matters - spend your current there
-- Thermal noise is Planck, $4kTR$ below 6 THz; in weak inversion it is shot noise, $2qI$
-- Flicker noise comes from traps: a bound state in the oxide, reached by tunnelling, a decade of time constant per 0.18 nm of depth
-- Capture also moves the lattice, which makes it Arrhenius - 226 meV on GR06
-- One trap is a telegraph signal: two Gaussians, exponential dwell times, a Lorentzian - all three measured on GR06
-- Bias a current source at low $g_m/I_D$ and an input pair at moderate to high; area helps both
-- Many traps, even in depth, are $1/f$; small transistors have few, so their noise varies from device to device
-- The simulator's flicker model is the same physics: sky130's NOIA is a trap density, 4e17 per cm³ per eV
-- It predicts an average, not your chip: nine times too high for GR06 at 1 Hz with the trap quiet, and silent about the trap
+SPICE knows the average trap density, not the trap on your chip.
 
 ---
 
@@ -1978,6 +1711,8 @@ The tunnelling model of $1/f$ noise [@mcwhorter57], and the spectrum of a two-st
 Multiphonon capture, the reason traps are thermally activated [@henry77]
 
 Number and mobility fluctuation combined into one flicker noise model [@hung90]
+
+What plasma does to a gate oxide, and why the gate needs a diode [@cheung01]
 
 Dirac's golden rule [@dirac27]. The equation all of this physics comes from is the QED Lagrangian in the refresher chapter
 
