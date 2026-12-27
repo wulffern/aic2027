@@ -26,7 +26,7 @@ $$\psi(x,t) = Ae^{j(kx - \omega t)}$$
 <sub>Probability amplitude of a particle</sub>
 
 
-$$ \frac{1}{2 m} \frac{\hbar}{j^2} \frac{\partial^2}{\partial^2 x}\psi(x,t) +
+$$ \frac{1}{2 m} \frac{\hbar^2}{j^2} \frac{\partial^2}{\partial x^2}\psi(x,t) +
 U(x)\psi(x,t) = -\frac{\hbar}{j}\frac{\partial}{\partial t} \psi(x,t)$$
 <sub>Time evolution of the energy of a particle[^2]</sub>
 
@@ -636,7 +636,7 @@ The input current must then be
 $I_{in} = G_{in} V_{in}$
 
 Here it's important to remember that there is no way for the input current to enter the OTA. The OTA is high impedance. The input 
-current must escape through the output conductance $G_{fb}$. 
+current must escape through the feedback conductance $G_{fb}$. 
 
 What actually happens is that the OTA will change the output voltage $V_{out}$ until the feedback current
 , $I_{fb}$, exactly matches $I_{in}$. That's the only way to maintain the virtual ground at 0 V. If the currents do not match, 
@@ -667,19 +667,19 @@ we should get if the OTA actually was ideal.
 
 The current flowing from $V_{out}$ to virtual ground is 
 
-$$I_{out}= G_{out}V_{out}$$
+$$I_{fb}= G_{fb}V_{out}$$
 
 The sum of currents into the virtual ground must be zero
 
-$$ I_{in} + I_{out} = 0$$
+$$ I_{in} + I_{fb} = 0$$
 
 Insert, and do the algebra 
 
-$$ G_{in}V_{in} + G_{out}V_{out} = 0$$
+$$ G_{in}V_{in} + G_{fb}V_{out} = 0$$
 
-$$ \Rightarrow - G_{in} V_{in} = G_{out} V_{out}$$
+$$ \Rightarrow - G_{in} V_{in} = G_{fb} V_{out}$$
 
-$$ \frac{V_{out}}{V_{in}} = - \frac{G_{in}}{G_{out}}$$
+$$ \frac{V_{out}}{V_{in}} = - \frac{G_{in}}{G_{fb}}$$
 
 $$ = - \frac{ G_1 + s C_1 }{G_2 + sC_2}$$
 
@@ -724,7 +724,7 @@ exactly where they are.
 $$ H(s) = \frac{k_2 s^2 + k_1 s + k_0}{s^2 + \frac{\omega_0}{Q} s +
  \omega_o^2}$$
 
-$$H(s) = \frac{\left[ \frac{C_1}{C_B}s^2 + \frac{G_2}{C_B}s + (\frac{G_1G_3}{C_A C_B})\right]}{\left[ s^2  + \frac{G_5}{C_B}s + \frac{G_3 G_4}{C_A C_B}\right]}$$
+$$H(s) = -\frac{\left[ \frac{C_1}{C_B}s^2 + \frac{G_2}{C_B}s + (\frac{G_1G_3}{C_A C_B})\right]}{\left[ s^2  + \frac{G_5}{C_B}s + \frac{G_3 G_4}{C_A C_B}\right]}$$
 
 ---
 
@@ -736,7 +736,7 @@ $$H(s) = \frac{\left[ \frac{C_1}{C_B}s^2 + \frac{G_2}{C_B}s + (\frac{G_1G_3}{C_A
 <sub>Figure 13: Active-RC integrator: OTA with resistor input and capacitor feedback</sub>
 -->
  
- $$ H(s) \approx \frac{A_0}{(1 + s A_o R C)(1 + \frac{s}{w_{ta}})}$$
+ $$ H(s) \approx -\frac{A_0}{(1 + s A_o R C)(1 + \frac{s}{w_{ta}})}$$
  
  where $$A_0$$ is the gain of the amplifier, and $$\omega_{ta}$$ is the unity-gain frequency.
  

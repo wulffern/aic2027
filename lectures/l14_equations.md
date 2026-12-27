@@ -244,13 +244,13 @@ $$ r_{out} = r_{ds2}\left[1 + R_s(g_{m2} + g_{ds2})\right] \approx r_{ds2}\, g_{
 
 $$ V_{BE} = V_T \ln\frac{I_C}{I_S} \text{ (CTAT)} \text{ , } \Delta V_{BE} = V_T \ln N \text{ (PTAT)} $$
 
-**Brokaw bandgap output**
+**Widlar bandgap output**
 
 $$ V_{REF} = V_{BE3} + \frac{R_2}{R_3} V_T \ln\frac{R_2}{R_1} $$
 
-**Bandgap voltage with curvature**
+**Brokaw bandgap output, with curvature**
 
-$$ V_{BG} = V_{G0} + (m-1)\frac{kT}{q}\ln{\frac{T_0}{T}} + T\left[\frac{k}{q}\ln{\frac{J_2}{J_1}}\frac{2R_2}{R_1} - \frac{V_{G0} - V_{be0}}{T_0}\right] $$
+$$ V_{BG} = V_{G0} + (m-1)\frac{kT}{q}\ln{\frac{T_0}{T}} + T\left[\frac{k}{q}\ln{\frac{J_2}{J_1}}\frac{2R_1}{R_2} - \frac{V_{G0} - V_{be0}}{T_0}\right] $$
 
 ---
 
@@ -262,7 +262,7 @@ $$ \omega_{p\vert z} \propto \frac{1}{RC} \text{ (Active-RC)} \text{ , } \omega_
 
 **General biquad**
 
-$$ H(s) = \frac{\frac{C_1}{C_B}s^2 + \frac{G_2}{C_B}s + \frac{G_1G_3}{C_A C_B}}{s^2 + \frac{G_5}{C_B}s + \frac{G_3 G_4}{C_A C_B}} $$
+$$ H(s) = -\frac{\frac{C_1}{C_B}s^2 + \frac{G_2}{C_B}s + \frac{G_1G_3}{C_A C_B}}{s^2 + \frac{G_5}{C_B}s + \frac{G_3 G_4}{C_A C_B}} $$
 
 ---
 

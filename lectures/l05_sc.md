@@ -62,7 +62,7 @@ If you want to spend a bit of time, then try and calculate the transfer function
 -->
 
 
-$$H(s) = \frac{\left[ \frac{C_1}{C_B}s^2 + \frac{G_2}{C_B}s + (\frac{G_1G_3}{C_A C_B})\right]}{\left[ s^2  + \frac{G_5}{C_B}s + \frac{G_3 G_4}{C_A C_B}\right]}$$
+$$H(s) = -\frac{\left[ \frac{C_1}{C_B}s^2 + \frac{G_2}{C_B}s + (\frac{G_1G_3}{C_A C_B})\right]}{\left[ s^2  + \frac{G_5}{C_B}s + \frac{G_3 G_4}{C_A C_B}\right]}$$
 
 
 <!--pan_doc: 
@@ -73,7 +73,7 @@ the amplifiers are always on, so there is no opportunity to reduce the current
 consumption by duty-cycling (turning on and off).
 
 Both resistors and capacitors vary on an integrated circuit, and the
-3-sigma variation can easily be 20 %. 
+3-sigma variation can easily be 20 % from wafer to wafer. Within a die it's more like 2 %.
 
 The pole or zero frequency of an Active-RC filter is proportional to the inverse of the 
 product between R and C
@@ -97,12 +97,12 @@ incredibly expensive (think 5 million dollars), but a copy made from the Mask se
 
 Imagine we need a resistor of 1 kOhm. We could create that by parallel connection
 of larger resistors, or series connection of smaller resistors. Since we know the maximum
-variation is 0.02, then we need to be able to calibrate away +- 20 Ohms. We could have
-a 980 Ohm resistor, and then add ten 4 Ohm resistors in series that we can short 
+variation from wafer to wafer is 20 %, then we need to be able to calibrate away +- 200 Ohms. We could have
+a 800 Ohm resistor, and then add ten 40 Ohm resistors in series that we can short 
 with a transistor switch. 
 
-But is a resolution of 4 Ohms accurate enough? What if we need a precision of 0.1%?
-Then we would need to tune the resistor within +-1 Ohm, so we might need 80 0.5 Ohm
+But is a resolution of 40 Ohms accurate enough? What if we need a precision of 0.1%?
+Then we would need to tune the resistor within +-1 Ohm, so we might need 800 0.5 Ohm
 resistors. 
 
 But how large is the on-resistance of the transistor switch? Would that 
@@ -1343,7 +1343,7 @@ is the minimum gate length in that technology.
 ![fit](../media/l5_diffota_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 23: The OTA itself, one side drawn, sized in multiples of the minimum gate length F: a cascoded PMOS tail into the input pair, a cascoded mirror making the first stage output, and a common source second stage with 500 fF of cascode compensation. $V_{CMFB}$ arrives from the amplifier in Figure 13</sub>
+<sub>Figure 23: The OTA itself, one side drawn, sized in multiples of the minimum gate length F: a cascoded PMOS tail into the input pair, a cascoded mirror making the first stage output, and a common source second stage with 500 fF of cascode compensation. $V_{CMFB}$ arrives from the amplifier in Figure 22</sub>
 -->
 
 
@@ -1519,7 +1519,7 @@ worth naming them, because this one circuit is most of the course so far
 in a single schematic.
 
 The $\frac{kT}{q}\ln(N)$ is the PTAT difference between two diode
-voltages at a current ratio $N$, from the references chapter. It is
+voltages at a current density ratio $N$, from the references chapter. It is
 small, a few tens of millivolts, and it is proportional to absolute
 temperature, which is what makes it useful as a temperature signal.
 

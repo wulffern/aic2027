@@ -59,7 +59,7 @@ circuit that has a function of
 
 -->
 
- $$ I_{out} = D_{in} \times I_{ref}\text{ [I]} $$
+ $$ I_{out} = D_{in} \times I_{ref}\text{ [A]} $$
  
  $$ t_{out} = D_{in} \times t_{ref}\text{ [s]} $$
 
@@ -164,10 +164,10 @@ cannot span five levels.
 This is the same choice as the mid-rise against mid-tread question in
 the ADC chapter, and the next figure is exactly this: the two
 conventions plotted against the ideal line, and the error each one
-makes. Notice there that the choice does not change the *size* of the
-error, only its sign — one convention errs low everywhere and the other
-high. Only a half-LSB offset centres it, which is why converters are
-usually specified with one.
+makes. Notice there that the digital code changes half an LSB before the
+input reaches the next level. That half-LSB offset is what centres the
+error of the first convention, $V_o = \frac{1}{4}d$, around zero. The
+other convention, $V_o = \frac{1}{4}(d+1)$, is one LSB too high everywhere.
 
 -->
 
@@ -384,7 +384,7 @@ $$ I_{1} = \frac{V_1}{2R}$$
 
 $$ I_{RF} = I_1b_1 + I_0b_0 = \frac{V_{REF}}{2R}b_1 + \frac{V_{REF}}{4R}b_0 $$
 
-$$ V_{O} = \left(\frac{V_{REF}}{2R}b_1 + \frac{V_{REF}}{4R}b_0\right)R_{F0}$$
+$$ V_{O} = \left(\frac{V_{REF}}{2R}b_1 + \frac{V_{REF}}{4R}b_0\right)R_F$$
 
 ![left fit](../media/dac_2r_full_tikz.pdf)
 
@@ -553,7 +553,7 @@ meets its resolution.
 
 [.column]
 
-$$ I_{out} = D_{in} \times I_{ref}\text{ [I]} $$
+$$ I_{out} = D_{in} \times I_{ref}\text{ [A]} $$
 
 $$ V_{out} = D_{in} \times V_{ref}\text{ [V]} $$
  
