@@ -30,6 +30,8 @@ physics, the phenomena. The goal is to give you an understanding of the pitfalls
 in noise, and how you can end up surprised (just like in "The Story of Jayn") by
 your measurements. 
 
+<iframe width="560" height="315" src="https://www.youtube.com/embed/UrgenFzogPI?si=xn5oKBdqgJMV3Pv3" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
 --> 
 
 
