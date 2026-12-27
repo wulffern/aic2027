@@ -1,93 +1,117 @@
 \input{tikz/fig_header.tex}
 
-% A trap is a state, and Fermi-Dirac says how often it is full.
+% Traps in the gate oxide of a MOSFET, and Fermi-Dirac says how often each
+% is full.
 %
-% One energy axis for all four parts. From the left: the Fermi-Dirac
-% function, the bands of the silicon at the surface, three traps in the
-% oxide, and what each trap does over time. The Fermi level goes through
-% all of them. The conduction band is a few kT above it, so only the tail
-% of the function reaches the band, and a few electrons are there. A trap
-% is one state, not a band, but it reads its probability off the same
-% curve: 5 % above, a half at the Fermi level, 95 % below.
+% The band diagram of the MOSFET chapter: gate, oxide, silicon, with a
+% gate-source voltage applied. The gate is pulled down by qV, the bands in
+% the silicon bend down towards the oxide, and a few electrons collect
+% where E_C is lowest. The Fermi level is flat through the silicon. Three
+% traps sit at the same depth in the oxide. To the right, on the same energy
+% axis, the Fermi-Dirac function with the three traps marked on it, and
+% what each trap does over time.
+%
+% Energies in cm: kT = 0.4, E_F = 3, E_C = 5.2 and E_V = 2.4 in the bulk,
+% bending 1.2, voltage over the oxide 0.6, traps at E_F and 3 kT to each
+% side. Not to scale: the gap is 43 kT in silicon at room temperature. The
+% oxide barrier (3.1 eV) is cut off, and the spin factor g is left out of
+% the curve.
 %
 % The time traces have the same mean wait for a catch in all three, 0.6,
 % since that only depends on E_C - E_F. The release time is what differs:
 % 1/20 of that above, the same at the Fermi level, 20 times longer below.
 %
-% kT = 0.4, E_F = 3, E_C = 4.2, traps at E_F and 3 kT to each side. Not to
-% scale: the gap is 43 kT in silicon at room temperature. The spin factor
-% g is left out of the curve.
-%
 % Blue is the silicon, red is the traps.
 %
-% Built in steps on a slide: 1 is the silicon, 2 adds the traps, 3 adds
-% the time traces.
+% Built in steps on a slide: 1 is the MOSFET, 2 adds the traps, 3 adds
+% Fermi-Dirac and the time traces.
 \providecommand{\figstep}{9}
 \newcommand{\step}[2]{\ifnum\figstep<#1\relax\else#2\fi}
 
 \begin{tikzpicture}[thick]
-  \tikzset{every node/.append style={font=\large}}
-  \useasboundingbox (-1.0,-1.0) rectangle (14.6,6.3);
+  \tikzset{every node/.append style={font=\Large}}
+  \useasboundingbox (-0.4,-1.0) rectangle (15.6,7.0);
 
   \def\ef{3.0}
-  \def\ec{4.2}
-  \def\ev{0.9}
-
-  % the Fermi-Dirac function, lying on its side
-  \draw[gray!60, ->] (0,0) -- (0,5.6);
-  \draw[gray!60, ->] (0,0) -- (2.7,0);
-  \node[anchor=south, rotate=90] at (-0.1,1.5) {energy};
-  \node[anchor=north] at (0,-0.05) {0};
-  \node[anchor=north] at (2.2,-0.05) {1};
-  \node[anchor=base] at (1.1,5.8) {$f(E)$};
-  \draw[very thick] plot[domain=0.05:5.4, samples=120, variable=\y]
-    ({2.2/(1+exp((\y-\ef)/0.4))},\y);
+  \def\ecb{5.2}     % bulk conduction band edge
+  \def\evb{2.4}     % bulk valence band edge
+  \def\bend{1.2}    % band bending at the surface
+  \def\vox{0.6}     % voltage over the oxide
+  \def\xg{1.5}      % gate to oxide
+  \def\xi{3.9}      % oxide to silicon
+  \def\xe{8.1}      % end of the silicon
+  \def\w{2.7}       % depletion width
 
   % the silicon
-  \fill[blue!15] (3.4,\ec) rectangle (6.2,5.4);
-  \fill[blue!15] (3.4,0) rectangle (6.2,\ev);
-  \draw[blue, very thick] (3.4,\ec) -- (6.2,\ec);
-  \draw[blue, very thick] (3.4,\ev) -- (6.2,\ev);
-  \node[blue, anchor=base] at (4.8,5.8) {silicon};
-  \node[blue, anchor=north west] at (3.4,\ec) {$E_C$};
-  \node[blue, anchor=south west] at (3.4,\ev) {$E_V$};
-  \foreach \x/\y in {3.8/4.4, 4.7/4.4, 5.5/4.4, 4.3/4.75}
-    \fill[blue] (\x,\y) circle (0.11);
+  \fill[blue!15] plot[domain=\xi:{\xi+\w}, samples=40]
+    (\x,{\ecb-\bend*(1-(\x-\xi)/\w)^2}) -- (\xe,\ecb) -- (\xe,6.0) -- (\xi,6.0) -- cycle;
+  \fill[blue!15] plot[domain=\xi:{\xi+\w}, samples=40]
+    (\x,{\evb-\bend*(1-(\x-\xi)/\w)^2}) -- (\xe,\evb) -- (\xe,0) -- (\xi,0) -- cycle;
+  \draw[blue, very thick] plot[domain=\xi:{\xi+\w}, samples=40]
+    (\x,{\ecb-\bend*(1-(\x-\xi)/\w)^2}) -- (\xe,\ecb);
+  \draw[blue, very thick] plot[domain=\xi:{\xi+\w}, samples=40]
+    (\x,{\evb-\bend*(1-(\x-\xi)/\w)^2}) -- (\xe,\evb);
+  \node[blue, anchor=north east] at (\xe,\ecb) {$E_C$};
+  \node[blue, anchor=north east] at (\xe,\evb) {$E_V$};
+  \foreach \x/\y in {4.1/4.3, 4.45/4.55, 4.12/4.7}
+    \fill[blue] (\x,\y) circle (0.12);
 
-  % the Fermi level, through everything
-  \draw[dashed] (0,\ef) -- (6.2,\ef);
-  \node[anchor=south west] at (2.3,\ef) {$E_F$};
+  % the oxide, tilted by the voltage across it
+  \draw[gray, fill=gray!15] (\xg,{0-\vox}) -- (\xg,{6.0-\vox}) -- (\xi,6.0) -- (\xi,0) -- cycle;
+
+  % the gate, pulled down by the gate voltage
+  \draw[very thick] (0,{\ef-\bend-\vox}) -- (\xg,{\ef-\bend-\vox});
+  \draw[<->] (0.55,{\ef-\bend-\vox+0.05}) -- (0.55,{\ef-0.05});
+  \node[anchor=west] at (0.55,2.1) {$qV$};
+
+  \node[anchor=base] at (0.7,6.4) {gate};
+  \node[anchor=base] at (2.7,6.4) {oxide};
+  \node[blue, anchor=base] at (6.0,6.4) {silicon};
+
+  % the Fermi level of the silicon
+  \draw[dashed] (0,\ef) -- (\xe,\ef);
+  \node[anchor=south east] at (\xe,\ef) {$E_F$};
 
   % the traps
   \step{2}{
-    \draw[dashed] (6.2,\ef) -- (9.9,\ef);
-    \node[red, anchor=base] at (8.6,5.8) {traps};
     \foreach \y in {4.2,3.0,1.8}
-      \draw[red, line width=2.2pt] (8.0,\y) -- (9.2,\y);
-    \draw[red, very thick, fill=white] (8.6,4.36) circle (0.13);
-    \draw[red, very thick, fill=white] (8.6,3.16) circle (0.13);
-    \fill[red] (8.6,3.29) arc (90:270:0.13) -- cycle;
-    \fill[red] (8.6,1.96) circle (0.13);
-    % catch and release, between the band and the middle trap
-    \draw[->] (5.75,4.3) .. controls (6.9,4.4) and (7.5,3.9) .. (7.95,3.2);
-    \draw[->] (7.85,2.85) .. controls (7.0,2.8) and (6.4,3.3) .. (6.0,4.05);
-    \node[anchor=south] at (7.0,4.3) {catch};
-    \node[anchor=north] at (7.0,2.9) {release};
+      \draw[red, line width=2.4pt] (2.2,\y) -- (3.2,\y);
+    \draw[red, very thick, fill=white] (2.7,4.37) circle (0.14);
+    \draw[red, very thick, fill=white] (2.7,3.17) circle (0.14);
+    \fill[red] (2.7,3.31) arc (90:270:0.14) -- cycle;
+    \fill[red] (2.7,1.97) circle (0.14);
+    \draw[->] (4.0,4.15) .. controls (3.75,3.6) .. (3.25,3.2);
+    \draw[->] (3.25,2.85) .. controls (4.4,2.75) .. (4.3,4.05);
   }
 
-  % what each trap does over time
+  % Fermi-Dirac on the same energy axis, and the traps on it
   \step{3}{
-    \node[red, anchor=base] at (12.1,5.8) {over time};
-    \draw[red] (10.2,3.95) -- (10.75,3.95) -- (10.75,4.55) -- (10.8,4.55) -- (10.8,3.95)
-      -- (11.7,3.95) -- (11.7,4.55) -- (11.75,4.55) -- (11.75,3.95) -- (12.05,3.95) -- (12.05,4.55)
-      -- (12.1,4.55) -- (12.1,3.95) -- (12.95,3.95) -- (12.95,4.55) -- (13.0,4.55) -- (13.0,3.95)
-      -- (13.45,3.95) -- (13.45,4.55) -- (13.5,4.55) -- (13.5,3.95) -- (14.0,3.95);
-    \draw[red] (10.2,2.7) -- (10.7,2.7) -- (10.7,3.3) -- (11.4,3.3) -- (11.4,2.7)
-      -- (11.8,2.7) -- (11.8,3.3) -- (12.2,3.3) -- (12.2,2.7) -- (13.0,2.7) -- (13.0,3.3)
-      -- (13.7,3.3) -- (13.7,2.7) -- (14.0,2.7);
-    \draw[red] (10.2,2.05) -- (11.6,2.05) -- (11.6,1.45) -- (12.2,1.45) -- (12.2,2.05) -- (14.0,2.05);
-    \draw[gray!60, ->] (10.2,0.6) -- (14.1,0.6);
-    \node[anchor=north] at (12.1,0.55) {time};
+    \draw[gray!60, ->] (9.0,0) -- (9.0,6.0);
+    \draw[gray!60, ->] (9.0,0) -- (11.4,0);
+    \node[anchor=north] at (9.0,-0.05) {0};
+    \node[anchor=north] at (11.0,-0.05) {1};
+    \node[anchor=base] at (10.0,6.4) {$f(E)$};
+    \draw[dashed] (\xe,\ef) -- (11.2,\ef);
+    \draw[very thick] plot[domain=0.05:5.8, samples=120, variable=\y]
+      ({9.0+2.0/(1+exp((\y-\ef)/0.4))},\y);
+    \foreach \y in {4.2,3.0,1.8}
+      \fill[red] ({9.0+2.0/(1+exp((\y-\ef)/0.4))},\y) circle (0.14);
+
+    \node[red, anchor=base] at (13.6,6.4) {traps over time};
+    \draw[red] (11.7,3.95) -- (12.25,3.95) -- (12.25,4.55) -- (12.3,4.55)
+      -- (12.3,3.95) -- (13.2,3.95) -- (13.2,4.55) -- (13.25,4.55)
+      -- (13.25,3.95) -- (13.55,3.95) -- (13.55,4.55) -- (13.6,4.55)
+      -- (13.6,3.95) -- (14.45,3.95) -- (14.45,4.55) -- (14.5,4.55)
+      -- (14.5,3.95) -- (14.95,3.95) -- (14.95,4.55) -- (15.0,4.55)
+      -- (15.0,3.95) -- (15.5,3.95);
+    \draw[red] (11.7,2.7) -- (12.2,2.7) -- (12.2,3.3) -- (12.9,3.3)
+      -- (12.9,2.7) -- (13.3,2.7) -- (13.3,3.3) -- (13.7,3.3)
+      -- (13.7,2.7) -- (14.5,2.7) -- (14.5,3.3) -- (15.2,3.3)
+      -- (15.2,2.7) -- (15.5,2.7);
+    \draw[red] (11.7,2.05) -- (13.1,2.05) -- (13.1,1.45)
+      -- (13.7,1.45) -- (13.7,2.05) -- (15.5,2.05);
+    \draw[gray!60, ->] (11.7,0.7) -- (15.6,0.7);
+    \node[anchor=north] at (13.6,0.65) {time};
   }
 
 \end{tikzpicture}

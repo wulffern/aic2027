@@ -1288,17 +1288,18 @@ can take an electron of either spin, but once it has one, there is no room for t
 
 <!--pan_doc:
 
-Figure 10 shows the silicon and the traps on the same energy axis. To the left is the
-Fermi-Dirac distribution. Only the tail of it reaches the conduction band, so there are a few electrons
-there. Follow the dashed line, the Fermi level, to the right, and compare what the three
-traps do over time.
+Figure 10 is the band diagram from the MOSFET chapter, with the gate to the left, and three
+traps in the oxide. The gate voltage has bent the bands in the silicon down towards the oxide,
+and that's where the electrons are. Follow the dashed line, the Fermi level, to the
+Fermi-Dirac distribution on the right. Each dot is one of the traps. Compare the dots with what
+the traps do over time.
 
 -->
 
 ![fit](../media/noise_trap_fermi_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 10: The Fermi-Dirac distribution, the bands in the silicon, and three traps in the oxide. To the right, each trap over time, where high is full. Not to scale, and drawn without $g$</sub>
+<sub>Figure 10: Three traps in the oxide of a MOSFET with a gate voltage applied, the Fermi-Dirac distribution on the same energy axis, and each trap over time, where high is full. The arrows are one catch and one release. Not to scale, and drawn without $g$</sub>
 
 Each trap has its own statistics. The one above the Fermi level lets go of the electron almost
 at once, so it's nearly always empty. The one below holds on for a long time, so it's nearly
@@ -1322,7 +1323,7 @@ it. Both can be read from Figure 10.
 
 To catch an electron, there must be one in the conduction band. That is the same
 exponential as for the intrinsic carriers, and it depends on the distance from $E_C$ to
-$E_F$. To release it, the electron must get the energy to jump back up to the conduction band.
+$E_F$, at the surface of the silicon. To release it, the electron must get the energy to jump back up to the conduction band.
 That is again the same exponential, but now the distance is from $E_C$ to $E_T$.
 
 -->
@@ -1353,7 +1354,7 @@ Fermi-Dirac only gives the ratio. It does not say if the times are microseconds 
 comes from how deep in the oxide the trap sits, and from the barrier $E_B$ in Figure 7. Both slow
 down the catch and the release by the same factor, so they cancel in the ratio.
 
-The gate voltage moves $E_F$ past $E_T$. Kirton and Uren used that to measure how
+The gate voltage moves $E_T$ past $E_F$, as we'll see later. Kirton and Uren used that to measure how
 deep individual traps are [@kirton89].
 
 -->
@@ -1516,18 +1517,40 @@ and it varies from device to device like mismatch does.
 <!--pan_doc:
 
 The gate voltage does not remove the trap, and the step is just as high. What changes is how long
-the trap waits, because the gate voltage moves the trap energy relative to the Fermi level.
+the trap waits, because the gate voltage bends the bands.
 
-Figure 13 shows the two times for one trap. With a higher gate voltage there are more electrons
-to catch, so the trap is empty for a shorter time, in blue. It also holds on to the electron
-longer, in red. Look at how far apart the two lines are at each end.
+Figure 13 is the same trap at two gate voltages. The bands in the silicon bend more at the high
+voltage. The trap sits close to the silicon, so it follows the surface down, and a bit further, since it
+also gets some of the voltage over the oxide. Look at where the trap is compared to the Fermi
+level.
+
+-->
+
+![fit](../media/noise_trap_gate_tikz.pdf)
+
+<!--pan_doc:
+<sub>Figure 13: One trap at a low and at a high gate voltage. The trace below is the trap over time, where high is full. Not to scale</sub>
+
+At the low voltage the trap is above the Fermi level, and nearly always empty. There are few
+electrons at the surface, so it waits a long time to catch one. At the high voltage the
+trap is below the Fermi level, and nearly always full. There are many electrons to catch, and the
+step back up to the conduction band is larger, so it takes longer to release one.
+
+-->
+
+---
+
+<!--pan_doc:
+
+Figure 14 shows the two times for one trap, against the gate voltage. The time it's empty is in
+blue, and the time it's full is in red. Look at how far apart the two lines are at each end.
 
 -->
 
 ![fit](../media/rts_activity_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 13: How long one trap waits to catch an electron, and to let it go, against the gate voltage of a simulated sky130 nfet</sub>
+<sub>Figure 14: How long one trap waits to catch an electron, and to let it go, against the gate voltage of a simulated sky130 nfet</sub>
 
 Where the lines cross, the trap is full half the time. At the ends it's nearly always empty, or
 nearly always full, and the steps are rare. That is why a telegraph signal can appear or vanish
@@ -1563,7 +1586,7 @@ step in weak inversion, but it matters in strong inversion.
 
 <!--pan_doc:
 
-Figure 14 includes both effects. The top plot is the step in the current. The bottom plot is
+Figure 15 includes both effects. The top plot is the step in the current. The bottom plot is
 the voltage at the gate that would give the same step. Strong inversion is to the left, and weak
 inversion to the right.
 
@@ -1572,7 +1595,7 @@ inversion to the right.
 ![fit](../media/rts_inversion_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 14: The step from one electron in a 1 µm x 1 µm sky130 nfet, against $g_m/I_D$. Top: relative to the drain current. Bottom: as a voltage at the gate. The dashed lines leave out the scattering, and the size of it is an assumed order of magnitude</sub>
+<sub>Figure 15: The step from one electron in a 1 µm x 1 µm sky130 nfet, against $g_m/I_D$. Top: relative to the drain current. Bottom: as a voltage at the gate. The dashed lines leave out the scattering, and the size of it is an assumed order of magnitude</sub>
 
 Go from $g_m/I_D$ = 5 to 25, and the step in the current grows from 146 ppm to 530 ppm. The
 step at the gate shrinks from 29 µV to 21 µV. So yes, inversion matters, mostly for the current.
@@ -1644,7 +1667,7 @@ Let's take the suspects one at a time.
 <!--pan_doc:
 
 GR07 is another sensor on the same chip, with the same supply. If the supply made GR06
-step, then GR07 would have to step at the same time, by $-1763$ ppm. Figure 15 shows
+step, then GR07 would have to step at the same time, by $-1763$ ppm. Figure 16 shows
 both sensors during the same minute. Look for steps in the lower plot that line up with
 the ones in the upper plot.
 
@@ -1653,7 +1676,7 @@ the ones in the upper plot.
 ![inline fit](../media/jnwtt_trap_supply_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 15: One minute of GR06 and GR07, recorded together on the same die, as fractional deviations on the same scale</sub>
+<sub>Figure 16: One minute of GR06 and GR07, recorded together on the same die, as fractional deviations on the same scale</sub>
 
 There are none. GR07 moves $-11 \pm 12$ ppm when GR06 steps, so it's not the supply.
 
@@ -1736,7 +1759,7 @@ The sum is $1/f$, and that is flicker noise.
 
 <!--pan_doc:
 
-Figure 16 does the same sum numerically. The top plot is one trap in time, and the
+Figure 17 does the same sum numerically. The top plot is one trap in time, and the
 middle plot is its spectrum. The bottom plot is the spectrum of forty traps. Compare
 the slopes of the last two.
 
@@ -1745,7 +1768,7 @@ the slopes of the last two.
 ![fit](../media/rts_noise_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 16: One simulated trap (top) has a Lorentzian spectrum (middle). Forty traps, with time constants spread evenly over three decades, add up to $1/f$ (bottom)</sub>
+<sub>Figure 17: One simulated trap (top) has a Lorentzian spectrum (middle). Forty traps, with time constants spread evenly over three decades, add up to $1/f$ (bottom)</sub>
 
 One trap is flat, and then falls as $1/f^2$. Forty traps fall as $1/f$ the whole way.
 
@@ -1883,7 +1906,7 @@ voltage, and that is four times the capacitor.
 
 <!--pan_doc:
 
-Averaging is a filter that only costs time. Take many samples, and use the mean. Figure 17
+Averaging is a filter that only costs time. Take many samples, and use the mean. Figure 18
 shows how much two averages in a row differ, for white noise and for flicker noise, as
 we average more samples. Compare the slopes.
 
@@ -1892,7 +1915,7 @@ we average more samples. Compare the slopes.
 ![fit](../media/noise_average_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 17: Simulated Allan deviation of white noise and flicker noise, against the number of samples averaged. Both start at the same level</sub>
+<sub>Figure 18: Simulated Allan deviation of white noise and flicker noise, against the number of samples averaged. Both start at the same level</sub>
 
 White noise falls as one over the square root of the number of samples. With 1000 samples
 it's 32 times lower. Flicker noise does not move, since there is always a trap slow enough
@@ -1913,7 +1936,7 @@ The first cure is area, and the next is to choose a PMOS. If that's not enough, 
 that flicker noise lives at low frequency, and the signal doesn't have to. Move the signal to a higher frequency before the
 amplifier, and move it back afterwards. That is chopping [@enz96].
 
-Figure 18 shows a chopper amplifier. Each chopper swaps the two wires back and forth at
+Figure 19 shows a chopper amplifier. Each chopper swaps the two wires back and forth at
 $f_{chop}$. Follow the signal, in blue, through the four spectra. Notice where the flicker
 noise, in red, comes in, and where it ends up.
 
@@ -1922,7 +1945,7 @@ noise, in red, comes in, and where it ends up.
 ![fit](../media/noise_chop_ckt_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 18: A chopper amplifier. The solid and dashed wires in a chopper are the two halves of the clock period. The spectra are at the input, after the first chopper, after the amplifier, and after the second chopper</sub>
+<sub>Figure 19: A chopper amplifier. The solid and dashed wires in a chopper are the two halves of the clock period. The spectra are at the input, after the first chopper, after the amplifier, and after the second chopper</sub>
 
 The signal goes through both choppers, up and back down again. The flicker noise only goes
 through the last one, so it's moved up to $f_{chop}$, where the low pass filter removes it.
@@ -1934,7 +1957,7 @@ The offset of the amplifier goes the same way.
 
 <!--pan_doc:
 
-Figure 19 shows the noise of an amplifier with a corner at 10 kHz, before and after
+Figure 20 shows the noise of an amplifier with a corner at 10 kHz, before and after
 chopping at 100 kHz. Look at 1 kHz, and then look for where the noise went.
 
 -->
@@ -1942,7 +1965,7 @@ chopping at 100 kHz. Look at 1 kHz, and then look for where the noise went.
 ![fit](../media/noise_chop_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 19: Simulated amplifier noise relative to the white noise, with and without chopping at 100 kHz</sub>
+<sub>Figure 20: Simulated amplifier noise relative to the white noise, with and without chopping at 100 kHz</sub>
 
 At 1 kHz the noise falls from 9.4 to 1.05 times the white noise. The flicker noise sits at
 100 kHz, and at the odd harmonics.
@@ -1961,7 +1984,7 @@ cost is a ripple at $f_{chop}$, and charge injection from the switches.
 Flicker noise is slow. If we measure it now, it is almost the same a moment later, so we
 can subtract it. That is autozeroing.
 
-Figure 20 shows how. A switch is closed in the phase it's labelled with. The noise of the
+Figure 21 shows how. A switch is closed in the phase it's labelled with. The noise of the
 amplifier is drawn as the source $v_n$. Work out the voltage across the capacitor in phase
 1, and then see what it does in phase 2.
 
@@ -1970,7 +1993,7 @@ amplifier is drawn as the source $v_n$. Work out the voltage across the capacito
 ![fit](../media/noise_az_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 20: An autozeroed amplifier. Offset and slow noise are drawn as one source, in red</sub>
+<sub>Figure 21: An autozeroed amplifier. Offset and slow noise are drawn as one source, in red</sub>
 
 In phase 1 the amplifier is in unity gain feedback, so the inverting input sits at $v_n$,
 and the capacitor stores it. In phase 2 the inverting input is at $v_i + v_n$, while the
@@ -1986,14 +2009,14 @@ other input is still at $v_n$. The amplifier only sees the difference, and $v_n$
 
 We can also subtract after the amplifier. Take one sample with only noise, and one sample
 with signal and noise. The slow noise is the same in both, it's correlated, so it
-disappears in the difference. Follow the two paths in Figure 21.
+disappears in the difference. Follow the two paths in Figure 22.
 
 -->
 
 ![fit](../media/noise_cds_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 21: Correlated double sampling. The input is grounded in phase 1, and connected to the signal in phase 2</sub>
+<sub>Figure 22: Correlated double sampling. The input is grounded in phase 1, and connected to the signal in phase 2</sub>
 -->
 
 ---
@@ -2031,7 +2054,7 @@ more area where it matters, and look at the histogram when the chip comes back. 
 than one chip.
 
 If one bad transistor can ruin the circuit, then don't let it sit in the same place. Figure
-22 shows a current mirror with four equal transistors. Three carry the input current, and
+23 shows a current mirror with four equal transistors. Three carry the input current, and
 one carries the output current. The switches take turns on which one it is. Think about
 what the bad transistor, in red, does to the output in each of the four turns.
 
@@ -2040,7 +2063,7 @@ what the bad transistor, in red, does to the output in each of the four turns.
 ![fit](../media/noise_dem_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 22: A current mirror that rotates its transistors. The one with the trap is the output transistor in this turn</sub>
+<sub>Figure 23: A current mirror that rotates its transistors. The one with the trap is the output transistor in this turn</sub>
 
 Assume the trap makes the current in the red transistor a bit too large. When it's the output
 transistor, the output is too large. In the other three turns it's on the input side, and the
