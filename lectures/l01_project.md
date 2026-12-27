@@ -533,9 +533,9 @@ See further details in <https://analogicus.com/aic2027/how_to_write_a_project_re
 
 ## Milestone 6 (Optional): The Tapeout
 
-Target TTSKY26b tapeout (June 2026) on <https://tinytapeout.com/chips/>
+Target TTSKY27b tapeout (September 2027) on <https://tinytapeout.com/chips/>
 
-Those students that follow the course at NTNU will be able to tapeout if the design is complete. I've gotten [Nordic Semiconductor](https://nordicsemi.com) to sponsor the tapeout for 2026.
+Those students that follow the course at NTNU will be able to tapeout if the design is complete.
 
 ---
 

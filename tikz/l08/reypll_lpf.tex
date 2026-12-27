@@ -1,0 +1,29 @@
+\input{tikz/fig_header.tex}
+% The loop filter REY_PLL_LPF, from its netlist: eight unit cells, each four
+% 15.3 kOhm resistors and one 473 fF MiM capacitor. All 32 resistors in series
+% are R and all eight capacitors are C1. There is no drawn C2: it is the
+% wiring and the gates on VCTRL, about 0.2 pF, which is there anyway.
+%
+% This is the filter for N = 16. The one in the repository until December 2026
+% was sized for N = 64 and had one of the eight capacitors as C2.
+%
+% It hangs from VDD and not from ground, since VCTRL is the gate of a PMOS
+% with its source side at VDD. When VDD moves, VCTRL moves with it.
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+\input{tikz/ckt_lib.tex}
+
+\draw (0,0) \portIn{$I_{CP}$};
+\draw (0,0) to [short,-o] (6.8,0) node[anchor=west] {$V_{CTRL}$};
+\draw[gray] (1.4,0) -- (1.4,1.6);
+\draw[gray] (1.4,1.6) \vcapacitor{};
+\node[anchor=west, gray, align=left] at (1.8,2.4) {$C_2$, wires\\and gates};
+\draw[gray] (1.4,3.2) \vsupply;
+\fill (1.4,0) circle (0.075);
+\draw (4.6,0) \vresistor{$R = 32 R_u$};
+\draw (4.6,1.6) \vcapacitor{};
+\node[anchor=west] at (5.0,2.4) {$C_1 = 8 C_u$};
+\draw (4.6,3.2) \vsupply;
+\fill (4.6,0) circle (0.075);
+
+\end{circuitikz}
+\end{document}

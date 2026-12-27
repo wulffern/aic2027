@@ -236,7 +236,7 @@ Metal wires on-chip have a maximum allowed dc current. This is due, among other
 things, to electromigration. At high current densities the aluminum atoms may
 migrate, and thus leave a void that might grow over time into a
 discontinuity. Why exactly >20um I don't know, but it was mentioned in a meeting
-as a rule of thumb. Current densities are usually around 1mA/square, but varies
+as a rule of thumb. Current densities are usually around 1 mA per um of width, but varies
 with technology
 
 
@@ -258,7 +258,8 @@ the current-starved ring in the oscillator chapter.
 For non overlapping clocks you should check that the two clocks just meet in
 slow corner, high temperature and low vdd. By meet I mean one clock should start
 to rise when the other is almost at zero. Supposedly this PVT corner is the
-worst for non-overlap, but I have not checked.
+worst for non-overlap, but I have not checked. The delay in the clock
+generator is shortest in the fast corner, so check that one too.
 
 
 ### Analog Sampling

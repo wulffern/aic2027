@@ -1,0 +1,45 @@
+\input{tikz/fig_header.tex}
+% One stage of the ring in REY_PLL_ROSC, from the netlist of
+% REY_PLL_ROSC_STAGE in rey_pll_sky130a. The inverter has its own supply
+% node V_S, and two currents from the bias line VBP add up there. The fixed
+% one is two units, straight into V_S. The tuned one is one unit through a
+% device with its gate on VCTRL. A higher VCTRL turns that device off, so
+% less current, a slower stage and a negative K_osc. The sum of the two is
+% the same idea as osc_ring_adv in the oscillator chapter.
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+\input{tikz/ckt_lib.tex}
+
+% the two mirror branches
+\draw (0,6.4) \vsupply;
+\draw (0,4.8) \lvpmos{MT}{};
+\draw (MT.gate) \portIn{$V_{BP}$};
+\draw (0,3.2) \lvpmos{MV}{};
+\draw (MV.gate) \portIn{$V_{CTRL}$};
+\draw (5.2,6.4) \vsupply;
+\draw (5.2,4.8) \lvmpmos{MF}{};
+\draw (MF.gate) \portmIn{$V_{BP}$};
+\node[anchor=west] at (0.2,5.6) {$1\times$};
+\node[anchor=west, blue] at (0.2,4.0) {tuned};
+\node[anchor=east] at (5.0,5.6) {$2\times$};
+\node[anchor=east, blue] at (5.0,4.4) {fixed};
+
+% they add on the stage's own supply
+\draw (0,3.2) -- (5.2,3.2) -- (5.2,4.8);
+\fill (2.6,3.2) circle (0.075);
+\node[anchor=south, red] at (2.6,3.25) {$V_S$};
+
+% the inverter
+\draw (2.6,1.6) \lvpmos{IP}{};
+\draw (2.6,0) \lvnmos{IN}{};
+\draw (2.6,0) \vground;
+\draw (IP.gate) -- ++(-0.3,0) coordinate (g1);
+\draw (IN.gate) -- ++(-0.3,0) coordinate (g2);
+\draw (g1) -- (g2);
+\coordinate (gi) at (g1 |- 0,1.6);
+\fill (gi) circle (0.075);
+\draw (gi) \portIn{$A$};
+\fill (2.6,1.6) circle (0.075);
+\draw (2.6,1.6) \portOut{$Y$};
+
+\end{circuitikz}
+\end{document}

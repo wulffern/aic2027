@@ -478,7 +478,7 @@ A circuit that can sometimes be used, if the ESD design window is not too small,
 ![inline fit](../media/esd_rails_all_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 9: All six permutations covered by four devices. Each device is labelled with the zap it carries, and two of them carry one jointly: a strike from VDD to the pin goes down the left grounded gate NMOS to VSS and back up through the pin diode, which is why $1\rightarrow2$ appears twice. That is the real structure of an ESD network. It is not one path per permutation but a small set of devices arranged so every permutation has a series combination available, which is why adding a pin costs two diodes rather than six.</sub>
+<sub>Figure 9: All six permutations covered by five devices. Each device is labelled with the zap it carries, and two of them carry one jointly: a strike from VDD to the pin goes down the left grounded gate NMOS to VSS and back up through the pin diode, which is why $1\rightarrow2$ appears twice. That is the real structure of an ESD network. It is not one path per permutation but a small set of devices arranged so every permutation has a series combination available, which is why adding a pin costs two diodes rather than six.</sub>
 -->
 
 

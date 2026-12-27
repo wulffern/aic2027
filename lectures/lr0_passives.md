@@ -45,7 +45,7 @@ common quantities for copper. For example, if we have 1000 $\mu$m metal wire wit
 | Resistance     | 150        | $$\text{m}\Omega/\square$$ |
 | Capacitance    | 1          | $$\text{fF}/\mu\text{m}$$    |
 | Inductance     | 1          | nH/mm                      |
-| Max DC current | 1          | mA/$$\square$$             |
+| Max DC current | 1          | mA/$$\mu\text{m}$$ width     |
 
 
 <!--pan_skip: -->
@@ -199,7 +199,7 @@ you want to.
 <!--pan_doc:
 
 Metal, Figure 3, is at the other end of the scale: at milliohms per
-square you would need a kilometer of it for a useful resistance.
+square you would need 7 mm of a 1 $\mu$m wide wire for 1 k$\Omega$.
 
 -->
 
@@ -419,7 +419,7 @@ turns a fixed oscillator into a voltage controlled one.
 Inductors on chip are spirals in the top metals, like the ones visible
 on the nRF51822 die photograph in Figure 7. The top layers are the
 thick, low resistance ones, and resistance is the enemy: the quality
-factor of an integrated inductor - some tens at gigahertz - is set by
+factor of an integrated inductor - 10 to 20 at gigahertz - is set by
 the metal losses and by eddy currents in the substrate below.
 
 -->

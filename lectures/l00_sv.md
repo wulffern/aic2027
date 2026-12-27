@@ -40,7 +40,7 @@ at [dicex](https://github.com/wulffern/dicex/tree/main/project/verilog).
 
 **Commercial**
 
-- [Cadence Excelium](https://www.cadence.com/ko_KR/home/tools/system-design-and-verification/simulation-and-testbench-verification/xcelium-simulator.html)
+- [Cadence Xcelium](https://www.cadence.com/ko_KR/home/tools/system-design-and-verification/simulation-and-testbench-verification/xcelium-simulator.html)
 - [Siemens Questa](https://eda.sw.siemens.com/en-US/ic/questa/simulation/advanced-simulator/)
 - [Synopsys VCS](https://www.synopsys.com/verification/simulation/vcs.html)
 
@@ -207,10 +207,10 @@ If you have money, then buy Cadence Spectre. If you have no money, then start wi
 **Free**
 - [Aimspice](http://aimspice.com)
 - [Analog Devices LTspice](https://www.analog.com/en/design-center/design-tools-and-calculators/ltspice-simulator.html)
-- [xyce](https://xyce.sandia.gov)
 
 **Open Source**
 - [ngspice](http://ngspice.sourceforge.net)
+- [xyce](https://xyce.sandia.gov)
 
 ---
 

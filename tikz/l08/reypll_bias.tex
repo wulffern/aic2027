@@ -1,0 +1,72 @@
+\input{tikz/fig_header.tex}
+% The bias of the ring, REY_PLL_ROSC_BIAS, from its netlist. MN1 has its gate
+% on VG and R runs from VG to ground, so the current is I = Vgs(MN1)/R. MN2
+% is a follower from VX to VG and closes the loop, and MPB mirrors the
+% current back into MN1. TRIM shorts sections of R: a higher code gives less
+% R, more current and a higher frequency.
+%
+% The start-up is an inverter on VG and MS3. While VG is low, MS3 pulls VBP
+% down and returns that current into VG, so it lifts VG and turns itself off.
+% Every self biased loop needs one, see l3_startup.
+%
+% Unit counts from the netlist: MPD and MPB 4 units each, MN2 4 units.
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+\input{tikz/ckt_lib.tex}
+
+% PMOS diode and mirror
+\draw (2.0,6.4) \vsupply;
+\draw (2.0,4.8) \lvmpmos{MPD}{};
+\draw (5.6,6.4) \vsupply;
+\draw (5.6,4.8) \lvpmos{MPB}{};
+\draw (MPD.gate) -- (MPB.gate);
+\coordinate (vbp) at (3.5,5.6);
+\fill (vbp) circle (0.075);
+\draw (vbp) -- (3.5,4.8) -- (2.0,4.8);
+\fill (2.0,4.8) circle (0.075);
+\draw (3.5,5.6) -- (3.5,7.4) to [short,-o] (7.4,7.4) node[anchor=west] {$V_{BP}$};
+
+% follower and the input device
+\draw (2.0,3.2) \lvmnmos{MN2}{};
+\draw (5.6,1.6) \lvnmos{MN1}{};
+\draw (5.6,1.6) \vground;
+\draw (5.6,3.2) -- (5.6,4.8);
+\draw (MN2.gate) -- (5.6,4.0);
+\fill (5.6,4.0) circle (0.075);
+\node[anchor=west] at (5.7,4.0) {$V_X$};
+\node[anchor=west] at (5.8,2.4) {$MN_1$};
+\node[anchor=east] at (1.8,4.0) {$MN_2$};
+\draw (2.0,3.2) -- (3.9,3.2) -- (3.9,2.4) -- (MN1.gate);
+\fill (2.0,3.2) circle (0.075);
+\node[anchor=south] at (3.1,3.2) {$V_G$};
+
+% the resistor ladder, three sections with a switch across each
+\draw (2.0,1.6) \vresistor{38.3k};
+\draw (2.0,0.0) \vresistor{7.7k};
+\draw (2.0,-1.6) \vresistor{15.3k};
+\draw (2.0,-3.2) \vresistor{30.6k};
+\draw (2.0,-3.2) -- (2.0,-3.5) \vground;
+\foreach \y/\n in {0.0/0, -1.6/1, -3.2/2} {
+  \draw (0.4,\y) \lvnmos{ST\n}{};
+  \draw (ST\n.gate) \portIn{TRIM\n};
+  \draw (0.4,\y) -- (2.0,\y);
+  \draw (0.4,{\y+1.6}) -- (2.0,{\y+1.6});
+  \fill (2.0,{\y+1.6}) circle (0.075);
+}
+\fill (2.0,-3.2) circle (0.075);
+\fill (0.4,0.0) circle (0.075);
+\fill (0.4,-1.6) circle (0.075);
+
+% start-up
+\draw (-0.8,3.2) \lvnmos{MS3}{};
+\draw (-0.8,4.8) -- (2.0,4.8);
+\draw (-0.8,3.2) -- (2.0,3.2);
+\draw (MS3.gate) -- (-2.2,4.0);
+\draw (-3.7,4.0) \cicInv{is};
+\draw (is_out) -- (-2.2,4.0);
+\draw (-3.7,4.0) -- (-4.0,4.0) -- (-4.0,2.7) -- (-0.8,2.7) -- (-0.8,3.2);
+\fill (-0.8,3.2) circle (0.075);
+\draw[gray, dashed, rounded corners] (-4.4,2.3) rectangle (-0.3,5.2);
+\node[gray, anchor=south] at (-2.4,5.2) {start-up};
+
+\end{circuitikz}
+\end{document}

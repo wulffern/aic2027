@@ -317,7 +317,7 @@ Each foundry has their own SPICE models bacause the transistor parameters depend
 Assume active ($$V_{ds} > V_{eff}$$ in strong inversion, or $$V_{ds} > 3 V_T$$ in weak inversion). For diode connected transistors, that is always true.
 
 Weak inversion: 
-$$ I_{D} = I_{D0} \frac{W}{L} e^{V_eff / n V_T} $$, $$V_{eff} \propto \ln{I_D} $$
+$$ I_{D} = I_{D0} \frac{W}{L} e^{V_{eff} / n V_T} $$, $$V_{eff} \propto \ln{I_D} $$
 
 Strong inversion: 
 $$ I_{D} = \frac{1}{2} \mu_n C_{ox} \frac{W}{L} V_{eff}^2$$, $$V_{eff} \propto \sqrt{I_D} $$

@@ -222,7 +222,7 @@ align perfectly to the next poly.
 ### Always place transistors away from well edge 
 
 Close to the N-well edge the donor consentration will be higher. Ion implantation is used for the wells, and the ions will scatter of
-the oxide wall, and increase the doping concentration close to the edge. As such, the transistor threshold voltage will increase close to 
+the photoresist wall, and increase the doping concentration close to the edge. As such, the transistor threshold voltage will increase close to 
 a well edge.
 
 Keep transistors about 3 um away from the N-well edge if threshold voltage is important.
