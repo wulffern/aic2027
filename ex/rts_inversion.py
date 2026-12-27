@@ -79,8 +79,9 @@ def step_figure():
 
 Top: the fractional step in drain current for one electron, number
 fluctuation (gm/ID times q/(Cox W L)) plus the mobility fluctuation of
-the charged trap (a mu Cox times the same). The number term falls in
-proportion to gm/ID; the mobility term is flat and sets a floor.
+the charged trap (a mu Cox times the same). The dashed line is the
+number term alone, which falls in proportion to gm/ID; the distance
+between the lines is the mobility term, the scattering.
 
 Bottom: the same step referred to the gate, dI/gm. Flat at q/(Cox W L)
 where the number term dominates, rising at low gm/ID as the mobility
@@ -93,19 +94,18 @@ larger.""", columns=1)
     ax = fig.axes(xlabel="", ylabel="$\\Delta I_D/I_D$ [ppm]",
                   xlim=(2, 28), ylim=(0, 600), width=10.0, height=4.0,
                   legend_pos="north west")
-    ax.plot(gmid, tot*1e6, colour="black", label="total", decimate=False)
+    ax.plot(gmid, tot*1e6, colour="black", label="with scattering",
+            decimate=False)
     ax.plot(gmid, num*1e6, colour="blue", style="dashed, thick",
-            label="number", decimate=False)
-    ax.plot(gmid, mob*1e6, colour="red", style="dotted, thick",
-            label="mobility", decimate=False)
+            label="$\\Delta V_T\\,g_m/I_D$", decimate=False)
 
     ax = fig.axes(xlabel="$g_m/I_D$ [1/V]",
                   ylabel="$\\Delta V_{G}$ [\\textmu V]",
                   xlim=(2, 28), ylim=(0, 50), width=10.0, height=4.0)
-    ax.plot(gmid, vin*1e6, colour="black", label="$\\Delta I_D/g_m$",
+    ax.plot(gmid, vin*1e6, colour="black", label="with scattering",
             decimate=False)
     ax.hline(DVT*1e6, colour="blue",
-             label="$q/C_{ox}WL$")
+             label="$\\Delta V_T$")
     fig.save("rts_inversion")
 
 
@@ -149,36 +149,34 @@ loudest. In weak inversion the ratio moves by a decade per 1/(nVT) ln
 xT/tox.
 
 Bottom: telegraph variance 4f(1-f) for three traps at different
-energies, times (gm/ID)^2 normalised to its weak-inversion value, so
-each bump is that trap's current-noise power. The trap that switches in
-weak inversion is both narrow in VGS and loud; the one in strong
-inversion is wide and quiet. Inversion charge from EKV fitted to the
+energies, each relative to its own maximum. The blue one is the trap in
+the top plot. The trap that switches in weak inversion has a narrow
+window in VGS, the one in strong inversion a wide one. Inversion charge from EKV fitted to the
 simulated gm/ID; the trap energies are chosen, not measured.""",
                  columns=1)
 
-    tc, te, f = trap(0.55)
+    tc, te, f = trap(0.7)
     ax = fig.axes(xlabel="", ylabel="Time constant [s]",
-                  xlim=(0.3, 1.8), ylim=(1e-6, 1e2), ylog=True,
+                  xlim=(0.3, 1.8), ylim=(1e-8, 1e2), ylog=True,
                   width=10.0, height=4.0, legend_pos="south west")
-    ax.plot(vgs, tc, colour="blue", label="$\\tau_c$, capture",
+    ax.plot(vgs, tc, colour="blue", label="$\\tau_c$, empty",
             decimate=False)
-    ax.plot(vgs, te, colour="red", label="$\\tau_e$, emission",
+    ax.plot(vgs, te, colour="red", label="$\\tau_e$, full",
             decimate=False)
 
     ax = fig.axes(xlabel="$V_{GS}$ [V]",
-                  ylabel="Relative $\\Delta I_D^2$ noise",
-                  xlim=(0.3, 1.8), ylim=(0, 1.1),
+                  ylabel="Relative noise power",
+                  xlim=(0.3, 1.8), ylim=(0, 1.2),
                   width=10.0, height=4.0)
-    amp = (gmid + AMUCOX)**2
-    amp = amp / np.max(amp)
-    for vhalf, colour in ((0.4, "black"), (0.7, "blue"), (1.3, "red")):
+    for vhalf, colour, name in ((0.4, "black", 1), (0.7, "blue", 2),
+                                (1.3, "red", 3)):
         _, _, f = trap(vhalf)
-        act = 4*f*(1 - f)*amp
+        act = 4*f*(1 - f)
         w = vgs[act > 0.5*act.max()]
         print(f"trap at {vhalf} V: peak {act.max():.2f}, "
               f"half-width {w.max()-w.min():.2f} V")
         ax.plot(vgs, act, colour=colour,
-                label=f"$\\tau_c = \\tau_e$ at {vhalf} V", decimate=False)
+                label=f"trap {name}", decimate=False)
     fig.save("rts_activity")
 
 

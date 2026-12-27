@@ -312,7 +312,10 @@ $H(f)$ is the transfer function of a time-invariant linear system.
 
 If we insert (8) into (7), with $S_x(f) = \text{a constant} = D_v$ we get
 
-$$\overline{x^2(t)} = \int{S_y(f)df} = D_v\int{\vert H(f)\vert ^2 df} = D_v f_x$$
+-->
+
+$$\overline{y^2(t)} = \int_0^\infty{S_y(f)df} = D_v\int_0^\infty{\vert H(f)\vert ^2 df} = D_v f_x$$
+<!--pan_doc:
 
 , where $f_x$ is what we call the noise bandwidth. 
 
@@ -320,6 +323,8 @@ For a single time
 constant RC network the noise bandwidth is equal to
 
 -->
+
+---
 
 $$f_x = \frac{\pi f_0}{2} = \frac{1}{4 R C}$$
 <!--pan_doc:
@@ -358,6 +363,27 @@ In a RC circuit, or indeed in a switched capacitor circuit, then
 $$ \overline{v^2} = \int_0^\infty \frac{4kTR}{1+(2\pi fRC)^2}\,df = \frac{kT}{C} $$
 
 <!--pan_doc:
+
+It's not obvious that the integral is that simple, so let's do it in steps. The numerator is
+the noise density of the resistor, and the rest is $\vert H(f)\vert ^2$ of the RC filter.
+Measure the frequency relative to the 3 dB frequency, $u = f/f_0 = 2\pi fRC$, so that
+$df = du/(2\pi RC)$. What is left to integrate is $1/(1+u^2)$, which is the derivative of
+$\arctan u$. Look for where $R$ goes.
+
+-->
+
+---
+
+$$ \begin{aligned}
+\overline{v^2} &= \frac{4kTR}{2\pi RC}\int_0^\infty \frac{du}{1+u^2}, \quad u = 2\pi fRC \\
+&= \frac{4kTR}{2\pi RC}\Big[\arctan u\Big]_0^\infty = \frac{4kTR}{2\pi RC}\cdot\frac{\pi}{2} \\
+&= 4kTR\cdot\frac{1}{4RC} = \frac{kT}{C}
+\end{aligned} $$
+
+<!--pan_doc:
+
+The last line is the noise density times the noise bandwidth $f_x$. A larger resistor makes
+more noise per hertz, but the bandwidth shrinks by the same factor, and $R$ cancels.
 
 As a result, the capacitance in a node determines the noise power in that node.
 -->
@@ -432,7 +458,7 @@ that
 
 ---
 
-$$\int{\delta(\tau)e^{-j 2 \pi f \tau} d\tau} = e^0 = 1$$
+$$\int_{-\infty}^{\infty}{\delta(\tau)e^{-j 2 \pi f \tau} d\tau} = e^0 = 1$$
 
 $$\begin{aligned}
   S_x(f) &=\: 2\int_{-\infty}^{\infty}{N_0\delta(\tau)e^{-j 2 \pi f \tau} d\tau} \\
@@ -492,6 +518,9 @@ when it is not. If we write the time dependent noise signals as
 -->
 
 $$v_{tot}^2(t) = (v_1(t) + v_2(t))^2 = v_1^2(t) + 2v_1(t)v_2(t) + v_2^2(t)$$
+
+---
+
 <!--pan_doc:
 
 The average power is defined as
@@ -517,7 +546,7 @@ noise sources are uncorrelated.
 
 -->
 
-$$\overline{e_{tot}^2} = \overline{e_{1}^2} + \overline{e_{2}^2}$$
+$$\overline{e_{tot}^2} = \overline{e_{1}^2} + \overline{e_{2}^2} \quad \text{if uncorrelated}$$
 <!--pan_doc:
 
 -->
@@ -772,7 +801,7 @@ $S_{x1}$: two-sided, signal processing books. $S_{x2}$: one-sided, noise books
 We normally define the voltage spectral density of thermal noise as
 -->
 
-$$S_{th}(f) = 4kTR$$
+$$S_{th}(f) = 4kTR \quad \text{(one-sided)}$$
 <!--pan_doc:
 
 where k is Boltzmann’s constant, T the temperature in
@@ -784,7 +813,7 @@ $S_{x1}$ definition, then the spectral density of thermal noise would
 be
 -->
 
-$$S_{th}(f) = 2kTR$$
+$$S_{th}(f) = 2kTR \quad \text{(two-sided)}$$
 <!--pan_doc:
 
 Both these spectral densities would give the same
@@ -1339,35 +1368,23 @@ this sensor comes from one trap.
 
 <!--pan_doc:
 
-How much does the current change when the trap catches one electron? Seen from the
-gate, the electron is a small shift in threshold voltage. The equation divides the
-charge $q$ by the gate capacitance $C_{ox}WL$, so a small transistor gets a large
-shift. The bracket says that a trap deep in the oxide counts less.
+One electron in the oxide moves the threshold voltage. By how much? Think of the gate and
+the channel as the two plates of a capacitor, $C = C_{ox}WL$. The trapped electron is a
+charge $q$ on the channel side, and the gate must supply just as much extra charge to get
+the same inversion level back. A charge on a capacitor is a voltage, so the shift is $q/C$.
+Look at what's in the denominator.
 
 -->
 
-$$ \Delta V_T = \frac{q}{C_{ox}WL}\left(1 - \frac{x_T}{t_{ox}}\right), \quad \Delta I_D = g_m \Delta V_T $$
+$$ \Delta V_T = \frac{q}{C} = \frac{q}{C_{ox}WL} $$
 
 <!--pan_doc:
 
-The table has the numbers for three transistor sizes, from minimum size to large.
-Follow the last column down.
+The only thing we can choose is the area. In a 1 µm x 1 µm transistor one electron is
+19 µV. In a minimum-size transistor it is 305 µV.
 
--->
-
-| W x L | $\Delta V_T$ | $\Delta I_D/I_D$ at $g_m/I_D$ = 20 |
-|:-----:|:-------:|:-------:|
-| 0.42 µm x 0.15 µm | 305 µV | 0.6 % |
-| 1 µm x 1 µm | 19 µV | 0.04 % |
-| 10 µm x 10 µm | 0.19 µV | 0.0004 % |
-
-<sub>sky130 nfet_01v8: $t_{oxe}$ = 4.148 nm, $C_{ox}$ = 8.3 fF/µm². Trap at the interface</sub>
-
-<!--pan_doc:
-
-In a minimum-size transistor, a single electron changes the current by more than half
-a percent. In a large one you'd never notice. In a PMOS the trap catches a hole, but the
-charge is just as big, so the equation is the same.
+That is for a trap at the interface. Deeper in the oxide the trap is closer to the gate,
+and counts less. In a PMOS the trap catches a hole, but the charge is just as big.
 
 Measured steps can be several times larger. The current does not flow evenly
 across the channel, and a trap on a busy path blocks more than its share
@@ -1381,36 +1398,73 @@ across the channel, and a trap on a busy path blocks more than its share
 
 <!--pan_doc:
 
-The other question is how many traps there are. We count the ones that switch within
-one decade of time constant. They must be within about $kT$ of the Fermi level, and in
-a slab of oxide $\lambda \ln 10$ thick. Multiply by the gate area and the trap
-density $N_t$, and we have the number.
+The other question is how many traps a transistor has. The oxide has a trap density $N_t$,
+the number of traps per volume and per energy. So we need a volume and an energy.
+
+The energy is about $kT$, since only traps that close to the Fermi level switch. The volume is
+the gate area times a depth. The depth decides how fast a trap is, so let's count only the
+traps in one decade of time, say the ones that wait between 1 s and 10 s. They sit in a layer
+$\lambda \ln 10$ thick, about 0.2 nm. The equation multiplies the four.
 
 -->
 
-$$ N \approx N_t \cdot kT \cdot W L \cdot \lambda \ln 10 $$
+$$ N \approx N_t \cdot \underbrace{kT}_{\text{energy}} \cdot \underbrace{WL}_{\text{area}} \cdot \underbrace{\lambda \ln 10}_{\text{depth}} $$
+
+---
 
 <!--pan_doc:
 
-The table has the same three transistors as before.
+The table has the size of the step, and the number of traps, for three transistors. Follow
+the two columns down, and notice that they go in opposite directions.
 
 -->
 
-| W x L             | Active traps per decade |
-|:-----------------:|:-----------------------:|
-| 0.42 µm x 0.15 µm | 0.15                    |
-| 1 µm x 1 µm       | 2.4                     |
-| 10 µm x 10 µm     | 240                     |
+| W x L | One step, $\Delta V_T$ | Traps per decade |
+|:-----:|:-------:|:-------:|
+| 0.42 µm x 0.15 µm | 305 µV | 0.15 |
+| 1 µm x 1 µm | 19 µV | 2.4 |
+| 10 µm x 10 µm | 0.19 µV | 240 |
 
-<sub>$N_t = 4 \times 10^{17}$ cm$^{-3}$eV$^{-1}$ and $\lambda$ = 0.1 nm from the sky130 nfet model, $kT$ = 26 meV</sub>
+<sub>sky130 nfet_01v8: $C_{ox}$ = 8.3 fF/µm², $N_t = 4 \times 10^{17}$ cm$^{-3}$eV$^{-1}$, $\lambda$ = 0.1 nm, $kT$ = 26 meV</sub>
 
 <!--pan_doc:
 
-Compare the two tables. A small transistor has few traps, but large steps. A large
-transistor has many traps, but small steps.
+A large transistor has many traps, but you'd never notice one of them. A small transistor
+has few traps, but large steps. With 0.15 traps per decade, most small transistors have no
+trap there at all, and about one in seven has one.
 
 So the noise of a small transistor is a lottery. Most are quiet, some are terrible,
 and it varies from device to device like mismatch does.
+
+-->
+
+---
+
+## The gate voltage picks the trap
+
+<!--pan_doc:
+
+A trap only makes noise when it is close to the Fermi level, and the gate voltage moves the
+Fermi level. So the gate voltage decides which of the traps we hear.
+
+The top plot in Figure 12 is one trap. With a higher gate voltage there are more electrons
+to catch, and the empty trap waits a shorter time, in blue. The full trap holds on to its
+electron longer, in red. Look for where the lines cross. There the trap is full half the
+time, and that is when it makes the most noise. The bottom plot is the noise of the same
+trap, in blue, and of two other traps.
+
+-->
+
+![fit](../media/rts_activity_tikz.pdf)
+
+<!--pan_doc:
+<sub>Figure 12: Top: how long one trap waits to catch an electron, and to let it go, against the gate voltage of a simulated sky130 nfet. Bottom: the noise power of that trap, and of two traps with other energies, each relative to its own maximum</sub>
+
+Each trap has its own window of gate voltage, from 0.1 V wide in weak inversion to 0.35 V in strong inversion. Outside the window the trap is
+always full or always empty, and it is silent.
+
+That is why a telegraph signal can appear or vanish when you change a bias
+current. The trap was there all along.
 
 -->
 
@@ -1420,38 +1474,41 @@ and it varies from device to device like mismatch does.
 
 <!--pan_doc:
 
-The size of the step also depends on how we bias the transistor. A trapped electron
-does two things. It removes a carrier from the channel, and it scatters the carriers
-that are left. In the equations below, the term with $\alpha$ is the scattering, and
-the other term is the missing carrier [@hung90].
-
-The first equation is the step in the drain current. The second is the same step seen
-from the gate.
+We know the step as a voltage at the gate, $\Delta V_T$. The transistor turns it into a step
+in the current through $g_m$. Divide by $I_D$ to see how large that is compared to the
+current.
 
 -->
 
-$$ \frac{\Delta I_D}{I_D} = \Delta V_T\left(\frac{g_m}{I_D} + \alpha\mu C_{ox}\right) $$
+$$ \Delta I_D = g_m \Delta V_T \quad \Rightarrow \quad \frac{\Delta I_D}{I_D} = \frac{g_m}{I_D}\Delta V_T $$
 
-$$ \Delta V_G = \frac{\Delta I_D}{g_m} = \Delta V_T\left(1 + \alpha\mu C_{ox}\frac{I_D}{g_m}\right) $$
+<!--pan_doc:
+
+So the same electron gives a larger relative step in weak inversion, where $g_m/I_D$ is high.
+
+There is one more effect. The trapped electron is a charge that the other electrons scatter
+off, so they slow down, and the current drops a bit more [@hung90]. It's a small part of the
+step in weak inversion, but it matters in strong inversion.
+
+-->
 
 ---
 
 <!--pan_doc:
 
-Figure 12 plots the first equation at the top, and the second at the bottom. Strong
-inversion is to the left, and weak inversion to the right. Notice that the two curves
-go in opposite directions.
+Figure 13 includes both effects. The top plot is the step in the current. The bottom plot is
+the voltage at the gate that would give the same step. Strong inversion is to the left, and weak
+inversion to the right.
 
 -->
 
 ![fit](../media/rts_inversion_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 12: One electron in a 1 µm x 1 µm sky130 nfet, against $g_m/I_D$. Top: the step in drain current. Bottom: the same step referred to the gate. $\alpha\mu C_{ox}$ = 2.5 /V is an assumed order of magnitude</sub>
+<sub>Figure 13: The step from one electron in a 1 µm x 1 µm sky130 nfet, against $g_m/I_D$. Top: relative to the drain current. Bottom: as a voltage at the gate. The dashed lines leave out the scattering, and the size of it is an assumed order of magnitude</sub>
 
-In weak inversion the step in the current is at its largest, and the step seen from the
-gate is at its smallest. So yes, inversion matters, but there is no bias that is best
-for both.
+Go from $g_m/I_D$ = 5 to 25, and the step in the current grows from 146 ppm to 530 ppm. The
+step at the gate shrinks from 29 µV to 21 µV. So yes, inversion matters, mostly for the current.
 
 -->
 
@@ -1461,16 +1518,16 @@ for both.
 
 <!--pan_doc:
 
-It depends on what the transistor does in the circuit. Find the job in the first
-column of the table, and read the best bias in the last.
+The two plots go in opposite directions, so it depends on what the transistor does. Find the
+job in the first column of the table, and the best choice in the last.
 
 -->
 
-| The transistor sets | What matters | Best $g_m/I_D$ |
-|:------|:-------:|:-------:|
-| A current (mirror, bias, current source) | $\Delta I_D/I_D$ | low, as headroom allows |
-| A voltage (input pair, gain stage) | $\Delta V_G$ | moderate to high |
-| Either | $\Delta V_T = q/(C_{ox}WL)$ | large $WL$ |
+| The transistor | We care about | Best choice |
+|:------|:-------|:-------|
+| Current mirror | The current, $\Delta I_D/I_D$ | Strong inversion |
+| Input pair | The gate voltage, $\Delta V_G$ | Moderate or weak inversion |
+| Both | $\Delta V_T = q/(C_{ox}WL)$ | Large area |
 
 <!--pan_doc:
 
@@ -1479,33 +1536,6 @@ in moderate inversion. It's the same rule as for mismatch, for the same reason.
 
 Area matters more than bias. $g_m/I_D$ changes the step by a factor of a few, while
 the step falls as $1/WL$.
-
--->
-
----
-
-## Bias decides which traps you hear
-
-<!--pan_doc:
-
-The gate voltage also decides which traps are active. The top plot in Figure 13 shows
-the capture and emission time of one trap. Where the two lines cross, the trap is full
-half the time, and that's where it is loudest. The bottom plot shows the noise from
-three traps with different energies. Notice that each has its own window of gate
-voltage.
-
--->
-
-![fit](../media/rts_activity_tikz.pdf)
-
-<!--pan_doc:
-<sub>Figure 13: Top: capture and emission time of one trap 1 nm into the oxide, against $V_{GS}$ for the simulated sky130 nfet. Bottom: the noise power of three traps with different energies</sub>
-
-The window is about 0.12 V wide in weak inversion, and 0.35 V in strong inversion.
-Outside it, the trap is silent.
-
-That is why a telegraph signal can appear or vanish when you change a bias
-current. The trap was there all along.
 
 -->
 
@@ -1616,16 +1646,20 @@ oxide [@mcwhorter57]. The wait is exponential in depth, so an even spread in dep
 as many traps per decade around a microsecond as around a second. That's the first
 equation below.
 
-The second equation adds up the Lorentzians from all the traps. Notice what's left at
-the end.
+The second equation adds up the Lorentzians from all the traps. The $\tau$ on top cancels
+the $\tau$ below, and what's left is the same arctan integral as for $kT/C$, with
+$u = 2\pi f\tau$. Notice what's left of the frequency at the end.
 
 -->
 
 $$ \tau = \tau_0 e^{x/\lambda} \Rightarrow dx = \lambda\frac{d\tau}{\tau} $$
 
-$$ S(f) \propto \int \frac{\tau}{1 + (2\pi f\tau)^2}\frac{d\tau}{\tau} \approx \frac{1}{4f} $$
+$$ S(f) \propto \int_0^\infty \frac{\tau}{1 + (2\pi f\tau)^2}\frac{d\tau}{\tau} = \frac{1}{2\pi f}\cdot\frac{\pi}{2} = \frac{1}{4f} $$
 
 <!--pan_doc:
+
+A real oxide does not have traps with every time constant from zero to infinity, so this
+holds for frequencies between the slowest and the fastest trap.
 
 The sum is $1/f$, and that is flicker noise.
 
