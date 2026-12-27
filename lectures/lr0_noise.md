@@ -1334,7 +1334,7 @@ $$ \frac{1}{\tau_c} \propto \underbrace{e^{-(E_C - E_F)/kT}}_{\text{electrons in
 
 <!--pan_doc:
 
-Divide one by the other. Look for what happens to the conduction band.
+Divide one by the other. 
 
 -->
 
@@ -1367,10 +1367,10 @@ deep individual traps are [@kirton89].
 
 <!--pan_doc:
 
-A histogram shows how often we get each reading. Many small noise sources add up to
-a Gaussian, so we'd expect one hump. A trap should give two, one for each level, and
+Many small noise sources should according to the central limit theorem add up to
+a Gaussian, so we'd expect one hump. A trap, however, gives two humps, one for each level, and
 the taller hump is where it spends most of its time. Figure 11 is the histogram of two
-hours of GR06.
+hours of GR06. If you suspect a trap in a noisy signal, plot the histogram first.
 
 -->
 
@@ -1379,8 +1379,7 @@ hours of GR06.
 <!--pan_doc:
 <sub>Figure 11: Two hours of the GR06 reading. The dashed line is two Gaussians 534 mK apart, weighted 72 % and 28 % by the time spent at each level</sub>
 
-There are two humps, 534 mK apart. The rest of the sensor's noise gives them their
-width. If you suspect a trap in a noisy signal, plot the histogram first.
+
 
 -->
 
@@ -1390,18 +1389,19 @@ width. If you suspect a trap in a noisy signal, plot the histogram first.
 
 <!--pan_doc:
 
-Next, the spectrum. A trap has no memory. The chance that it lets go in the next
-millisecond does not depend on how long it has held on. From that, Machlup worked out
-the spectrum in 1954 [@machlup54]. It needs three numbers, the step $\Delta I$ and
-the two mean times.
+The chance that a trap lets go in the next
+millisecond does not depend on how long it has held. From that, Machlup worked out
+the spectrum in 1954 [@machlup54]. The spectrum needs three numbers, the step $\Delta x$ and
+the two mean times. The step is in the unit of the signal $x(t)$. It can be a current, a voltage, or
+a temperature, or whatever.
 
 -->
 
-$$ S(f) = \frac{4\,\Delta I^2}{(\tau_c+\tau_e)\left[\left(\frac{1}{\tau_c}+\frac{1}{\tau_e}\right)^2 + (2\pi f)^2\right]} $$
+$$ S_x(f) = \frac{4\,\Delta x^2}{(\tau_c+\tau_e)\left[\left(\frac{1}{\tau_c}+\frac{1}{\tau_e}\right)^2 + (2\pi f)^2\right]} $$
 
 <!--pan_doc:
 
-Look at the square bracket. At low frequency the first term wins, and the spectrum is
+At low frequency the first term wins, and the spectrum is
 flat. At high frequency the second term wins, and the spectrum falls as $1/f^2$. The
 corner is where the two are equal.
 
@@ -1419,9 +1419,9 @@ This shape is called a Lorentzian.
 
 <!--pan_doc:
 
-For GR06 the step is 534 mK, and the mean times are 3.7 s and 1.4 s, which puts the
+For GR06 the signal is the temperature reading. The step is 534 mK, and the mean times are 3.7 s and 1.4 s, which puts the
 corner at 0.15 Hz. The dashed line in Figure 12 is the equation with those three
-numbers. Compare it with the measured spectrum: the flat part, the corner, and the
+numbers. We can see the model closely matches the measured spectrum.
 slope.
 
 -->
@@ -1431,9 +1431,6 @@ slope.
 <!--pan_doc:
 <sub>Figure 12: The spectrum of the same two hours. The dashed line is the Lorentzian with the measured step and times, not a fit. Slow temperature drift dominates at the lowest frequencies, and the rest of the sensor's noise above 1 Hz</sub>
 
-All three agree, and nothing is fitted. Around the corner, almost all of the noise in
-this sensor comes from one trap.
-
 -->
 
 ---
@@ -1442,11 +1439,10 @@ this sensor comes from one trap.
 
 <!--pan_doc:
 
-One electron in the oxide moves the threshold voltage. By how much? Think of the gate and
+One electron in the oxide moves the threshold voltage, but by how much? Think of the gate and
 the channel as the two plates of a capacitor, $C = C_{ox}WL$. The trapped electron is a
 charge $q$ on the channel side, and the gate must supply just as much extra charge to get
 the same inversion level back. A charge on a capacitor is a voltage, so the shift is $q/C$.
-Look at what's in the denominator.
 
 -->
 
@@ -1478,7 +1474,7 @@ the number of traps per volume and per energy. So we need a volume and an energy
 The energy is about $kT$, since only traps that close to the Fermi level switch. The volume is
 the gate area times a depth. The depth decides how fast a trap is, so let's count only the
 traps in one decade of time, say the ones that wait between 1 s and 10 s. They sit in a layer
-$\lambda \ln 10$ thick, about 0.2 nm. The equation multiplies the four.
+$\lambda \ln 10$ thick, about 0.2 nm. 
 
 -->
 
@@ -1488,16 +1484,15 @@ $$ N \approx N_t \cdot \underbrace{kT}_{\text{energy}} \cdot \underbrace{WL}_{\t
 
 <!--pan_doc:
 
-The table has the size of the step, and the number of traps, for three transistors. Follow
-the two columns down, and notice that they go in opposite directions.
+The table has the size of the step, and the number of traps, for three transistors. 
 
 -->
 
-| W x L | One step, $\Delta V_T$ | Traps per decade |
-|:-----:|:-------:|:-------:|
-| 0.42 µm x 0.15 µm | 305 µV | 0.15 |
-| 1 µm x 1 µm | 19 µV | 2.4 |
-| 10 µm x 10 µm | 0.19 µV | 240 |
+| W x L             | One step, $\Delta V_T$ | Traps per decade |
+|:-----------------:|:----------------------:|:----------------:|
+| 0.42 µm x 0.15 µm | 305 µV                 | 0.15             |
+| 1 µm x 1 µm       | 19 µV                  | 2.4              |
+| 10 µm x 10 µm     | 0.19 µV                | 240              |
 
 <sub>sky130 nfet_01v8: $C_{ox}$ = 8.3 fF/µm², $N_t = 4 \times 10^{17}$ cm$^{-3}$eV$^{-1}$, $\lambda$ = 0.1 nm, $kT$ = 26 meV</sub>
 
@@ -1556,9 +1551,7 @@ blue, and the time it's full is in red. Look at how far apart the two lines are 
 <sub>Figure 14: How long one trap waits to capture an electron, and to let it go, against the gate voltage of a simulated sky130 nfet</sub>
 
 Where the lines cross, the trap is full half the time. At the ends it's nearly always empty, or
-nearly always full, and the steps are rare. That is why a telegraph signal can appear or vanish
-when you change a bias current. The trap was there all along.
-
+nearly always full, and the steps are rare. 
 -->
 
 ---
@@ -1728,7 +1721,7 @@ row.
 
 <!--pan_doc:
 
-The comparator is more than a hundred times too small. The best candidates in the
+The comparator noise is more than a hundred times too small. The best candidates in the
 current path are eleven times too small, which is possible if the trap sits on a busy
 path.
 
@@ -1737,8 +1730,8 @@ Temperature points the same way. The step falls from about 2500 ppm at 5 °C to
 while a step in the comparator should not.
 
 We can't say which transistor it is. But the current path is built from small
-transistors in weak inversion, and that is the worst choice for a current. The fix
-is more area.
+transistors in weak inversion, and that is the worst choice for a current. As such, evidence point to the current,
+but it's hard to prove. 
 
 -->
 
@@ -1747,8 +1740,6 @@ is more area.
 #[fit] Many traps
 
 ---
-
-## Many traps give $1/f$
 
 <!--pan_doc:
 
@@ -1759,7 +1750,7 @@ equation below.
 
 The second equation adds up the Lorentzians from all the traps. The $\tau$ on top cancels
 the $\tau$ below, and what's left is the same arctan integral as for $kT/C$, with
-$u = 2\pi f\tau$. Notice what's left of the frequency at the end.
+$u = 2\pi f\tau$. 
 
 -->
 
@@ -1770,9 +1761,10 @@ $$ S(f) \propto \int_0^\infty \frac{\tau}{1 + (2\pi f\tau)^2}\frac{d\tau}{\tau} 
 <!--pan_doc:
 
 A real oxide does not have traps with every time constant from zero to infinity, so this
-holds for frequencies between the slowest and the fastest trap.
+holds for frequencies between the slowest and the fastest trap. The sum is $1/f$, and that is flicker noise.
 
-The sum is $1/f$, and that is flicker noise.
+Flicker noise is directly linked to the trap density of the oxide interface, as such, anything that affect the trap density will affect
+flicker noise. How the foundry does the processing can matter a whole lot, so different fabs will have different flicker noise.
 
 -->
 
@@ -1781,9 +1773,7 @@ The sum is $1/f$, and that is flicker noise.
 <!--pan_doc:
 
 Figure 18 does the same sum numerically. The top plot is one trap in time, and the
-middle plot is its spectrum. The bottom plot is the spectrum of forty traps. Compare
-the slopes of the last two.
-
+middle plot is its spectrum. 
 -->
 
 ![fit](../media/rts_noise_tikz.pdf)
@@ -1813,9 +1803,9 @@ $$ S_{V_G}(f) = \underbrace{W L\, kT\, \lambda\, N_t}_{\text{traps}} \cdot \unde
 
 The trap density $N_t$ is how many traps the process has. The $kT$ is how close to the
 Fermi level a trap must be to switch, and $\lambda$ is how far the electron tunnels. You
-can't do much about those.
+can't do much about those, but you can protect your circuit so traps are not introduced during metalization.
 
-The area is yours. The number of traps grows with $WL$, but the power of each step
+The area you control. The number of traps grows with $WL$, but the power of each step
 falls as $1/(WL)^2$. What's left is $1/WL$.
 
 The $C_{ox}$ is squared because the step is squared, and there is no $C_{ox}$ in the number
@@ -1901,8 +1891,7 @@ The two are equal at the corner frequency, which we found in the MOSFET chapter.
 signal is above the corner, then more area is wasted. If it's below, then more current
 is wasted.
 
-Decide also how much noise you can live with. To go lower costs power and area, and nobody
-will notice.
+Decide also how much noise you can live with. 
 
 -->
 
@@ -1941,8 +1930,7 @@ voltage, and that is four times the capacitor.
 
 Averaging is a filter that only costs time. Take many samples, and use the mean. Figure 19
 shows white noise and flicker noise in grey, with the same rms value. The thick line is the
-average of every 100 samples. In a circuit without noise it would be a straight line. Compare
-the two.
+average of every 100 samples. In a circuit without noise it would be a straight line. 
 
 -->
 
@@ -1966,6 +1954,59 @@ something about the flicker noise itself.
 
 ---
 
+## Allan deviation: when to stop averaging
+
+<!--pan_doc:
+
+How long should we average? Take the average over a time $\tau$, and then one more right after. If
+averaging helps, then the two should be closer the longer we average. The Allan deviation $\sigma_A$ is
+how much they differ. It's used for oscillators and clocks, but it works for any signal.
+
+-->
+
+$$ \sigma_A^2(\tau) = \frac{1}{2}\overline{\left(\bar{x}_{k+1} - \bar{x}_k\right)^2} $$
+
+<!--pan_doc:
+
+Here $\bar{x}_k$ is average number $k$. The half is there since the noise of two averages adds up, and we want
+the noise of one. White noise falls as $1/\sqrt{\tau}$, and flicker noise is flat.
+
+-->
+
+---
+
+<!--pan_doc:
+
+Figure 20 is the Allan deviation of GR06 and GR07. GR06 makes one pulse at a time, and the first point is the noise
+of a single pulse. GR07 is an oscillator, with a frequency proportional to temperature. The trap in GR06 comes and goes, so
+there is one curve with it, and one without. The dashed line is what we'd get with only white noise. Look for
+where the curves leave it.
+
+-->
+
+![fit](../media/jnwtt_allan_long_tikz.pdf)
+
+<!--pan_doc:
+<sub>Figure 20: Measured Allan deviation of GR06 with the trap, GR06 when the trap is quiet, and GR07. The dashed line is the noise of one GR06 pulse, divided by the square root of the number of pulses</sub>
+
+One pulse has 610 mK of noise. For the first few milliseconds GR06 follows the dashed line, so the noise is white, and
+averaging works. After about 10 ms the slow noise takes over. With only white noise, 10 s of averaging would give
+3 mK. We get 34 mK without the trap, and after 20 s there is little to win from averaging longer.
+
+So white noise matters if we need a fast reading. If we have time to average, it's the flicker noise that
+decides how good the sensor can be.
+
+With the trap there is a bump, about 160 mK at 2 s. Averages much shorter than the trap's mean times see the
+trap in one state, and much longer averages see many jumps, which cancel. In between, one average
+can be mostly high, and the next mostly low.
+
+GR07 makes almost a million periods per second, so the white noise is gone after a few milliseconds, and the
+rest is flat.
+
+-->
+
+---
+
 ## Flicker noise: move the signal
 
 <!--pan_doc:
@@ -1974,7 +2015,7 @@ The first cure is area, and the next is to choose a PMOS. If that's not enough, 
 that flicker noise lives at low frequency, and the signal doesn't have to. Move the signal to a higher frequency before the
 amplifier, and move it back afterwards. That is chopping [@enz96].
 
-Figure 20 shows a chopper amplifier. Each chopper swaps the two wires back and forth at
+Figure 21 shows a chopper amplifier. Each chopper swaps the two wires back and forth at
 $f_{chop}$. Follow the signal, in blue, through the four spectra. Notice where the flicker
 noise, in red, comes in, and where it ends up.
 
@@ -1983,7 +2024,7 @@ noise, in red, comes in, and where it ends up.
 ![fit](../media/noise_chop_ckt_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 20: A chopper amplifier. The solid and dashed wires in a chopper are the two halves of the clock period. The spectra are at the input, after the first chopper, after the amplifier, and after the second chopper</sub>
+<sub>Figure 21: A chopper amplifier. The solid and dashed wires in a chopper are the two halves of the clock period. The spectra are at the input, after the first chopper, after the amplifier, and after the second chopper</sub>
 
 The signal goes through both choppers, up and back down again. The flicker noise only goes
 through the last one, so it's moved up to $f_{chop}$, where the low pass filter removes it.
@@ -1995,7 +2036,7 @@ The offset of the amplifier goes the same way.
 
 <!--pan_doc:
 
-Figure 21 shows the noise of an amplifier with a corner at 10 kHz, before and after
+Figure 22 shows the noise of an amplifier with a corner at 10 kHz, before and after
 chopping at 100 kHz. Look at 1 kHz, and then look for where the noise went.
 
 -->
@@ -2003,7 +2044,7 @@ chopping at 100 kHz. Look at 1 kHz, and then look for where the noise went.
 ![fit](../media/noise_chop_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 21: Simulated amplifier noise relative to the white noise, with and without chopping at 100 kHz</sub>
+<sub>Figure 22: Simulated amplifier noise relative to the white noise, with and without chopping at 100 kHz</sub>
 
 At 1 kHz the noise falls from 9.4 to 1.05 times the white noise. The flicker noise sits at
 100 kHz, and at the odd harmonics.
@@ -2022,7 +2063,7 @@ cost is a ripple at $f_{chop}$, and charge injection from the switches.
 Flicker noise is slow. If we measure it now, it is almost the same a moment later, so we
 can subtract it. That is autozeroing.
 
-Figure 22 shows how. A switch is closed in the phase it's labelled with. The noise of the
+Figure 23 shows how. A switch is closed in the phase it's labelled with. The noise of the
 amplifier is drawn as the source $v_n$. Work out the voltage across the capacitor in phase
 1, and then see what it does in phase 2.
 
@@ -2031,7 +2072,7 @@ amplifier is drawn as the source $v_n$. Work out the voltage across the capacito
 ![fit](../media/noise_az_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 22: An autozeroed amplifier. Offset and slow noise are drawn as one source, in red</sub>
+<sub>Figure 23: An autozeroed amplifier. Offset and slow noise are drawn as one source, in red</sub>
 
 In phase 1 the amplifier is in unity gain feedback, so the inverting input sits at $v_n$,
 and the capacitor stores it. In phase 2 the inverting input is at $v_i + v_n$, while the
@@ -2047,14 +2088,14 @@ other input is still at $v_n$. The amplifier only sees the difference, and $v_n$
 
 We can also subtract after the amplifier. Take one sample with only noise, and one sample
 with signal and noise. The slow noise is the same in both, it's correlated, so it
-disappears in the difference. Follow the two paths in Figure 23.
+disappears in the difference. Follow the two paths in Figure 24.
 
 -->
 
 ![fit](../media/noise_cds_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 23: Correlated double sampling. The input is grounded in phase 1, and connected to the signal in phase 2</sub>
+<sub>Figure 24: Correlated double sampling. The input is grounded in phase 1, and connected to the signal in phase 2</sub>
 -->
 
 ---
@@ -2092,7 +2133,7 @@ more area where it matters, and look at the histogram when the chip comes back. 
 than one chip.
 
 If one bad transistor can ruin the circuit, then don't let it sit in the same place. Figure
-24 shows a current mirror with four equal transistors. Three carry the input current, and
+25 shows a current mirror with four equal transistors. Three carry the input current, and
 one carries the output current. The switches take turns on which one it is. Think about
 what the bad transistor, in red, does to the output in each of the four turns.
 
@@ -2101,7 +2142,7 @@ what the bad transistor, in red, does to the output in each of the four turns.
 ![fit](../media/noise_dem_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 24: A current mirror that rotates its transistors. The one with the trap is the output transistor in this turn</sub>
+<sub>Figure 25: A current mirror that rotates its transistors. The one with the trap is the output transistor in this turn</sub>
 
 Assume the trap makes the current in the red transistor a bit too large. When it's the output
 transistor, the output is too large. In the other three turns it's on the input side, and the
@@ -2138,11 +2179,18 @@ last column.
 Start at the simple end. Current and area always work. Switches make a new set of problems, so
 use them when you must.
 
-Pictures by Carsten, Written by model, Approved by Carsten
 
 -->
 
 ---
+
+<!--pan_skip:-->
+
+#[fit] Thanks!
+
+--- 
+
+<!--pan_doc:
 
 # Summary
 
@@ -2163,11 +2211,11 @@ store the noise and subtract it.
 
 SPICE knows the average trap density, not the trap on your chip.
 
----
+
 
 # Would you like to know more?
 
-<!--pan_doc:
+
 
 The classic on noise in solid state devices, still the reference [@ziel]
 

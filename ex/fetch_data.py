@@ -402,6 +402,64 @@ def _dwells(st, dt):
     return runs[1:-1]
 
 
+def _fetch_allan_long(src, quiet):
+    """Allan deviation of GR06 and GR07, from one pulse to minutes.
+
+    The two 2026-08-04 noise runs are raw events: every GR06 pulse, and
+    every 907 periods of GR07, in blocks of 8000 with a short gap between.
+    Inside a block the averages are of neighbouring events. Beyond that
+    they are of whole blocks. The December run has the trap quiet, in 10 ms
+    bins. Nothing is taken out, so drift shows as a rise.
+    """
+    import json
+
+    import numpy as np
+
+    def adev(b, m):
+        """Overlapping, over the last axis, averaged over the others."""
+        c = np.cumsum(b - b.mean(-1, keepdims=True), -1)
+        c = np.concatenate((np.zeros(c.shape[:-1] + (1,)), c), -1)
+        e = (c[..., 2*m:] - 2*c[..., m:-m] + c[..., :-2*m]) / m
+        return float(np.sqrt(0.5 * np.mean(e**2)))
+
+    runs = {"GR06_trap": "noise-GR06-20260804-225027",
+            "GR07": "noise-GR07-20260804-235637"}
+    if not os.path.isfile(quiet) or not all(
+            os.path.isfile(os.path.join(src, r + ".u32"))
+            for r in runs.values()):
+        return 0
+
+    def ms(top):
+        return np.unique(np.round(np.logspace(
+            0, np.log10(top), int(8 * np.log10(top)) + 1)).astype(int))
+
+    out = []
+    for key, run in runs.items():
+        meta = json.load(open(os.path.join(src, run + ".meta.json")))
+        ch = meta["chunks"]
+        y = 1 / np.fromfile(os.path.join(src, run + ".u32"), "<u4")
+        y = y / np.median(y) * meta["k_per_ppm"] * 1e6      # in kelvin
+        size = ch[0]["n"]
+        b = y[:len(y) // size * size].reshape(-1, size)
+        dt = np.mean([c["elapsed_us"] * 1e-6 / c["n"] for c in ch])
+        block = (ch[-1]["t_unix"] - ch[0]["t_unix"]) / (len(ch) - 1)
+        out += [(key, dt * m, adev(b, m)) for m in ms(size // 4)]
+        out += [(key, block * m, adev(b.mean(1), m))
+                for m in ms(b.shape[0] // 8)]
+    h = open(quiet).readline().strip().split(",")
+    y = np.loadtxt(quiet, delimiter=",", skiprows=1,
+                   usecols=h.index("GR06_temp_c"))
+    out += [("GR06_quiet", 0.01 * m, adev(y, m)) for m in ms(20000)]
+    with open(os.path.join(DATA, "jnwtt_allan_long.csv"), "w",
+              newline="") as fo:
+        w = csv.writer(fo)
+        w.writerow(["curve", "tau_s", "adev_k"])
+        for key, t, v in out:
+            w.writerow([key, f"{t:.4g}", f"{v:.4g}"])
+    print(f"  jnwtt_allan_long.csv ({len(out)} points)")
+    return 1
+
+
 def fetch_jnwtt_trap(src):
     """Is the GR06 telegraph signal one trap, or the supply?
 
@@ -516,6 +574,8 @@ def fetch_jnwtt_trap(src):
                                 f"{p[m].mean():.4g}"])
         print("  jnwtt_trap_quiet_psd.csv")
         n += 1
+
+    n += _fetch_allan_long(src, quiet)
 
     #- GR06 and GR07 at the same time: the supply test
     meta_path = os.path.join(src, "corr-dual-20260804-232543.meta.json")
