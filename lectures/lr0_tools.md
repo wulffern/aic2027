@@ -261,9 +261,16 @@ set num_threads=8      ; CPU hardware threads available
 set skywaterpdk
 option noinit          ; don't print operating point data
 option klu
-optran 0 0 0 100p 2n 0 ; don't use dc operating point,
 option opts
 ```
+
+<!--pan_doc:
+
+Do not put `optran` in this file. It makes ngspice find the operating point with
+a transient, and how long that transient must be depends on the circuit. If you
+need it, set it in the testbench.
+
+-->
 
 ---
 

@@ -104,24 +104,24 @@
 \node[anchor=north west,armygreen] at (19.8,-2.15) {128 MHz};
 \fill (19.1,-1.9) circle (0.075);
 
-% ---- divider, right to left; the fourth flop closes the loop ----
+% ---- divider, right to left; four flops, the last one closes the loop ----
 \draw[->] (19.1,-1.9) -- (19.1,\yd) -- (18.0,\yd);
-\pllBlk{16.8}{-6.05}{18.0}{-5.15}{$\div 8$}
+\pllBlk{16.8}{-6.05}{18.0}{-5.15}{$\div 2$}
 \draw[->] (16.8,\yd) -- (15.0,\yd);
 \pllBlk{13.8}{-6.05}{15.0}{-5.15}{$\div 2$}
 \draw[->] (13.8,\yd) -- (12.0,\yd);
 \pllBlk{10.8}{-6.05}{12.0}{-5.15}{$\div 2$}
 \draw[->] (10.8,\yd) -- (9.0,\yd);
 \pllBlk{7.8}{-6.05}{9.0}{-5.15}{$\div 2$}
-\draw (7.8,\yd) -- (6.9,\yd) to [short,-o] (6.9,\yp);
-\node[anchor=north,align=center] at (6.9,{\yp-0.1}) {CK/64\\ \color{armygreen}2 MHz};
-\pllTap{15.9}{CK/8}{16 MHz}
-\pllTap{12.9}{CK/16}{8 MHz}
-\pllTap{9.9}{CK/32}{4 MHz}
+\draw (7.8,\yd) -- (6.9,\yd);
+\pllTap{6.9}{CK/16}{8 MHz}
+\pllTap{15.9}{CK/2}{64 MHz}
+\pllTap{12.9}{CK/4}{32 MHz}
+\pllTap{9.9}{CK/8}{16 MHz}
 \node[anchor=west] at (19.4,\yd) {\textbf{DIVN}};
 
 % ---- feedback ----
-\draw[->] (12.9,\yd) -- (12.9,\yfb) -- (0.9,\yfb) -- (0.9,-0.45) -- (1.6,-0.45);
-\node[anchor=south] at (9.6,\yfb) {CK\_FB = CK/16};
+\draw[->] (6.9,\yd) -- (6.9,\yfb) -- (0.9,\yfb) -- (0.9,-0.45) -- (1.6,-0.45);
+\node[anchor=north] at (3.0,\yfb) {CK\_FB = CK/16};
 \end{circuitikz}
 \end{document}
