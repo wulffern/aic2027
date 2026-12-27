@@ -257,7 +257,7 @@ Models a device in an electric field where one pin is suddenly connected
 
 <!--pan_doc:
 
-The JEDEC standard splits ESD events into Human body model, Charged device model, and System level ESD. 
+The JEDEC standards cover the Human body model and the Charged device model. System level ESD has its own standard, IEC 61000-4-2. 
 
 Once mounted on the PCB, the ICs can be more protected against ESD events, however, it depends on the PCB, and how that reacts to a current. 
 
@@ -699,7 +699,7 @@ The latch-up process can start with electrons injected into the p-type substrate
 <!--pan_skip: -->
 
 1. Electrons injected into substrate, diffuse around, but will be accelerated by n-well to p-substrate built in voltage. Can end up in n-well
-2. PMOS drain can be forward biased by reduced n-well potential. Hole injection into n-well. Holes diffuse around, but will be accelerated by n-well to p-substrate built in voltage. Can end up in p-substrate under NMOS
+2. PMOS source or drain can be forward biased by reduced n-well potential. Hole injection into n-well. Holes diffuse around, but will be accelerated by n-well to p-substrate built in voltage. Can end up in p-substrate under NMOS
 3. NMOS source pn-junction can be forward biased. Electrons injected into p-substrate. Diffuse around, but will be accelerated by n-well to p-substrate built in voltage.
 4. Go to 2 (latch-up)
 

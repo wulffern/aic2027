@@ -4,8 +4,11 @@
 % is not enough at low current.
 %
 % The PMOS mirror (diode on the left) forces the two branch currents
-% equal, and the NMOS pair (diode on the right, K times wider, with R in
-% its source) sets what that current has to be. Every equation in the
+% equal, and the NMOS pair (diode on the right, the left one K times
+% wider, with R in its source) sets what that current has to be, as in
+% l3_gmcell. The K times device must not be the diode: then R adds to the
+% gate voltage of the other one, the loop gain is 2 - 1/sqrt(K), above
+% one, and the current runs away from the wanted value. Every equation in the
 % loop is satisfied at the intended operating point - and equally well at
 % zero current, where the PMOS rail sits at VDD and the NMOS rail at
 % ground, both devices off, nothing to wake them.
@@ -66,21 +69,21 @@
   \draw (gp1) |- (\xl,\yp);
   \fill (\xl,\yp) circle (0.075);
 
-  % ---- NMOS pair, diode connected on the right, R in that source ----
+  % ---- NMOS pair, diode connected on the right, R in the left source ----
   \draw (\xl,\yn) \lvmnmos{MN1}{};
   \draw (\xr,\yn) \lvnmos{MN2}{};
-  \draw (\xl,\yn) \vground;
   \coordinate (gn1) at (MN1.G);
   \coordinate (gn2) at (MN2.G);
   \draw (gn1) -- (gn2);
   \fill (gn2) circle (0.075);
   \draw (gn2) |- (\xr,{\yn+\grid});
   \fill (\xr,{\yn+\grid}) circle (0.075);
-  \node[anchor=west, scale=0.85] at ({\xr+0.4},{\yn+0.35}) {$K\times$};
+  \node[anchor=west, scale=0.85] at ({\xl-1.0},{\yn+0.75}) {$K\times$};
 
-  \draw (\xr,\yn) -- (\xr,0.6);
-  \draw (\xr,-1.0) \vresistor{$R$};
-  \draw (\xr,-1.0) \vground;
+  \draw (\xl,\yn) -- (\xl,0.6);
+  \draw (\xl,-1.0) \vresistor{$R$};
+  \draw (\xl,-1.0) \vground;
+  \draw (\xr,\yn) \vground;
 
   % branch wiring, straight down each column
   \draw (\xl,\yp) -- (\xl,{\yn+\grid});
@@ -99,7 +102,7 @@
   \fill (\xs,\yv) circle (0.075);
   \draw (MD.G) |- (\xs,{\yp+\grid});
   \fill (\xs,{\yp+\grid}) circle (0.075);
-  \node[anchor=west, scale=0.9] at ({\xs+0.75},{\yp+\grid+0.8}) {$M_D$};
+  \node[anchor=west, scale=0.9] at ({\xs+1.2},{\yp+\grid+0.8}) {$M_D$};
 
   \draw (\xs,\yp) \lvpmos{MSU}{};
   \node[anchor=west, scale=0.9] at ({\xs+0.45},{\yp+0.8}) {$M_{SU}$};

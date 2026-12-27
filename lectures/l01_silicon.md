@@ -218,7 +218,8 @@ is representable.
 
 That is not a small quantum. GR07's period is about seventy clock cycles
 at room temperature and falls by roughly one cycle for every five kelvin
-of warming, so **one clock cycle is about 4.75 K** - three times the
+of warming, so **one clock cycle is about 4.75 K** averaged over
+the sweep, and 4.3 K at room temperature. That is three times the
 whole calibrated error of Figure 6, and larger than the raw
 uncalibrated error of Figure 4.
 
@@ -300,11 +301,12 @@ and averaging longer makes the answer worse.
 ![fit](../media/jnwtt_allan_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 8: Allan deviation of both sensors over fifteen minutes in a quiet room. GR06 is lower at every averaging time. GR07 bottoms out at 57 mK after about eight seconds and then degrades; GR06 keeps improving out past a minute, to 31 mK</sub>
+<sub>Figure 8: Allan deviation of both sensors over fifteen minutes in a quiet room. GR06 is lower at every averaging time shown. GR07 bottoms out at 57 mK after about eight seconds and then degrades; GR06 keeps improving out past a minute, to 31 mK</sub>
 
 The two-hundred-fold event advantage does not appear anywhere on this
-plot. GR06 is the better sensor at every averaging time, from the
-shortest to the longest, and the gap widens.
+plot. GR06 is the better sensor at every averaging time shown, and the
+gap widens. Below about half a second it is the other way around, see
+[Noise](/aic2027/noise).
 
 That is worth sitting with, because within a single half-second capture
 GR07 really is the more precise of the two: its standard error is
@@ -434,7 +436,7 @@ a minute of GR06 with the slow dwell drift removed.
 
 Thermal noise would give a fuzzy band around zero. This gives two
 levels. That is random telegraph noise - a single charge trap in the
-silicon capturing and emitting one carrier - and it is the same
+oxide capturing and emitting one carrier - and it is the same
 mechanism the noise chapter introduces as the microscopic origin of
 flicker noise, here big enough to see one trap at a time.
 
@@ -455,8 +457,8 @@ So GR06's real single-reading accuracy is not its ±0.35 K
 three-point calibration - that is a ninety-second mean. A single reading
 can be six tenths of a kelvin off whenever the trap happens to be
 occupied.
-Unlike GR07's quantiser this is cheap to fix: a median over a second or
-two steps straight over it.
+A median steps over it, but only if it is much longer than the trap stays
+occupied, and that takes about a minute.
 
 -->
 
@@ -476,9 +478,9 @@ Two sensors from this course, on the same die, from the same principle.
   5-70 °C. What is left after a straight line is bandgap curvature: a
   $T\ln T$ term takes 1.33 K down to 0.23 K. Its limit for a single
   reading is not linearity at all but one charge trap worth about 0.6 K,
-  which a short median removes.
+  which takes a median over about a minute to remove.
 - GR07 has four times GR06's statistical precision within a capture and
-  is the worse sensor at every averaging time - its readings scatter
+  is the worse sensor when we average for more than half a second - its readings scatter
   twenty-four times more than its own statistics predict. Its output is
   quantised to whole clock cycles, 4.75 K each, and only noise dithering
   the crossing lets averaging resolve below that. How precise

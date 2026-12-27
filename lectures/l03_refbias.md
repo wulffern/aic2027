@@ -459,9 +459,9 @@ $$ V_{BG} = V_{G0} + (m-1)\frac{kT}{q}\ln{\frac{T_0}{T}} +T\left[\frac{k}{q}\ln{
 
 where $V_{G0}$ is the bandgap extrapolated to zero Kelvin, $V_{be0}$ is the
 base emitter voltage measured at a temperature $T_0$, the $J$'s are the current
-densities, and $m$ is the exponent that collects the temperature dependence of
-the saturation current and of the bias current - about 3 for a diode run at
-constant current, and we will come back to it in the curvature section.
+densities, and $m$ is the exponent of $T$ in the saturation current, about 3 in
+theory. The bias current is PTAT, and that is where the $-1$ comes from. We will
+come back to it in the curvature section.
 
 Read the three terms. The first is a constant. The third is proportional to
 $T$, and the resistor ratio is the knob on it. The second is the awkward one:
@@ -531,6 +531,10 @@ Read the axes before anything else. The whole vertical range is about 3 mV on
 an output of 1.207 V, so the curve you are looking at is flat to roughly
 15 ppm/K over the range - the plot is magnified enormously.
 
+The peak is at 1.207 V, and not at the 1.25 V we calculated. The bow tells us
+why. It is as deep as $m \approx 3.7$ would give, so $(m-1)kT_0/q$ is about
+70 mV, and the $V_{G0}$ in this model must then be about 1.14 V.
+
 Then look at the shape. It rises, peaks a little above room temperature, and
 falls away on both sides. That peak is not an accident: it is the temperature
 where we chose the slope to be zero, and the resistor ratio put it there. The
@@ -553,7 +557,7 @@ interesting: the *peak moves*. The slow corner is still climbing at 125 C while
 the fast corner has already turned over near 0 C.
 
 A moving peak means the linear balance has shifted, not that the curvature term
-misbehaved. The bracket we so carefully set to $(m-1)k/q$ is only zero at
+misbehaved. The bracket we so carefully set to $(m-1)k/q$ is only right at
 typical: when the resistors and $V_{BE}$ walk to a corner, the bracket picks up
 a residue, and a residue in the bracket is a term proportional to $T$, which
 tilts the whole curve and drags the maximum with it. 
@@ -1167,7 +1171,9 @@ it behaves as a resistance
 $$ Z = \frac{1}{f C_1} $$
 
 and the transconductance becomes $g_{m1} = f C_1$: set by a clock frequency
-and a capacitor ratio rather than by a resistor. That is attractive, because a
+and a capacitor rather than by a resistor. If that $g_m$ drives a capacitor
+$C_2$, then $g_{m1}/C_2 = f C_1/C_2$, a clock frequency and a capacitor ratio.
+That is attractive, because a
 frequency can come from a crystal and a capacitor matches better than a
 resistor - at the price of the switching noise the switched capacitor chapter
 worries about.
