@@ -1286,15 +1286,15 @@ The quantizer generates the next $y_{sd}$ and I have the option to add dither.
 
 Four details in the full script are not in this excerpt and matter if you want to reproduce the plots. The input is scaled to 0.7 of full scale, because a true 1-bit loop overloads if you drive it all the way — the integrator runs away and the output degenerates into a slow square wave. The first two samples are thrown away, because the integrator starts at zero and needs a moment to settle. The dither has the same power as the quantization noise, $\Delta^2/12$, which is enough to break up idle tones without swamping the signal. And, like every spectrum in this chapter, the plotted spectra are power-averaged over 16 noise realisations: a single FFT of noise has bins that stand around 10 dB above the floor and look like spurs, while real tones are the same in every run and survive the averaging.
 
-One inconsistency is worth flagging rather than hiding. This `quantize` uses a step of $2/(2^B-1)$ for more than one bit, a mid-tread converter whose levels include zero, while the `adc` function earlier in this chapter uses $\Delta = 2/2^B$, a mid-rise converter with no zero level. Both are real converters and both appear in real silicon; they differ by half a step and by whether a zero input produces a zero output. The $\Delta^2/12$ result holds for either. Just do not mix the two definitions when you are comparing measured numbers against theory, which is exactly the sort of half-LSB discrepancy that costs an afternoon.
+One inconsistency is worth flagging rather than hiding. This `quantize` uses a step of $2/(2^B-1)$ for more than one bit, a mid-tread converter whose levels include zero, and that gives $2^B + 1$ levels, while the `adc` function earlier in this chapter uses $\Delta = 2/2^B$, a mid-rise converter with no zero level. Both are real converters and both appear in real silicon; they differ by half a step and by whether a zero input produces a zero output. The $\Delta^2/12$ result holds for either. Just do not mix the two definitions when you are comparing measured numbers against theory, which is exactly the sort of half-LSB discrepancy that costs an afternoon.
 
 -->
 
 
 ```python
 def quantize(v,bits):
-    #- 2**bits levels reaching +/-1, so bits=1 is
-    #- a genuine two-level quantizer
+    #- bits=1 is a genuine two-level quantizer. More
+    #- bits is mid-tread, with 2**bits + 1 levels
     levels = 2**bits
     if(levels == 2):
         return 1.0 if v >= 0 else -1.0

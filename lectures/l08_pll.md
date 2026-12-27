@@ -93,7 +93,7 @@ photons transmitted is defined by $E = \hbar \omega = h f$.
 I also know that quantum electro dynamics is the most precise theory in 
 physics, so we know what's going on. 
 
-As long as the Rubidium crystal is clean (few energy states in the vicinity of the hyperfine transition), the distance between atoms stay constant, the temperature 
+As long as the Rubidium gas is clean (few energy states in the vicinity of the hyperfine transition), the atoms are not disturbed too much by each other, the temperature 
 does not drift too much, then the frequency will be precise. So I buy a [rubidium oscillator](https://www2.mouser.com/ProductDetail/IQD/LFRBXO059244Bulk?qs=iw0hurA%2FaD0K8weKx%2Fu2ow%3D%3D) at 
 a cost of \$ 3k.
 
@@ -696,18 +696,18 @@ We can see that the loop gain at low frequency is large, and proportional to $1/
 
 The closed loop transfer function $\phi_{div}/\phi_{in}$ shows us that the divided phase at low frequency is the same as the input phase. Since the phase is the same, and the frequency must be the same, then we know that the output clock will be N times reference frequency.
 
-Which $K_{osc}$ went into that plot matters more than it looks. The schematic simulation gave 1.6 GHz/V; the extracted layout gives 1.01 GHz/V, and the difference is parasitic capacitance in the ring that simply does not exist until the oscillator is laid out. A third of the gain disappears, and since the loop gain is proportional to $K_{osc}$, the crossover moves from 0.59 MHz down to 0.43 MHz and the phase margin from 51 degrees to 43.
+Which $K_{osc}$ went into that plot matters more than it looks. The schematic simulation gave 1.6 GHz/V; the extracted layout gives 1.01 GHz/V, and the difference is parasitic capacitance in the ring that simply does not exist until the oscillator is laid out. A third of the gain disappears, and since the loop gain is proportional to $K_{osc}$, the crossover moves from 0.53 MHz down to 0.39 MHz and the phase margin from 45 degrees to 39.
 
-Eight degrees is not a catastrophe, and that is rather the point: it is the sort of erosion that is easy to spend twice over without noticing. Extract early, and design the loop with the number the silicon will actually have rather than the one the schematic promised.
+Six degrees is not a catastrophe, and that is rather the point: it is the sort of erosion that is easy to spend twice over without noticing. Extract early, and design the loop with the number the silicon will actually have rather than the one the schematic promised.
 
-It is also worth checking this plot against the assumption we made when we drew the linear model at all. The loop gain crosses 0 dB at 0.43 MHz, and the reference frequency is $256\ \text{MHz}/32 = 8$ MHz, so the loop bandwidth is a nineteenth of the reference. That clears the "one tenth of the reference" rule, which means the model is entitled to be believed. If it had not cleared it, the phase margin the plot reports would be a number about a model that does not describe the circuit — and that is a far worse situation than a poor phase margin, because it looks fine.
+It is also worth checking this plot against the assumption we made when we drew the linear model at all. The loop gain crosses 0 dB at 0.39 MHz, and the reference frequency is $256\ \text{MHz}/32 = 8$ MHz, so the loop bandwidth is about a twentieth of the reference. That clears the "one tenth of the reference" rule, which means the model is entitled to be believed. If it had not cleared it, the phase margin the plot reports would be a number about a model that does not describe the circuit — and that is a far worse situation than a poor phase margin, because it looks fine.
 
 -->
 
 ![fit](../media/pll_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 17: Magnitude and phase of the loop gain and the closed-loop transfer function from input phase to divider phase, using the oscillator gain measured on the extracted layout. The loop crosses 0 dB at 0.43 MHz with 43 degrees of phase margin</sub>
+<sub>Figure 17: Magnitude and phase of the loop gain and the closed-loop transfer function from input phase to divider phase, using the oscillator gain measured on the extracted layout. The loop crosses 0 dB at 0.39 MHz with 39 degrees of phase margin</sub>
 -->
 
 ---
@@ -732,7 +732,7 @@ The loop starts at the top of the oscillator's range and has to be
 dragged down, so the first microsecond is not feedback at all, it is the
 control node charging. Then the loop takes over, overshoots past the
 target, and rings once before settling. That single undershoot is the
-second order response the phase margin describes; 43 degrees is what one
+second order response the phase margin describes; 39 degrees is what one
 visible ring looks like.
 
 The grey band does not narrow as the loop settles. That is not the

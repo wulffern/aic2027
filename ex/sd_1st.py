@@ -41,8 +41,8 @@ u = x_s[0::nfs]
 bits = 1
 
 def quantize(v,bits):
-    #- 2**bits levels reaching +/-1, so bits=1 is a genuine two-level
-    #- quantizer. Without the clamp the "1-bit" output takes more than two
+    #- bits=1 is a genuine two-level quantizer. More bits is mid-tread, with
+    #- 2**bits + 1 levels reaching +/-1. Without the clamp the "1-bit" output takes more than two
     #- values whenever the integrator runs past full scale.
     levels = 2**bits
     if(levels == 2):
@@ -51,7 +51,7 @@ def quantize(v,bits):
     return float(np.clip(np.round(v/step)*step,-1,1))
 
 def lsb(bits):
-    """Quantizer step: 2**bits levels spanning -1 to +1."""
+    """Quantizer step, 2**bits - 1 of them from -1 to +1."""
     return 2/(2**bits-1)
 
 y_sn = np.array([quantize(v,bits) for v in u])

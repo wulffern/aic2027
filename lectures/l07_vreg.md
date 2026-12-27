@@ -404,7 +404,7 @@ ILOAD OUT 0 pwl 0 0 1u 0 50u 0.5
 
 Below is a plot of the current on the y-axis as a function of the $V_{GS}$ on the x-axis. The current covers about five orders of magnitude, from a few microamps to half an amp, over one volt of gate drive.
 
-That range is the problem, not the achievement. The transconductance of the pass-fet is roughly proportional to its current, and the pass-fet's $g_m$ sets the loop gain, so a regulator that is stable at 500 mA has a hundred thousand times less loop gain at 5 uA — or, looked at the other way, a compensation network chosen for the light load leaves the loop far too fast at the heavy one. There is no single compensation that is right across five decades.
+That range is the problem, not the achievement. The transconductance of the pass-fet is roughly proportional to its current, and the pass-fet's $g_m$ sets the bandwidth of the loop, so a regulator that is stable at 500 mA has something like a hundred thousand times less bandwidth at 5 uA — or, looked at the other way, a compensation network chosen for the light load leaves the loop far too fast at the heavy one. There is no single compensation that is right across five decades.
 
 Sometimes it's easier to split the range into multiple ranges, which is what the next figure is about.
 -->
@@ -684,7 +684,7 @@ On the top we can see the current $I_x$ and $I_o$, the second plot you can see t
 
 $$ V_o = V_{in} \times \text{ Duty-Cycle}$$
 
-, where the duty-cycle is the ratio between the duration of $A=1$ and $B=1$.
+, where the duty-cycle is the ratio between the duration of $A=1$ and the whole period.
 
 -->
 

@@ -34,8 +34,11 @@ KVCO_LAY = 1.013e9              # Hz/V, extracted layout, typical corner
 KVCO = 2 * np.pi * KVCO_LAY     # rad/s per volt on VDD_ROSC
 ICP = 1e-6                      # charge pump current
 R = 32e3 * 2                    # loop filter series resistor
-C1 = 6.024e-12                  # loop filter main capacitor
-C2 = 0.33e-12                   # loop filter shunt capacitor
+#- The capacitors are the extracted layout, all of the capacitance on VLPFZ
+#- and on VLPF. By count it is 22 and 3 unit capacitors. The notebook has
+#- 6.024 pF and 0.33 pF, and 0.33 pF is only one unit.
+C1 = 6.71e-12                   # loop filter main capacitor
+C2 = 0.95e-12                   # loop filter shunt capacitor
 N = 32                          # feedback divider
 FREF = 8e6                      # reference frequency, 256 MHz / 32
 
@@ -91,7 +94,7 @@ Drawn with the oscillator gain measured on the extracted layout,
 {KVCO_LAY/1e9:.2f} GHz/V, which puts crossover at {fc/1e6:.2f} MHz with
 {pm:.0f} degrees of phase margin. The schematic gave {KVCO_SCH/1e9:.1f}
 GHz/V and would have said {fc_s/1e6:.2f} MHz and {pm_s:.0f} degrees, so a
-third of the oscillator gain and eight degrees of margin went into
+third of the oscillator gain and six degrees of margin went into
 parasitic capacitance that only appears once the ring is laid out.
 
 Worth checking against the assumption the linear model rests on: the
@@ -118,7 +121,7 @@ because it looks fine.""", columns=1)
     ax.plot(f, np.angle(Cs, deg=True), colour="red",
             label="$\\phi_{div}/\\phi_{in}$", decimate=False)
     ax.vline(fc, colour="armygreen")
-    ax.annotate(fc * 1.15, pm - 180 + 8,
+    ax.annotate(fc * 1.15, -55,
                 f"Phase margin {pm:.0f}$^\\circ$", anchor="south west")
 
     fig.save("pll")
