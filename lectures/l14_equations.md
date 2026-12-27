@@ -202,13 +202,13 @@ $$ f_x = \frac{\pi f_0}{2} = \frac{1}{4RC} $$
 
 **Uncorrelated sources add in power**
 
-$$ \overline{e_{tot}^2} = \overline{e_{1}^2} + \overline{e_{2}^2} $$
+$$ \overline{v_{tot}^2} = \overline{v_1^2} + \overline{v_2^2} $$
 
 ---
 
 **Signal-to-noise ratio**
 
-$$ SNR = 10 \log\left(\frac{\overline{v_{sig}^2}}{\overline{e_{n}^2}}\right) $$
+$$ SNR = 10 \log\left(\frac{\overline{v_{sig}^2}}{\overline{v_n^2}}\right) $$
 
 **Noise factor and Friis' formula**
 

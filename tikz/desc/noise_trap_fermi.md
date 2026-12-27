@@ -11,7 +11,7 @@ is lowest. A dashed line, the Fermi level $E_F$, goes through all parts.
 Three traps, in red, are drawn as short lines in the oxide, one state
 each. The one above $E_F$ is empty, the one at $E_F$ is half full, and
 the one below is full. One arrow goes from the conduction band to the
-middle trap, a catch, and one goes back up, a release.
+middle trap, a capture, and one goes back up, a release.
 
 To the right, the Fermi-Dirac distribution $f(E)$ lies on its side. It is
 1 at the bottom, a half at $E_F$, and close to 0 at the top. Three red

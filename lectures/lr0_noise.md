@@ -204,7 +204,7 @@ does not matter how you write average power and RMS value. If you want
 you can invent your own notation for average power and RMS value.
 If you are presenting your calculations to other people, however, it is
 convenient if they understand what you have written. In the remainder of
-this chapter we will use $\overline{e_n^2}$ for average power when we talk
+this chapter we will use $\overline{v_n^2}$ for average power when we talk
 about voltage noise source and $\overline{i_n^2}$ for average power when
 we talk about current noise source. The $n$ subscript is used to identify
 different sources and can be whatever.
@@ -441,24 +441,13 @@ R_x(\tau ) &={}  \lim_{T\to\infty} \frac{1}{T}\int^{+T/2}_{-T/2}{ x(t)x(t + \tau
 
 <!--pan_doc:
 
-The weight $N_0$ has unit $V^2/Hz$, since $\delta(\tau)$ has unit $1/s$. It is
-not the mean square: for ideal white noise the mean square is infinite.
-
+where $N_0$ is a number. The spectral density is then
 -->
 
 ---
 
-<!--pan_doc:
-
-The reason being that in a true random process $x(t)$ is uncorrelated
-with $x(t + \tau )$ for any $\tau \neq 0$. If we use (6) we see
-that
-
--->
 
 ---
-
-$$\int_{-\infty}^{\infty}{\delta(\tau)e^{-j 2 \pi f \tau} d\tau} = e^0 = 1$$
 
 $$\begin{aligned}
   S_x(f) &=\: 2\int_{-\infty}^{\infty}{N_0\delta(\tau)e^{-j 2 \pi f \tau} d\tau} \\
@@ -467,14 +456,33 @@ $$\begin{aligned}
 &= 2N_0
 \end{aligned}$$
 
+<!--pan_doc:
 
+since
+
+-->
+
+--- 
+
+$$\int_{-\infty}^{\infty}{\delta(\tau)e^{-j 2 \pi f \tau} d\tau} = e^0 = 1$$
 
 <!--pan_doc:
+
+
 
 This means
 that the power spectral density of a white noise source is flat, or in
 other words, the same for all frequencies.
 -->
+
+<!--pan_doc:
+
+> Maybe you think "but that can't be true, then the power of the noise would be infinite, since the 
+> area under a flat spectral density would be infinite", and you'd be right. It's not entirely true. Quantum mechanics 
+> does step in at multiple terahertz and start to roll off the thermal noise spectrum. We'll see that later. 
+
+-->
+
 
 ---
 
@@ -482,8 +490,7 @@ other words, the same for all frequencies.
 
 Figure 2 shows white noise in three ways. The top plot is the noise as a function of time.
 The middle plot is the histogram, how often each value occurs. The bottom plot is the
-spectrum. Notice which plot tells you that the noise is Gaussian, and which tells you that
-it's white.
+spectrum. 
 
 -->
 
@@ -492,20 +499,10 @@ it's white.
 <!--pan_doc:
 <sub>Figure 2: Simulated white, Gaussian noise. Top: the first samples. Middle: the histogram. Bottom: the power spectral density, relative to its mean</sub>
 
-The histogram is Gaussian, and the spectrum is flat. You need both plots, since neither can
-be seen from the other. Later we'll meet noise where both look different.
-
 -->
 
 ---
 
-<!--pan_doc:
-
-> Maybe you think "but that can't be true, then the power of the noise would be infinite, since the 
-> area under a flat spectral density would be infinite", and you'd be right. It's not entirely true. Quantum mechanics 
-> does step in at multiple terahertz and start to roll off the spectrum. We'll see that later. 
-
--->
 
 
 
@@ -527,11 +524,11 @@ The average power is defined as
 -->
 
 $$\begin{aligned}
-  \overline{e_{tot}^2} &= \lim_{T\to\infty} \frac{1}{T}\int^{+T/2}_{-T/2}{ v_{tot}^2(t) dt} \\
+  \overline{v_{tot}^2} &= \lim_{T\to\infty} \frac{1}{T}\int^{+T/2}_{-T/2}{ v_{tot}^2(t) dt} \\
 &= \lim_{T\to\infty} \frac{1}{T}\int^{+T/2}_{-T/2}{ v_1^2(t) dt} \\
 &+  \lim_{T\to\infty} \frac{1}{T}\int^{+T/2}_{-T/2}{ v_2^2(t) dt} \\
 &+ \lim_{T\to\infty} \frac{1}{T}\int^{+T/2}_{-T/2}{ 2v_1(t)v_2(t) dt} \\
-&= \overline{e_{1}^2} + \overline{e_{2}^2}
+&= \overline{v_1^2} + \overline{v_2^2}
 + \lim_{T\to\infty} \frac{1}{T}\int^{+T/2}_{-T/2}{ 2v_1(t)v_2(t) dt}
 \end{aligned}$$
 
@@ -546,7 +543,7 @@ noise sources are uncorrelated.
 
 -->
 
-$$\overline{e_{tot}^2} = \overline{e_{1}^2} + \overline{e_{2}^2} \quad \text{if uncorrelated}$$
+$$\overline{v_{tot}^2} = \overline{v_1^2} + \overline{v_2^2} \quad \text{if uncorrelated}$$
 <!--pan_doc:
 
 -->
@@ -566,8 +563,8 @@ between signal power and noise power in linear systems. SNR is defined as
 
 $$\begin{aligned}
   SNR &= 10 \log\left(\frac{\text{Signal power}}{\text{Noise power}}\right)\\
-    &= 10 \log\left(\frac{\overline{v_{sig}^2}}{\overline{e_{n}^2}}\right)\\
-  &=  20 \log\left(\frac{v_{rms}}{\sqrt{\overline{e_{n}^2}}}\right)
+    &= 10 \log\left(\frac{\overline{v_{sig}^2}}{\overline{v_n^2}}\right)\\
+  &=  20 \log\left(\frac{v_{sig,rms}}{\sqrt{\overline{v_n^2}}}\right)
 \end{aligned}$$
 
 <!--pan_doc:
@@ -576,7 +573,7 @@ Signal to Noise and Distortion (SNDR) include the harmonics and intermodulation 
 come from non-linearities in the system.
 
 There are multiple ways to calculate SNDR and SNR. If
-we don’t know the expression for $\overline{e_{n}^2}$ we can do an FFT of
+we don’t know the expression for $\overline{v_n^2}$ we can do an FFT of
 our output signal. From the FFT we sum the signal bins into signal power, and the rest into noise power, or if we'd like, remove the harmonics. 
 
 $$SNR = 10 \log\left(\frac{\text{Signal power}}{\text{Noise power}\:-\:6 \:first\:harmonics}\right)$$
@@ -632,7 +629,15 @@ the individual stages and $G_i$ is the available gain of each stage.
 
 We can rewrite as
 
+-->
+
+--- 
+
 $$F = F_1 + \sum_{i=1}^{N-1}{\frac{F_{i+1} - 1}{\prod_{k=1}^{i}{G_{k}}}}$$
+
+<!--pan_doc:
+
+
 
 Friis' formula tells us that it is the noise in the first stage that is
 the most important if $G_1$ is large. We could say that in a system it
@@ -959,7 +964,7 @@ is shot noise. We don't have two noise sources, we have two ways to describe the
 <!--pan_doc: 
 
 This half of the chapter has one message. A single defect in the oxide, which
-catches an electron and lets it go, gives burst noise. Many of them give flicker
+captures an electron and lets it go, gives burst noise. Many of them give flicker
 noise.
 
 If you have not read the "Refresher" chapter, then I highly recommend you look
@@ -969,8 +974,7 @@ lattice, band structures, energy bands, bound states, Hamiltonian.
 
 If you can't be bothered to read another chapter first, then here's a brief. 
 
-The states of electrons are governed by the mathematics of quantum mechanics
-(QED Lagrangian). The equations tell us that around the atom nucleus the electron
+The states of electrons are governed by the mathematics of quantum mechanics. The equations tell us that around the atom nucleus the electron
 can only exist in certain energy states, bound states. If there is no state that
 the electron can transition to, then it does not change its state. The probability of
 transitions between states is ruled by QED Lagrangian.
@@ -1002,7 +1006,7 @@ to increase in order to keep the same inversion level.
 To limit the number of the dangling bonds it's common to introduce hydrogen to
 nullify dangling bonds. Hydrogen will share its electron with the dangling bond,
 and thus the available state is no more. 
-During processing, however, there are high energy steps, like plasma etch, and
+During processing, however, there are high energy steps, like 
 plasma deposition, that can introduce charges to MOSFET gates, or high impedance nodes,
 and release the hydrogen, or indeed, break the silicon oxide covalent bonds, and create new traps.
 
@@ -1029,7 +1033,9 @@ would be forward biased, and protects the gate.
 
 Figure 3 shows a differential pair with a diode on each gate. The input pair is a
 critical gate, since a trap there goes straight into the signal. Notice which way the
-diodes point.
+diodes point. 
+
+In the layout we should connect to the diodes in as low metal as possible.
 
 -->
 
@@ -1122,8 +1128,6 @@ $$\vert\psi\vert^2 \propto e^{-2\kappa x} = e^{-12.8 x}$$
 
 and the probability of finding an electron drops a decade every 0.18 nm. 
 
-How do I know that? 
-
 In Figure 6 we can see how the log of probability is a
 linear function of distance into the oxide and how the probability of finding an
 electron decreases. 
@@ -1194,9 +1198,7 @@ The fact that there is one more electron in that region changes the fields, and 
 we can imagine that the atoms actually move a bit, or at least, that the electron orbitals move a bit. In Figure 7 we can see an illustration.
 
 The figure has one curve for the empty trap, and one for the full trap. The horizontal
-axis is where the atoms sit, and the vertical axis is the total energy. Look for the
-point where the two curves cross.
-
+axis is where the atoms sit, and the vertical axis is the total energy. 
 
 -->
 
@@ -1206,8 +1208,8 @@ point where the two curves cross.
 <sub>Figure 7: Total energy against the position of the atoms, with the trap empty (blue) and full (red). The electron can only hop where the curves cross</sub>
 
 The electron can only hop where the two curves cross, and the atoms only get there
-when heat shakes them. The wait grows as $e^{E_B/kT}$, so a trap should switch
-faster on a warm chip [@henry77].
+when heat shakes them. The wait grows as $e^{E_B/kT}$, same as the Fermi-Dirac statistics we saw in the refresher chapter,
+so a trap should switch faster on a warm chip [@henry77].
 
 -->
 
@@ -1217,9 +1219,8 @@ faster on a warm chip [@henry77].
 
 <!--pan_doc:
 
-So far the trap has been theory. Figure 8 shows sixty seconds from GR06, a
-temperature sensor on a chip from this course. The temperature was held still, so
-the reading should be one flat, noisy line. Look for the times when it isn't.
+Figure 8 shows sixty seconds from the temperature sensor from group 6 in 2025. The temperature was held still, so
+the reading should be one flat, noisy line. Notice that sometimes the temperature appears to jump.
 
 -->
 
@@ -1228,11 +1229,11 @@ the reading should be one flat, noisy line. Look for the times when it isn't.
 <!--pan_doc:
 <sub>Figure 8: Sixty seconds of the GR06 temperature sensor from the measurement chapter, slow drift removed. The reading drops by about 0.6 K, stays there a second or two, and returns</sub>
 
-The reading has two levels, because one defect in one transistor is either empty or
+The reading has two levels, because one trap in one transistor is either empty or
 full.
 
 Ralls and colleagues saw the same thing in the drain current of small MOSFETs in
-1984 [@ralls84]. It has three names: random telegraph noise, popcorn noise, and
+1984 [@ralls84]. It has multiple names: random telegraph noise, popcorn noise, and
 burst noise.
 
 -->
@@ -1243,10 +1244,13 @@ burst noise.
 
 <!--pan_doc:
 
-If heat is what moves the atoms, then the trap should be slower on a cold chip.
+An electron needs energy to get out of the trap and back to the
+conduction band, and a warm chip has a higher probability for state transition, as set by
+Fermi-Dirac. The atoms must also move, and that is the barrier $E_B$. Both go as $e^{-E/kT}$, so the trap
+should be slower on a cold chip.
+
 Figure 9 tests that. It shows how long the trap stays in the low state, on a log
-axis, with the cold chip to the right. Look for a straight line that rises towards
-the cold side.
+axis, with the cold chip to the right. 
 
 -->
 
@@ -1255,8 +1259,10 @@ the cold side.
 <!--pan_doc:
 <sub>Figure 9: The GR06 trap's mean time in the low state against inverse thermal energy. The line is an Arrhenius law with an activation energy of 226 meV</sub>
 
-The points scatter, but they do rise. The slope of the line is an energy, 226 meV.
-With tunnelling alone the line would be almost flat, so the atoms do have to move.
+The points scatter, but they do rise. With tunnelling alone the line would be almost flat.
+The slope is an energy, 226 meV, but it's the sum of Fermi-Dirac and atoms moving, and one line can't tell us how much
+is the electron and how much is the atoms.
+
 
 -->
 
@@ -1267,9 +1273,9 @@ With tunnelling alone the line would be almost flat, so the atoms do have to mov
 <!--pan_doc:
 
 How often is the trap full? We've met that question before. In the diode chapter we used the
-Fermi-Dirac distribution to find the intrinsic carriers in silicon. It gave the probability that an electron
+Fermi-Dirac distribution to find the intrinsic carriers in silicon. Fermi-Dirac gave the probability that an electron
 has enough energy to be in a state in the conduction band. A trap is the same thing, except
-it's not a band, it's a single state with an energy $E_T$. Fermi-Dirac works for that too.
+it's not a band, it's a single state with an energy $E_T$. 
 
 Compare the equation with the one in the diode chapter. The only new thing is $g$.
 
@@ -1280,7 +1286,7 @@ $$ p = \frac{1}{1 + \frac{1}{g}e^{(E_T - E_F)/kT}}, \quad g = 2 $$
 <!--pan_doc:
 
 Here $p$ is the probability that the trap is full. The $g = 2$ is there because an empty trap
-can take an electron of either spin, but once it has one, there is no room for the other.
+can take an electron of either spin, but once it has one, there is no room for the other electron.
 
 -->
 
@@ -1289,46 +1295,42 @@ can take an electron of either spin, but once it has one, there is no room for t
 <!--pan_doc:
 
 Figure 10 is the band diagram from the MOSFET chapter, with the gate to the left, and three
-traps in the oxide. The gate voltage has bent the bands in the silicon down towards the oxide,
-and that's where the electrons are. Follow the dashed line, the Fermi level, to the
-Fermi-Dirac distribution on the right. Each dot is one of the traps. Compare the dots with what
-the traps do over time.
+traps in the oxide. The gate voltage has bent the bands in the silicon down close to the oxide, creating a channel.
+The location of the trap in relation to the Fermi-level control the capture and release of the trap. At the Fermi-level the
+mean time to capture and release of an electron is equal.
 
 -->
 
 ![fit](../media/noise_trap_fermi_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 10: Three traps in the oxide of a MOSFET with a gate voltage applied, the Fermi-Dirac distribution on the same energy axis, and each trap over time, where high is full. The arrows are one catch and one release. Not to scale, and drawn without $g$</sub>
+<sub>Figure 10: Three traps in the oxide of a MOSFET with a gate voltage applied, the Fermi-Dirac distribution on the same energy axis, and each trap over time, where high is full. The arrows are one capture and one release. Not to scale, and drawn without $g$</sub>
 
 Each trap has its own statistics. The one above the Fermi level lets go of the electron almost
 at once, so it's nearly always empty. The one below holds on for a long time, so it's nearly
-always full. The one at $E_F$ spends about as much time on each. The step is just as high for
+always full.  The step is just as high for
 all three.
-
-The three traps are drawn with the same depth and the same barrier, so that only the energy is
-different. In a real transistor those are different too, so one trap can switch in
-microseconds, and its neighbour in minutes.
 
 -->
 
 ---
 
-## Catch and release
+## Capture and release
 
 <!--pan_doc:
 
-On average the trap waits a time $\tau_c$ to catch an electron, and a time $\tau_e$ to release
-it. Both can be read from Figure 10.
+On average the trap waits a time $\tau_c$ to capture an electron, and a time $\tau_e$ to release
+an electron. The release time depends on the energy difference between the conduction band and the trap.
+The capture time does not, since the electron falls down into the trap, and that takes no energy. It depends on how many
+electrons there are in the conduction band, and that is set by the distance to the Fermi level.
 
-To catch an electron, there must be one in the conduction band. That is the same
-exponential as for the intrinsic carriers, and it depends on the distance from $E_C$ to
-$E_F$, at the surface of the silicon. To release it, the electron must get the energy to jump back up to the conduction band.
-That is again the same exponential, but now the distance is from $E_C$ to $E_T$.
+The energy the electron loses in the fall turns into heat. When it's captured, the atoms around the trap
+move to their new position, overshoot, and shake. The vibrations spread out in the oxide and the silicon. To
+get out again, the electron must get the energy back, also from heat.
 
 -->
 
-$$ \frac{1}{\tau_c} \propto e^{-(E_C - E_F)/kT}, \quad \frac{1}{\tau_e} \propto \frac{1}{g}e^{-(E_C - E_T)/kT} $$
+$$ \frac{1}{\tau_c} \propto \underbrace{e^{-(E_C - E_F)/kT}}_{\text{electrons in the band}}, \quad \frac{1}{\tau_e} \propto \frac{1}{g}\underbrace{e^{-(E_C - E_T)/kT}}_{\text{energy to get out}} $$
 
 <!--pan_doc:
 
@@ -1340,7 +1342,7 @@ $$ \frac{\tau_c}{\tau_e} = \frac{1}{g}e^{(E_T - E_F)/kT} = \frac{1-p}{p} $$
 
 <!--pan_doc:
 
-$E_C$ is gone, and we're back at Fermi-Dirac. The catch does not depend on the energy of the trap,
+$E_C$ is gone, and we're back at Fermi-Dirac. The capture does not depend on the energy of the trap,
 only the release does. The ratio tells us how far the trap is from the Fermi level.
 
 Why can't the trap take an electron from the valence band? It can, and there are plenty of
@@ -1352,7 +1354,7 @@ that the trap released a hole.
 
 Fermi-Dirac only gives the ratio. It does not say if the times are microseconds or seconds. That
 comes from how deep in the oxide the trap sits, and from the barrier $E_B$ in Figure 7. Both slow
-down the catch and the release by the same factor, so they cancel in the ratio.
+down the capture and the release by the same factor, so they cancel in the ratio.
 
 The gate voltage moves $E_T$ past $E_F$, as we'll see later. Kirton and Uren used that to measure how
 deep individual traps are [@kirton89].
@@ -1456,7 +1458,7 @@ The only thing we can choose is the area. In a 1 µm x 1 µm transistor one elec
 19 µV. In a minimum-size transistor it is 305 µV.
 
 That is for a trap at the interface. Deeper in the oxide the trap is closer to the gate,
-and counts less. In a PMOS the trap catches a hole, but the charge is just as big.
+and counts less. In a PMOS the trap captures a hole, but the charge is just as big.
 
 Measured steps can be several times larger. The current does not flow evenly
 across the channel, and a trap on a busy path blocks more than its share
@@ -1533,8 +1535,8 @@ silicon, and stays. Look at where the trap is compared to the Fermi level.
 <sub>Figure 13: One trap at a low and at a high gate voltage. The red arrow is equally long in both. The trace below is the trap over time, where high is full. Not to scale</sub>
 
 At the low voltage the trap is above the Fermi level, and nearly always empty. There are few
-electrons at the surface, so it waits a long time to catch one. At the high voltage the
-trap is below the Fermi level, and nearly always full. There are many electrons to catch, and the
+electrons at the surface, so it waits a long time to capture one. At the high voltage the
+trap is below the Fermi level, and nearly always full. There are many electrons to capture, and the
 step back up to the conduction band is larger, so it takes longer to release one.
 
 -->
@@ -1551,7 +1553,7 @@ blue, and the time it's full is in red. Look at how far apart the two lines are 
 ![fit](../media/rts_activity_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 14: How long one trap waits to catch an electron, and to let it go, against the gate voltage of a simulated sky130 nfet</sub>
+<sub>Figure 14: How long one trap waits to capture an electron, and to let it go, against the gate voltage of a simulated sky130 nfet</sub>
 
 Where the lines cross, the trap is full half the time. At the ends it's nearly always empty, or
 nearly always full, and the steps are rare. That is why a telegraph signal can appear or vanish
