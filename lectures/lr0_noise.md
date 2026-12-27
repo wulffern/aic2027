@@ -1519,17 +1519,18 @@ and it varies from device to device like mismatch does.
 The gate voltage does not remove the trap, and the step is just as high. What changes is how long
 the trap waits, because the gate voltage bends the bands.
 
-Figure 13 is the same trap at two gate voltages. The bands in the silicon bend more at the high
-voltage. The trap sits close to the silicon, so it follows the surface down, and a bit further, since it
-also gets some of the voltage over the oxide. Look at where the trap is compared to the Fermi
-level.
+Figure 13 is the same trap at two gate voltages. The trap has a fixed energy compared to the oxide
+around it, so the red arrow, from the edge of the oxide band to the trap, is just as long in both. But the
+gate voltage pulls the whole oxide down. It follows the bands at the surface of the silicon, and it
+tilts, since some of the voltage is over the oxide. The Fermi level is set by the bulk of the
+silicon, and stays. Look at where the trap is compared to the Fermi level.
 
 -->
 
 ![fit](../media/noise_trap_gate_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 13: One trap at a low and at a high gate voltage. The trace below is the trap over time, where high is full. Not to scale</sub>
+<sub>Figure 13: One trap at a low and at a high gate voltage. The red arrow is equally long in both. The trace below is the trap over time, where high is full. Not to scale</sub>
 
 At the low voltage the trap is above the Fermi level, and nearly always empty. There are few
 electrons at the surface, so it waits a long time to catch one. At the high voltage the

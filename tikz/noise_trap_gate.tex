@@ -5,8 +5,11 @@
 % The band diagram of the MOSFET chapter twice, with a low and a high
 % gate-source voltage, and the same trap. A higher gate voltage bends the
 % bands in the silicon more, so E_C at the surface comes closer to E_F.
-% The trap goes down with the surface, and a bit more, since it also gets
-% half of the voltage over the oxide. It starts above E_F and ends below.
+% The oxide bands are fixed to the silicon bands at the surface, so they go
+% down too, and tilt with the voltage over the oxide. The trap is fixed to
+% the oxide around it: the red arrow from the oxide band edge to the trap is
+% equally long in both. Compared to E_F, which is set by the silicon bulk,
+% the trap starts above and ends below.
 %
 % Energies in cm: kT = 0.4, E_F = 3, E_C = 5.2 and E_V = 2.4 in the bulk.
 %   low:  bending 0.5, oxide voltage 0.3, E_C = 4.7, E_T = 3.75
@@ -14,7 +17,8 @@
 % The trap is halfway through the oxide, 0.8 below E_C with no voltage over
 % the oxide. The time traces are random with the mean times
 % tau_c ~ exp((E_C-E_F)/kT) and tau_e ~ exp((E_C-E_T)/kT), same prefactor:
-% full 13 % of the time to the left, 92 % to the right. Not to scale.
+% full 13 % of the time to the left, 92 % to the right. Not to scale: the
+% oxide band edge is drawn 1.0 above E_C, and is 3.1 eV above.
 %
 % Blue is the silicon, red is the trap.
 %
@@ -24,7 +28,7 @@
 
 \begin{tikzpicture}[thick]
   \tikzset{every node/.append style={font=\Large}}
-  \useasboundingbox (-0.3,-2.75) rectangle (15.4,6.7);
+  \useasboundingbox (-0.3,-3.2) rectangle (15.4,6.7);
 
   \def\ef{3.0}
   \def\ecb{5.2}
@@ -33,8 +37,8 @@
   \def\xi{3.0}      % oxide to silicon
   \def\xe{7.0}      % end of the silicon
   \def\w{2.7}       % depletion width
-  \def\ylo{-2.1}    % the trace, trap empty
-  \def\yhi{-1.5}    % the trace, trap full
+  \def\ylo{-2.6}    % the trace, trap empty
+  \def\yhi{-2.0}    % the trace, trap full
 
   % \panel{bending}{oxide voltage}{trap energy}{title}
   \newcommand{\panel}[4]{
@@ -48,21 +52,24 @@
       (\x,{\evb-#1*(1-(\x-\xi)/\w)^2}) -- (\xe,\evb);
     \node[blue, anchor=north east] at (\xe,\ecb) {$E_C$};
     \node[blue, anchor=north east] at (\xe,\evb) {$E_V$};
-    \draw[gray, fill=gray!15] (\xg,{0.5-#2}) -- (\xg,{5.7-#2}) -- (\xi,5.7) -- (\xi,0.5) -- cycle;
+    \draw[gray, fill=gray!15] (\xg,{\evb-#1-0.8-#2}) -- (\xg,{\ecb-#1+1.0-#2})
+      -- (\xi,{\ecb-#1+1.0}) -- (\xi,{\evb-#1-0.8}) -- cycle;
     \draw[very thick] (0,{\ef-#1-#2}) -- (\xg,{\ef-#1-#2});
     \draw[<->] (0.35,{\ef-#1-#2+0.04}) -- (0.35,{\ef-0.04});
     \node[anchor=west] at (0.35,{\ef-0.5*(#1+#2)}) {$qV$};
     \draw[dashed] (0,\ef) -- (\xe,\ef);
     \node[anchor=south east] at (\xe,\ef) {$E_F$};
-    \draw[red, line width=2.4pt] (1.8,#3) -- (2.6,#3);
+    \draw[red, line width=2.4pt] (1.75,#3) -- (2.65,#3);
+    % from the oxide band edge at the trap down to the trap: always 1.8
+    \draw[red, <->] (2.2,{\ecb-#1+1.0-0.5*#2}) -- (2.2,{#3+0.04});
     \node[anchor=base] at (3.5,6.1) {#4};
-    \draw[gray!60, ->] (0.6,-2.4) -- (6.0,-2.4);
-    \node[anchor=west] at (6.0,-2.4) {time};
+    \draw[gray!60, ->] (0.6,-2.9) -- (6.0,-2.9);
+    \node[anchor=west] at (6.0,-2.9) {time};
   }
 
   \begin{scope}
     \panel{0.5}{0.3}{3.75}{low gate voltage}
-    \draw[red, very thick, fill=white] (2.2,3.92) circle (0.14);
+    \draw[red, very thick, fill=white] (2.46,3.92) circle (0.14);
     \fill[blue] (3.25,5.0) circle (0.12);
     \draw[red] (0.6,\ylo)
     -- (0.64,\ylo) -- (0.64,\yhi) -- (1.14,\yhi) -- (1.14,\ylo) -- (2.8,\ylo) -- (2.8,\yhi)
@@ -72,7 +79,7 @@
   \step{2}{
   \begin{scope}[shift={(8.2,0)}]
     \panel{1.6}{1.6}{2.0}{high gate voltage}
-    \fill[red] (2.2,2.17) circle (0.14);
+    \fill[red] (2.46,2.17) circle (0.14);
     \foreach \x/\y in {3.18/3.95, 3.5/4.2, 3.2/4.3, 3.8/4.5, 3.5/4.55}
       \fill[blue] (\x,\y) circle (0.12);
     \draw[red] (0.6,\yhi)
