@@ -1,0 +1,109 @@
+\input{tikz/fig_header.tex}
+
+% How GR06 turns temperature into a pulse width, as a block diagram.
+%
+% From the taped-out netlist, JNW_GR06.spice. The PTAT core makes a current
+% proportional to temperature. Two mirrors, NMOS and then PMOS, divide it
+% by ten each before it charges C. The reset switch shorts C. The
+% comparator trips when V_C reaches V_ref, a third of the supply from three
+% equal resistors. Outside the analogue block, a NOR of the comparator
+% output and the reset makes the pulse that is measured, so it is high from
+% the release of the reset until the comparator trips. That is the time t.
+% jnwtt_gr06 is the schematic of the same circuit.
+%
+% The red numbers are the suspects in the hunt for the trap: what can make
+% t step. 1 is the supply through V_ref, 2 the comparator, 3 the current.
+%
+% The waveforms are drawn, not measured, and the time is not to scale: the
+% reset comes about every 220 us, and t is 7 us.
+%
+% Built in steps on a slide: 1 is the blocks, 2 adds the waveforms, 3 adds
+% the suspects.
+\providecommand{\figstep}{9}
+\newcommand{\step}[2]{\ifnum\figstep<#1\relax\else#2\fi}
+
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+
+  \input{tikz/ckt_lib.tex}
+  \tikzset{every node/.append style={font=\Large}}
+  \useasboundingbox (-0.3,-5.5) rectangle (16.2,4.6);
+
+  % the current
+  \draw (0,2.2) rectangle (2.7,3.8);
+  \node[align=center] at (1.35,3.0) {PTAT\\core};
+  \draw[->] (2.7,3.0) -- (3.6,3.0);
+  \draw (3.6,2.2) rectangle (6.3,3.8);
+  \node[align=center] at (4.95,3.0) {mirrors\\$\div 100$};
+  \draw[->] (6.3,3.0) -- (7.2,3.0);
+  \node[anchor=south] at (6.8,3.05) {$I$};
+  \draw (7.2,3.0) -- (10.6,3.0);
+
+  % the capacitor
+  \fill (7.7,3.0) circle (0.075);
+  \draw (7.7,3.0) -- (7.7,2.35);
+  \draw[very thick] (7.35,2.35) -- (8.05,2.35);
+  \draw[very thick] (7.35,2.15) -- (8.05,2.15);
+  \draw (7.7,2.15) -- (7.7,1.5) \vground;
+  \node[anchor=east] at (7.35,2.2) {$C$};
+  \node[anchor=south] at (8.5,3.05) {$V_C$};
+
+  % the reset switch
+  \fill (9.2,3.0) circle (0.075);
+  \draw (9.2,3.0) -- (9.2,2.6);
+  \draw (9.2,2.05) -- (8.85,2.6);
+  \draw (9.2,2.05) -- (9.2,1.5) \vground;
+  \node[anchor=west] at (9.2,2.3) {reset};
+
+  % the reference
+  \draw[->] (2.7,0.0) -- (3.6,0.0);
+  \node[anchor=east] at (2.7,0.0) {$V_{DD}$};
+  \draw (3.6,-0.6) rectangle (6.3,0.6);
+  \node at (4.95,0.0) {$\div 3$};
+  \draw (6.3,0.0) -- (10.3,0.0) -- (10.3,1.8) -- (10.6,1.8);
+  \node[anchor=south] at (8.2,-0.02) {$V_{ref}$};
+
+  % the comparator
+  \draw (10.6,3.5) -- (10.6,1.3) -- (12.6,2.4) -- cycle;
+  \node at (10.95,2.95) {$+$};
+  \node at (10.95,1.85) {$-$};
+
+  % the pulse
+  \draw[->] (12.6,2.4) -- (13.2,2.4);
+  \draw (13.2,1.8) rectangle (14.8,3.0);
+  \node at (14.0,2.4) {NOR};
+  \draw[->] (14.0,1.1) -- (14.0,1.8);
+  \node[anchor=north] at (14.0,1.1) {reset};
+  \draw[->] (14.8,2.4) -- (15.6,2.4);
+  \node[anchor=south] at (15.4,2.5) {pulse};
+
+  % the waveforms
+  \step{2}{
+    \node[anchor=east] at (2.7,-1.4) {reset};
+    \draw (3.0,-1.7) -- (3.4,-1.7) -- (3.4,-1.15) -- (4.2,-1.15)
+      -- (4.2,-1.7) -- (9.4,-1.7) -- (9.4,-1.15) -- (10.2,-1.15)
+      -- (10.2,-1.7) -- (15.0,-1.7);
+    \node[anchor=east] at (2.7,-2.9) {$V_C$};
+    \draw[dashed] (3.0,-2.75) -- (15.0,-2.75);
+    \node[anchor=west] at (15.0,-2.75) {$V_{ref}$};
+    \draw[blue, very thick] (3.0,-2.1) -- (3.4,-2.1) -- (3.4,-3.6)
+      -- (4.2,-3.6) -- (8.2,-2.1) -- (9.4,-2.1) -- (9.4,-3.6)
+      -- (10.2,-3.6) -- (14.2,-2.1) -- (15.0,-2.1);
+    \node[anchor=east] at (2.7,-4.3) {pulse};
+    \draw[blue, very thick] (3.0,-4.6) -- (4.2,-4.6) -- (4.2,-4.05)
+      -- (6.47,-4.05) -- (6.47,-4.6) -- (10.2,-4.6) -- (10.2,-4.05)
+      -- (12.47,-4.05) -- (12.47,-4.6) -- (15.0,-4.6);
+    \draw[gray!60, thin] (4.2,-1.7) -- (4.2,-5.1);
+    \draw[gray!60, thin] (6.47,-2.75) -- (6.47,-5.1);
+    \draw[<->] (4.2,-4.95) -- (6.47,-4.95);
+    \node[anchor=west] at (6.55,-4.98) {$t$};
+  }
+
+  % the suspects
+  \step{3}{
+    \foreach \x/\y/\n in {3.6/0.6/1, 11.8/3.35/2, 3.15/3.8/3}
+      \node[circle, draw=red, fill=red, text=white, inner sep=1.5pt,
+        minimum size=0.62cm] at (\x,\y) {\n};
+  }
+
+\end{circuitikz}
+\end{document}

@@ -1647,13 +1647,31 @@ A current $I$, proportional to temperature, charges a capacitor $C$. A comparato
 when the voltage reaches $V_{ref}$, which is a third of the supply. The time that takes
 is the pulse width $t$, and that's what we measure.
 
+Figure 16 is the block diagram, with the waveforms below. Start at the reset, which
+empties the capacitor. When it lets go, the pulse starts, and $V_C$ ramps up. Look for what ends the
+pulse.
+
 -->
+
+![fit](../media/noise_gr06_block_tikz.pdf)
+
+<!--pan_doc:
+<sub>Figure 16: Block diagram of GR06, with the waveforms below. The red numbers are what could make the pulse width step: 1 is the supply, 2 is the comparator, and 3 is the current. The time is not to scale</sub>
+
+The pulse ends when $V_C$ reaches $V_{ref}$. The current makes the voltage on the capacitor grow
+at a rate $I/C$, so the time to get there is
+
+-->
+
+---
 
 $$ t = \frac{C V_{ref}}{I} \approx 7.1 \text{ µs}, \quad V_{ref} = \frac{V_{DD}}{3} $$
 
 <!--pan_doc:
 
-The equation gives us the suspects. If $t$ steps, it's because of the supply that sets
+A higher temperature gives a larger current, and a shorter pulse.
+
+Now we have the suspects, the red numbers in Figure 16. If $t$ steps, it's because of the supply that sets
 $V_{ref}$, the comparator that decides when we have reached $V_{ref}$, or the current
 $I$. The step we're looking for is 0.53 K, which is 1760 ppm of the pulse width.
 
@@ -1668,7 +1686,7 @@ Let's take the suspects one at a time.
 <!--pan_doc:
 
 GR07 is another sensor on the same chip, with the same supply. If the supply made GR06
-step, then GR07 would have to step at the same time, by $-1763$ ppm. Figure 16 shows
+step, then GR07 would have to step at the same time, by $-1763$ ppm. Figure 17 shows
 both sensors during the same minute. Look for steps in the lower plot that line up with
 the ones in the upper plot.
 
@@ -1677,7 +1695,7 @@ the ones in the upper plot.
 ![inline fit](../media/jnwtt_trap_supply_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 16: One minute of GR06 and GR07, recorded together on the same die, as fractional deviations on the same scale</sub>
+<sub>Figure 17: One minute of GR06 and GR07, recorded together on the same die, as fractional deviations on the same scale</sub>
 
 There are none. GR07 moves $-11 \pm 12$ ppm when GR06 steps, so it's not the supply.
 
@@ -1760,7 +1778,7 @@ The sum is $1/f$, and that is flicker noise.
 
 <!--pan_doc:
 
-Figure 17 does the same sum numerically. The top plot is one trap in time, and the
+Figure 18 does the same sum numerically. The top plot is one trap in time, and the
 middle plot is its spectrum. The bottom plot is the spectrum of forty traps. Compare
 the slopes of the last two.
 
@@ -1769,7 +1787,7 @@ the slopes of the last two.
 ![fit](../media/rts_noise_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 17: One simulated trap (top) has a Lorentzian spectrum (middle). Forty traps, with time constants spread evenly over three decades, add up to $1/f$ (bottom)</sub>
+<sub>Figure 18: One simulated trap (top) has a Lorentzian spectrum (middle). Forty traps, with time constants spread evenly over three decades, add up to $1/f$ (bottom)</sub>
 
 One trap is flat, and then falls as $1/f^2$. Forty traps fall as $1/f$ the whole way.
 
@@ -1781,13 +1799,13 @@ One trap is flat, and then falls as $1/f^2$. Forty traps fall as $1/f$ the whole
 
 <!--pan_doc:
 
-Keep all the constants in the sum, and we get the flicker noise voltage at the gate.
-It is the $K_f/(WLC_{ox}f)$ of the MOSFET chapter, with $K_f$ opened up. Look for what
-you, as a designer, can change.
+Keep all the constants in the sum, and we get the flicker noise voltage at the gate. It's
+the number of traps, times the power of one step, times the $1/f$. The power is the step
+$q/(C_{ox}WL)$ squared. Look for what you, as a designer, can change.
 
 -->
 
-$$ S_{V_G}(f) = \frac{q^2\, kT\, \lambda\, N_t}{W L\, C_{ox}^2\, f} $$
+$$ S_{V_G}(f) = \underbrace{W L\, kT\, \lambda\, N_t}_{\text{traps}} \cdot \underbrace{\left(\frac{q}{C_{ox} W L}\right)^2}_{\text{one step, squared}} \cdot \frac{1}{f} = \frac{q^2\, kT\, \lambda\, N_t}{W L\, C_{ox}^2\, f} $$
 
 <!--pan_doc:
 
@@ -1797,6 +1815,18 @@ can't do much about those.
 
 The area is yours. The number of traps grows with $WL$, but the power of each step
 falls as $1/(WL)^2$. What's left is $1/WL$.
+
+The $C_{ox}$ is squared because the step is squared, and there is no $C_{ox}$ in the number
+of traps to cancel one of them. In the MOSFET chapter the flicker noise was $K_f/(WLC_{ox}f)$,
+with only one $C_{ox}$. The other one is inside $K_f$.
+
+-->
+
+$$ S_{V_G}(f) = \frac{K_f}{W L\, C_{ox}\, f} \quad \Rightarrow \quad K_f = \frac{q^2\, kT\, \lambda\, N_t}{C_{ox}} $$
+
+<!--pan_doc:
+
+So $K_f$ is not only about the traps, it also depends on the thickness of the oxide.
 
 A PMOS is often quieter: holes see a higher barrier into the oxide, about 4.5 eV
 against 3.1 eV for electrons, so their tail is shorter and fewer traps are in reach.
@@ -1907,20 +1937,25 @@ voltage, and that is four times the capacitor.
 
 <!--pan_doc:
 
-Averaging is a filter that only costs time. Take many samples, and use the mean. Figure 18
-shows how much two averages in a row differ, for white noise and for flicker noise, as
-we average more samples. Compare the slopes.
+Averaging is a filter that only costs time. Take many samples, and use the mean. Figure 19
+shows white noise and flicker noise in grey, with the same rms value. The thick line is the
+average of every 100 samples. In a circuit without noise it would be a straight line. Compare
+the two.
 
 -->
 
 ![fit](../media/noise_average_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 18: Simulated Allan deviation of white noise and flicker noise, against the number of samples averaged. Both start at the same level</sub>
+<sub>Figure 19: Simulated white noise and flicker noise. Grey is the samples, and the thick line is the average of every 100 samples</sub>
 
-White noise falls as one over the square root of the number of samples. With 1000 samples
-it's 32 times lower. Flicker noise does not move, since there is always a trap slow enough
-to change between one average and the next.
+White noise is just as often too high as too low, so it cancels in the average. The noise
+falls as one over the square root of the number of samples, so 100 samples give
+ten times less noise.
+
+Flicker noise is slow. Most of the samples in one average are too high, or too low, together, so there is
+little to cancel. The average still has about 70 % of the noise. It does not help to average longer,
+since there is always a trap slow enough to change between one average and the next.
 
 So average until you reach the flicker noise, and then stop. To get further, we must do
 something about the flicker noise itself.
@@ -1937,7 +1972,7 @@ The first cure is area, and the next is to choose a PMOS. If that's not enough, 
 that flicker noise lives at low frequency, and the signal doesn't have to. Move the signal to a higher frequency before the
 amplifier, and move it back afterwards. That is chopping [@enz96].
 
-Figure 19 shows a chopper amplifier. Each chopper swaps the two wires back and forth at
+Figure 20 shows a chopper amplifier. Each chopper swaps the two wires back and forth at
 $f_{chop}$. Follow the signal, in blue, through the four spectra. Notice where the flicker
 noise, in red, comes in, and where it ends up.
 
@@ -1946,7 +1981,7 @@ noise, in red, comes in, and where it ends up.
 ![fit](../media/noise_chop_ckt_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 19: A chopper amplifier. The solid and dashed wires in a chopper are the two halves of the clock period. The spectra are at the input, after the first chopper, after the amplifier, and after the second chopper</sub>
+<sub>Figure 20: A chopper amplifier. The solid and dashed wires in a chopper are the two halves of the clock period. The spectra are at the input, after the first chopper, after the amplifier, and after the second chopper</sub>
 
 The signal goes through both choppers, up and back down again. The flicker noise only goes
 through the last one, so it's moved up to $f_{chop}$, where the low pass filter removes it.
@@ -1958,7 +1993,7 @@ The offset of the amplifier goes the same way.
 
 <!--pan_doc:
 
-Figure 20 shows the noise of an amplifier with a corner at 10 kHz, before and after
+Figure 21 shows the noise of an amplifier with a corner at 10 kHz, before and after
 chopping at 100 kHz. Look at 1 kHz, and then look for where the noise went.
 
 -->
@@ -1966,7 +2001,7 @@ chopping at 100 kHz. Look at 1 kHz, and then look for where the noise went.
 ![fit](../media/noise_chop_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 20: Simulated amplifier noise relative to the white noise, with and without chopping at 100 kHz</sub>
+<sub>Figure 21: Simulated amplifier noise relative to the white noise, with and without chopping at 100 kHz</sub>
 
 At 1 kHz the noise falls from 9.4 to 1.05 times the white noise. The flicker noise sits at
 100 kHz, and at the odd harmonics.
@@ -1985,7 +2020,7 @@ cost is a ripple at $f_{chop}$, and charge injection from the switches.
 Flicker noise is slow. If we measure it now, it is almost the same a moment later, so we
 can subtract it. That is autozeroing.
 
-Figure 21 shows how. A switch is closed in the phase it's labelled with. The noise of the
+Figure 22 shows how. A switch is closed in the phase it's labelled with. The noise of the
 amplifier is drawn as the source $v_n$. Work out the voltage across the capacitor in phase
 1, and then see what it does in phase 2.
 
@@ -1994,7 +2029,7 @@ amplifier is drawn as the source $v_n$. Work out the voltage across the capacito
 ![fit](../media/noise_az_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 21: An autozeroed amplifier. Offset and slow noise are drawn as one source, in red</sub>
+<sub>Figure 22: An autozeroed amplifier. Offset and slow noise are drawn as one source, in red</sub>
 
 In phase 1 the amplifier is in unity gain feedback, so the inverting input sits at $v_n$,
 and the capacitor stores it. In phase 2 the inverting input is at $v_i + v_n$, while the
@@ -2010,14 +2045,14 @@ other input is still at $v_n$. The amplifier only sees the difference, and $v_n$
 
 We can also subtract after the amplifier. Take one sample with only noise, and one sample
 with signal and noise. The slow noise is the same in both, it's correlated, so it
-disappears in the difference. Follow the two paths in Figure 22.
+disappears in the difference. Follow the two paths in Figure 23.
 
 -->
 
 ![fit](../media/noise_cds_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 22: Correlated double sampling. The input is grounded in phase 1, and connected to the signal in phase 2</sub>
+<sub>Figure 23: Correlated double sampling. The input is grounded in phase 1, and connected to the signal in phase 2</sub>
 -->
 
 ---
@@ -2055,7 +2090,7 @@ more area where it matters, and look at the histogram when the chip comes back. 
 than one chip.
 
 If one bad transistor can ruin the circuit, then don't let it sit in the same place. Figure
-23 shows a current mirror with four equal transistors. Three carry the input current, and
+24 shows a current mirror with four equal transistors. Three carry the input current, and
 one carries the output current. The switches take turns on which one it is. Think about
 what the bad transistor, in red, does to the output in each of the four turns.
 
@@ -2064,7 +2099,7 @@ what the bad transistor, in red, does to the output in each of the four turns.
 ![fit](../media/noise_dem_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 23: A current mirror that rotates its transistors. The one with the trap is the output transistor in this turn</sub>
+<sub>Figure 24: A current mirror that rotates its transistors. The one with the trap is the output transistor in this turn</sub>
 
 Assume the trap makes the current in the red transistor a bit too large. When it's the output
 transistor, the output is too large. In the other three turns it's on the input side, and the

@@ -1,8 +1,11 @@
 """What averaging and chopping do to white noise and to flicker noise.
 
-noise_average: the Allan deviation of white noise and of flicker noise
-against the number of samples averaged. White noise falls as the square
-root, flicker noise does not fall at all.
+noise_average: white noise and flicker noise in time, with the mean of
+every 100 samples on top. The mean of the white noise is ten times
+quieter, the mean of the flicker noise wanders almost as much as the noise
+does. noise_average_s1 has only the noise, the first step on the slide. The
+Allan deviation is checked too: it falls as the square root for white
+noise, and not at all for flicker noise.
 
 noise_chop: the noise of an amplifier with a 10 kHz flicker corner, before
 and after chopping at 100 kHz. Chopping multiplies the amplifier noise by
@@ -55,19 +58,40 @@ def average():
           f"times lower, flicker {1/np.interp(1000, ms, af):.2f}")
     assert abs(sw + 0.5) < 0.03 and abs(sf) < 0.03
 
-    fig = Figure("""Averaging helps against white noise, not flicker noise.
+    #- the same two noises in time, 50 averages of 100 samples
+    m, k = 100, 50
+    show = {}
+    for name, x in (("white", white), ("flicker", flick)):
+        v = x[:m*k] - x[:m*k].mean()
+        v = v/v.std()
+        a = v.reshape(k, m).mean(1)
+        show[name] = (v, a)
+        print(f"{name}: the average of {m} has {a.std():.2f} of the rms")
+    assert abs(show["white"][1].std() - 0.1) < 0.03
 
-Allan deviation, the typical difference between two averages in a row,
-against the number of samples in each average. Both noises start at the
-same level. White noise falls as one over the square root of the number of
-samples. Flicker noise stays where it is.""")
-    ax = fig.axes(xlabel="Samples averaged",
-                  ylabel="Allan deviation, relative",
-                  xlog=True, ylog=True, xlim=(1, 4096), ylim=(0.01, 2),
-                  width=11.0, height=5.0, legend_pos="south west")
-    ax.plot(ms, af, colour="red", label="flicker noise", decimate=False)
-    ax.plot(ms, aw, colour="black", label="white noise", decimate=False)
-    fig.save("noise_average")
+    for step, name in ((1, "noise_average_s1"), (2, "noise_average")):
+        fig = Figure("""Averaging helps against white noise, not flicker noise.
+
+Top: white noise, 5000 samples in grey, and the average of every 100
+samples as a thick line. Bottom: the same for flicker noise. Both have the
+same rms value over the time shown. The averages of the white noise are ten
+times quieter and lie almost on a straight line. The averages of the flicker
+noise wander up and down almost as much as the noise.""", vsep=1.2)
+        for title, colour in (("white", "black"), ("flicker", "red")):
+            v, a = show[title]
+            ax = fig.axes(title=f"{title.capitalize()} noise",
+                          xlabel="Sample" if title == "flicker" else "",
+                          ylabel="Noise, relative",
+                          xlim=(0, m*k), ylim=(-4, 4),
+                          width=13.0, height=2.9)
+            ax.plot(np.arange(m*k), v, colour="gray!90", style="thin",
+                    columns=900)
+            if step == 2:
+                #- one flat piece per average
+                ax.plot(np.repeat(np.arange(k + 1), 2)[1:-1]*m,
+                        np.repeat(a, 2), colour=colour,
+                        style="line width=1.8pt", decimate=False)
+        fig.save(name)
 
 
 def chop():
