@@ -101,14 +101,14 @@ $$ A = g_{m1} (r_{ds2} \parallel r_{ds4}) $$
 
 $$ \omega_{ugf} = \frac{g_{m1}}{C_L} $$
 
-Output swing: $$V_{DD} - 2 V_{DSAT}$$
+Output swing: $$V_{DD} - 3 V_{DSAT}$$
 
 <!--pan_doc:
 
 The gain is one intrinsic gain - 20 to 40 dB in a nanoscale process -
 and the unity gain frequency is set by the input pair transconductance
-over the load capacitance. The swing is generous: only a $V_{DSAT}$ lost
-at each rail.
+over the load capacitance. The swing is generous: a $V_{DSAT}$ lost at the
+top, and two at the bottom, for the input pair and the tail.
 
 For a buffer, a modest filter, or a bias loop, this is the correct
 answer, and reaching for anything fancier is vanity. When it is not
@@ -510,8 +510,8 @@ driving pass devices, anything that leaves the die.
 
 <!--pan_doc:
 
-To make all of this concrete, Figure 13 shows a fully differential
-two-stage OTA that will drive most switched capacitor circuits, with
+To make all of this concrete, Figure 13 and Figure 14 show a fully
+differential two-stage OTA that will drive most switched capacitor circuits, with
 every device sized. The notation is "WFLF": 24F4F means the width is
 24 and the length 4 minimum gate lengths, so the same schematic ports
 between processes by re-reading F. Only one side is drawn - the other
@@ -521,12 +521,14 @@ All the pieces of this chapter appear at once: a cascoded PMOS tail
 into the input pair, a cascoded current mirror load making the first
 stage output, a common source second stage with its 500 fF
 compensation capacitor returned to the cascode source instead of the
-gate - the cascoded Miller trick that hides the RHP zero - and, on the
-left, the CMFB amplifier. The outputs are sensed with 60k||20f
+gate - the cascoded Miller trick that hides the RHP zero - and, in
+Figure 13, the CMFB amplifier. The outputs are sensed with 60k||20f
 networks (the capacitor keeps the sense path fast where the resistor
 divider rolls off), compared against a 100k/100k mid-supply divider,
 and the correction is injected in parallel with the VBP bias of the
-first stage load.
+first stage load. Check the sign: if both outputs rise, $V_{CMFB}$
+falls, the load gives more current, and the output NMOS pulls them
+back down.
 
 -->
 

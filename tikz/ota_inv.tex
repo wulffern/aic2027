@@ -20,7 +20,7 @@
   \draw (g1) -- ++(-0.4,0) coordinate (g1a);
   \draw (g2) -- ++(-0.4,0) coordinate (g2a);
   \draw (g1a) -- (g2a);
-  \coordinate (gin) at (-1.15,\grid);
+  \coordinate (gin) at (g1a |- 0,\grid);
   \fill (gin) circle (0.075);
   \draw (gin) to [short,-o] ++(-0.7,0) node[anchor=east] {$v_i$};
 

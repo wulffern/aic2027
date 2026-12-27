@@ -3,10 +3,11 @@
 % The common mode feedback amplifier of the two-stage OTA, drawn on
 % its own so the loop is readable. VON and VOP are sensed through
 % 60k||20f networks and compared against a 100k/100k mid-supply
-% reference by a differential pair. Only the LEFT load is diode
-% connected; the right one mirrors it, so the amplifier's output is
-% the right drain - the high impedance node - which leaves as V_CMFB
-% and trims the first stage load of the OTA.
+% reference by a differential pair with diode loads. V_CMFB is the drain
+% on the sensing side, as in the 2025 original. The sign depends on it: when
+% the outputs rise V_CMFB falls, the first stage load gives more current,
+% and the output NMOS pulls the outputs back down. From the other drain the
+% loop is positive and the outputs end up at the supply.
 
 \begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
 
@@ -26,7 +27,7 @@
   % Each load PMOS is diode connected on its own - the two gates are
   % NOT tied together, so this is a pair of diode loads and not a
   % mirror. The gain is gm_n/gm_p, modest and well defined, which is
-  % what a common mode loop wants. V_CMFB leaves from the right drain.
+  % what a common mode loop wants. V_CMFB leaves from the left drain.
   \draw (1.0,4.8) to [Tpmos, n=cp1] ++(0,\grid);
   \draw (3.4,4.8) to [Tpmos, n=cp2, mirror] ++(0,\grid);
   \dsize{1.15}{5.9}{24F4F\\M=1}
@@ -39,10 +40,10 @@
   \draw (4.38,5.6) -- (4.95,5.6) -- (4.95,4.4) -- (3.4,4.4);
   \fill (3.4,4.4) circle (0.075);
 
-  %- the correction leaves from the right drain
-  \draw (3.4,4.05) -- (5.6,4.05) to [short,-o] ++(0.35,0);
-  \fill (3.4,4.05) circle (0.075);
-  \node[anchor=west, scale=0.85] at (6.05,4.05) {$V_{CMFB}$};
+  %- the correction leaves from the left drain, the sensing side
+  \draw (1.0,3.8) to [short,-o] ++(0.6,0);
+  \fill (1.0,3.8) circle (0.075);
+  \node[anchor=west, scale=0.85] at (1.7,3.8) {$V_{CMFB}$};
 
   % NMOS pair under the loads
   \draw (1.0,1.6) to [Tnmos, n=cn1] ++(0,\grid);
