@@ -403,13 +403,14 @@ def _dwells(st, dt):
 
 
 def _fetch_allan_long(src, quiet):
-    """Allan deviation of GR06 and GR07, from one pulse to minutes.
+    """Allan deviation of GR06 and GR07, from one pulse to an hour.
 
-    The two 2026-08-04 noise runs are raw events: every GR06 pulse, and
-    every 907 periods of GR07, in blocks of 8000 with a short gap between.
-    Inside a block the averages are of neighbouring events. Beyond that
-    they are of whole blocks. The December run has the trap quiet, in 10 ms
-    bins. Nothing is taken out, so drift shows as a rise.
+    The 2026-08-04 noise run has every GR06 pulse, in blocks of 8000 with
+    a short gap between. Inside a block the averages are of neighbouring
+    pulses. Beyond that they are of whole blocks. The December runs have
+    the trap quiet: two hours of both sensors together in 10 ms bins, and
+    then GR06 alone for twelve hours in 50 ms bins, used from 1 s and up.
+    Nothing is taken out, so drift shows as a rise.
     """
     import json
 
@@ -422,34 +423,40 @@ def _fetch_allan_long(src, quiet):
         e = (c[..., 2*m:] - 2*c[..., m:-m] + c[..., :-2*m]) / m
         return float(np.sqrt(0.5 * np.mean(e**2)))
 
-    runs = {"GR06_trap": "noise-GR06-20260804-225027",
-            "GR07": "noise-GR07-20260804-235637"}
-    if not os.path.isfile(quiet) or not all(
-            os.path.isfile(os.path.join(src, r + ".u32"))
-            for r in runs.values()):
+    run = os.path.join(src, "noise-GR06-20260804-225027")
+    night = os.path.join(src, "jnwtemp-GR06-trap-overnight-20261225.csv")
+    if not all(map(os.path.isfile, (quiet, night, run + ".u32"))):
         return 0
 
     def ms(top):
         return np.unique(np.round(np.logspace(
             0, np.log10(top), int(8 * np.log10(top)) + 1)).astype(int))
 
-    out = []
-    for key, run in runs.items():
-        meta = json.load(open(os.path.join(src, run + ".meta.json")))
-        ch = meta["chunks"]
-        y = 1 / np.fromfile(os.path.join(src, run + ".u32"), "<u4")
-        y = y / np.median(y) * meta["k_per_ppm"] * 1e6      # in kelvin
-        size = ch[0]["n"]
-        b = y[:len(y) // size * size].reshape(-1, size)
-        dt = np.mean([c["elapsed_us"] * 1e-6 / c["n"] for c in ch])
-        block = (ch[-1]["t_unix"] - ch[0]["t_unix"]) / (len(ch) - 1)
-        out += [(key, dt * m, adev(b, m)) for m in ms(size // 4)]
-        out += [(key, block * m, adev(b.mean(1), m))
-                for m in ms(b.shape[0] // 8)]
-    h = open(quiet).readline().strip().split(",")
-    y = np.loadtxt(quiet, delimiter=",", skiprows=1,
-                   usecols=h.index("GR06_temp_c"))
-    out += [("GR06_quiet", 0.01 * m, adev(y, m)) for m in ms(20000)]
+    meta = json.load(open(run + ".meta.json"))
+    ch = meta["chunks"]
+    y = 1 / np.fromfile(run + ".u32", "<u4")
+    y = y / np.median(y) * meta["k_per_ppm"] * 1e6          # in kelvin
+    size = ch[0]["n"]
+    b = y[:len(y) // size * size].reshape(-1, size)
+    dt = np.mean([c["elapsed_us"] * 1e-6 / c["n"] for c in ch])
+    block = (ch[-1]["t_unix"] - ch[0]["t_unix"]) / (len(ch) - 1)
+    out = [("GR06_trap", dt * m, adev(b, m)) for m in ms(size // 4)]
+    out += [("GR06_trap", block * m, adev(b.mean(1), m))
+            for m in ms(b.shape[0] // 8)]
+
+    def bins(path, col):
+        h = open(path).readline().strip().split(",")
+        d = np.loadtxt(path, delimiter=",", skiprows=1,
+                       usecols=(h.index("t_rel_s"), h.index(col)))
+        return d[:, 1], (d[-1, 0] - d[0, 0]) / (len(d) - 1)
+
+    y, dt = bins(quiet, "GR06_temp_c")
+    out += [("GR06_quiet", dt * m, adev(y, m)) for m in ms(100)]
+    y, dt = bins(night, "temp_c")
+    out += [("GR06_quiet", dt * m, adev(y, m))
+            for m in ms(3600 / dt) if dt * m > 1.05]
+    y, dt = bins(quiet, "GR07_temp_c")
+    out += [("GR07", dt * m, adev(y, m)) for m in ms(900 / dt)]
     with open(os.path.join(DATA, "jnwtt_allan_long.csv"), "w",
               newline="") as fo:
         w = csv.writer(fo)

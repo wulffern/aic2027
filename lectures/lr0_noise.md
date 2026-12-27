@@ -1982,7 +1982,7 @@ the noise of one. White noise falls as $1/\sqrt{\tau}$, and flicker noise is fla
 Figure 20 is the Allan deviation of GR06 and GR07. GR06 makes one pulse at a time, and the first point is the noise
 of a single pulse. GR07 is an oscillator, with a frequency proportional to temperature. The trap in GR06 comes and goes, so
 there is one curve with it, and one without. The dashed line is what we'd get with only white noise. Look for
-where the curves leave it.
+where the curves leave it, and for the bumps.
 
 -->
 
@@ -1992,8 +1992,8 @@ where the curves leave it.
 <sub>Figure 20: Measured Allan deviation of GR06 with the trap, GR06 when the trap is quiet, and GR07. The dashed line is the noise of one GR06 pulse, divided by the square root of the number of pulses</sub>
 
 One pulse has 610 mK of noise. For the first few milliseconds GR06 follows the dashed line, so the noise is white, and
-averaging works. After about 10 ms the slow noise takes over. With only white noise, 10 s of averaging would give
-3 mK. We get 34 mK without the trap, and after 20 s there is little to win from averaging longer.
+averaging works. With only white noise, 10 s of averaging would give 3 mK. We get 34 mK without the trap, and an hour
+of averaging only gets us to about 25 mK.
 
 So white noise matters if we need a fast reading. If we have time to average, it's the flicker noise that
 decides how good the sensor can be.
@@ -2002,8 +2002,16 @@ With the trap there is a bump, about 160 mK at 2 s. Averages much shorter than t
 trap in one state, and much longer averages see many jumps, which cancel. In between, one average
 can be mostly high, and the next mostly low.
 
-GR07 makes almost a million periods per second, so the white noise is gone after a few milliseconds, and the
-rest is flat.
+When the trap is quiet there is still a small bump, about 100 mK between 20 ms and 50 ms. Flicker noise alone would
+be flat. The bump fits a second trap, about fifty times faster than the first.
+
+GR07 makes almost a million periods per second, so the white noise is gone before the first point, and the
+rest is flat. How high it is depends on the temperature, since each period must be a whole number of clock
+cycles, see [Measured Silicon](/aic2027/measured_silicon). In December we got about 55 mK. On an evening in
+August, two degrees warmer, we got 27 mK.
+
+Could the slow noise be the room, and not the sensors? The two sensors are on the same chip, so a change in the room
+would move both. In the two hours we measured them together, they did not follow each other.
 
 -->
 
