@@ -67,9 +67,9 @@ A continuous effort from engineers like me have reduced the power consumption of
 order of magnitudes since the invention of the transistor 75 years ago. 
 
 One of the first commercial ADCs, the [DATRAC](https://www.analog.com/media/en/training-seminars/design-handbooks/Data-Conversion-Handbook/Chapter1.pdf) on page 24, was a 11-bit 50 kSps that consumed 500 W. That's Walden figure of merit of 
-4 $\mu$J/conv.step. Today's state-of-the-art ADCs in the same sampling range have a Walden figure of merit of 0.6 fJ/conv.step [@hsieh18].
+4.9 $\mu$J/conv.step. Today's state-of-the-art ADCs in the same sampling range have a Walden figure of merit of 0.6 fJ/conv.step [@hsieh18].
 
-4 $\mu$ / 0.6 f = 6.7e9, a difference in power consumption of almost 10 billion times !!!
+4.9 $\mu$ / 0.6 f = 8e9, a difference in power consumption of almost 10 billion times !!!
 
 Improvements to power consumption have become harder and harder, but I believe there is still far to go before we 
 cannot reduce power consumption any more. 
@@ -331,7 +331,7 @@ In A 3.5-mV Input Single-Inductor Self-Starting Boost Converter With Loss-Aware 
 ![left fit](../media/l11_teg_mdl_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 10: Model of a thermoelectric generator - a 1 to 50 mV/K source in series with a source resistance below 10 ohm - together with the self-starting boost converter architecture from Bose et al.</sub>
+<sub>Figure 10: Model of a thermoelectric generator - a 1 to 50 mV/K source in series with a source resistance below 10 ohm</sub>
 -->
 
 ---
@@ -427,7 +427,7 @@ P_load = V_D*i_load
 
 plt.subplot(2,1,1)
 plt.plot(i_load/m,V_D)
-plt.ylabel("Diode voltage [mA]")
+plt.ylabel("Diode voltage [V]")
 plt.grid()
 plt.subplot(2,1,2)
 plt.plot(i_load/m,P_load/m)
@@ -442,7 +442,7 @@ plt.show()
 <!--pan_doc:
 
 From the plot below we can see that to optimize the power we could extract from the photovoltaic cell we'd want to have a current 
-of 0.9 mA in the model above.
+of 0.95 mA in the model above.
 
 The [interactive version of this example](https://wulffern.github.io/aic2027/assets/examples/pv.html) plots the same
 equation both ways round, marks the maximum power point and reports the fill
@@ -454,7 +454,7 @@ dim room is a current problem rather than a voltage one.
 ![right fit](../media/pv_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 13: Diode voltage and delivered power versus load current for the photodiode model, with the maximum power point near 0.9 mA</sub>
+<sub>Figure 13: Diode voltage and delivered power versus load current for the photodiode model, with the maximum power point near 0.95 mA</sub>
 -->
 
 <!--pan_doc:

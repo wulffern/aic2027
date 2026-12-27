@@ -20,7 +20,7 @@
     \node at ({1.5*\cw},{0.55*\rh}) {$R$};
     \node at ({2.5*\cw},{0.55*\rh}) {$Q$};
     \node at ({3.5*\cw},{0.55*\rh}) {$\overline{Q}$};
-    \foreach \r/\vs/\vr/\vq/\vn in {1/0/0/L/L, 2/0/1/0/1, 3/1/0/1/0, 4/1/1/X/X}{
+    \foreach \r/\vs/\vr/\vq/\vn in {1/0/0/X/X, 2/0/1/0/1, 3/1/0/1/0, 4/1/1/L/L}{
       \node at ({0.5*\cw},{-(\r-0.5)*\rh}) {\vs};
       \node at ({1.5*\cw},{-(\r-0.5)*\rh}) {\vr};
       \node at ({2.5*\cw},{-(\r-0.5)*\rh}) {\vq};
@@ -44,7 +44,9 @@
   \end{scope}
 
   % ----------------------------------------------------------------
-  % Cross coupled NAND pair
+  % Cross coupled NAND pair. A NAND gives 1 for a 0 in, so 1 1 holds the
+  % state (L) and 0 0 is not allowed (X), and the gate S drives is Q-bar,
+  % as in l13/sr
   % ----------------------------------------------------------------
   \begin{scope}[shift={(0,0)}]
     \draw (7.3,6.6) \cicNand{n1};
@@ -54,9 +56,9 @@
     \draw (n2_in2) to [short,-o] ++(-1.6,0) node[anchor=east] {$R$};
 
     \draw (n1_out) -- ++(0.4,0) coordinate (sq1);
-    \draw (sq1) to [short,-o] ++(1.8,0) node[anchor=west] {$Q$};
+    \draw (sq1) to [short,-o] ++(1.8,0) node[anchor=west] {$\overline{Q}$};
     \draw (n2_out) -- ++(0.4,0) coordinate (sq2);
-    \draw (sq2) to [short,-o] ++(1.8,0) node[anchor=west] {$\overline{Q}$};
+    \draw (sq2) to [short,-o] ++(1.8,0) node[anchor=west] {$Q$};
 
     \draw (n2_in1) -- ++(-0.5,0) coordinate (n2a);
     \draw (n1_in2) -- ++(-0.5,0) coordinate (n1a);

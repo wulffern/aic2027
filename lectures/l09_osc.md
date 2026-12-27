@@ -344,12 +344,12 @@ The LC circuit will resonate back and forth. If there was no resistance in the c
 The system would be infinite Q. 
 
 The Q of the crystal oscillator can be described as $Q = 1/(\omega R_s C_f)$, assuming some common values 
-of $R_s = 50$, $C_f = 5e^{-15}$ and $\omega = 2 \pi \times 32$ MHz then $Q \approx 20$ k. 
+of $R_s = 50$, $C_f = 5 \times 10^{-15}$ and $\omega = 2 \pi \times 32$ MHz then $Q \approx 20$ k. 
 
-That number may not tell you much, but think of it like this, it will take 20 000 clock cycles before the amplitude falls by 1/e. For example, if the amplitude
-of oscillation was 1 V, and you stop introducing energy into the system, then 20 000 clock cycles later, or 0.6 ms, the amplitude would be 0.37 V.
+That number may not tell you much, but think of it like this, it will take $Q/\pi$, or about 6 300 clock cycles, before the amplitude falls by 1/e. For example, if the amplitude
+of oscillation was 1 V, and you stop introducing energy into the system, then 6 300 clock cycles later, or 0.2 ms, the amplitude would be 0.37 V.
 
-The same is roughly true for startup of the oscillator. If the crystal had almost no amplitude, then an increase of a factor $e$ would take 20 k cycles. 
+The same is roughly true for startup of the oscillator. If the crystal had almost no amplitude, then an increase of a factor $e$ would take thousands of cycles. 
 Increasing the amplitude of the crystal to 1 V could take milliseconds. 
 
 Most circuits on-chip have startup times on the order of microseconds, while crystal oscillators have startup time on the order of milliseconds. As such, for low power

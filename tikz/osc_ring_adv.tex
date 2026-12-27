@@ -1,18 +1,21 @@
 \input{tikz/fig_header.tex}
 
 % Current starved ring oscillator: a PMOS mirror copies I_control into
-% the supply of each inverter, and a V_control PMOS in series with each
-% branch throttles it further. One column per stage, no crossings.
+% the supply of each inverter, and a V_control PMOS in parallel adds to it.
+% The two currents sum, as in the equation for f: I_control sets the lowest
+% frequency, and V_control can only increase it.
 
 \begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
 
   \input{tikz/ckt_lib.tex}
 
-  \def\xa{2.6}    % stage columns
-  \def\xb{5.2}
-  \def\xc{7.8}
+  \def\xa{4.0}    % stage columns
+  \def\xb{7.4}
+  \def\xc{10.8}
   \def\ymir{5.6}  % mirror row (PMOS drain at \ymir, source at +\grid)
-  \def\yctl{4.0}  % V_control row
+  \def\yctl{3.5}  % V_control row, drains here
+  \def\dx{1.5}    % V_control device, left of its branch
+  \def\yvc{2.85}  % V_control rail
   \def\yinv{1.4}  % the ring
   \def\ycap{0.0}
 
@@ -45,28 +48,21 @@
   \fill (g1 |- 0,7.8) circle (0.075);
   \fill (g2 |- 0,7.8) circle (0.075);
 
-  % ---- V_control PMOS in series with each branch ----
-  \draw (\xa,\yctl) \lvmpmos{M4}{};
-  \draw (\xb,\yctl) \lvmpmos{M5}{};
-  \draw (\xc,\yctl) \lvmpmos{M6}{};
-  % V_control rail runs under the row; it crosses the branch drops
-  % without dots
-  \coordinate (g4) at (M4.G);
-  \coordinate (g5) at (M5.G);
-  \coordinate (g6) at (M6.G);
-  \draw (g4) -- (g4 |- 0,3.45);
-  \draw (g5) -- (g5 |- 0,3.45);
-  \draw (g6) -- (g6 |- 0,3.45);
-  \draw (g4 |- 0,3.45) -- (g6 |- 0,3.45);
-  \fill (g5 |- 0,3.45) circle (0.075);
-  \fill (g6 |- 0,3.45) circle (0.075);
-  \draw (g6) -- ++(0.9,0) coordinate (vctap);
-  \draw (vctap) to [short,-o] ++(0.4,0) node[anchor=west] {$V_{control}$};
-
-  % branch wiring: mirror drain to control source
-  \draw (\xa,\ymir) -- (\xa,{\yctl+\grid});
-  \draw (\xb,\ymir) -- (\xb,{\yctl+\grid});
-  \draw (\xc,\ymir) -- (\xc,{\yctl+\grid});
+  % ---- V_control PMOS from the supply, in parallel with each mirror ----
+  \foreach \x/\n in {\xa/M4, \xb/M5, \xc/M6} {
+    \draw ({\x-\dx},{\yctl+\grid}) \vsupply;
+    \draw ({\x-\dx},\yctl) \lvpmos{\n}{};
+    \draw ({\x-\dx},\yctl) -- (\x,\yctl);
+    \fill (\x,\yctl) circle (0.075);
+    \draw (\x,\ymir) -- (\x,\yctl);
+  }
+  % V_control rail runs under the row; it crosses the branches without dots
+  \draw (0.6,\yvc) -- (M6.G |- 0,\yvc) -- (M6.G);
+  \draw (M4.G) -- (M4.G |- 0,\yvc);
+  \draw (M5.G) -- (M5.G |- 0,\yvc);
+  \fill (M4.G |- 0,\yvc) circle (0.075);
+  \fill (M5.G |- 0,\yvc) circle (0.075);
+  \draw (0.6,\yvc) to [short,-o] ++(-0.4,0) node[anchor=east] {$V_{control}$};
 
   % ---- the ring ----
   \draw ({\xa-0.9-0.55},\yinv) \cicInv{i1};

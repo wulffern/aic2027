@@ -118,7 +118,7 @@ To compute the data rate, let's do a back of the envelope estimate of the data, 
 ```bash 
 Application Data Rate > 76 bits/ms = 76 kbps
 
-Assume 30 % packet loss
+Assume 30 % packet loss, send every packet 3 times
 
 Raw Data Rate > 228 kbps
 
@@ -373,8 +373,8 @@ People have been creative over the last 50 years in terms of encoding bits onto 
 | ----| ----|----| ----|
 | Binary phase shift keying | BPSK | Simple | Not constant envelope|
 | Quadrature phase-shift keying | QPSK |2bits/symbol| Not constant envelope|
-| Offset QPSK |OQPSK| 2bits/symbol | Constant envelope with half-sine pulse shaping|
-| Gaussian Frequency Shift Keying | GFSK | 1 bit/symbol| Constant envelope|
+| Offset QPSK |OQPSK| 2bits/symbol, constant envelope | Needs half-sine pulse shaping|
+| Gaussian Frequency Shift Keying | GFSK | Constant envelope| 1 bit/symbol|
 | Quadrature amplitude modulation| QAM | > 10 bits/symbol| Really non-constant envelope|
 
 ---
@@ -446,7 +446,7 @@ Standards like Zigbee used offset quadrature phase shift keying, with a constell
 ![inline fit](../media/l7_qpsk_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 4: QPSK constellation: four symbols at $\pm 1 \pm j$, or $\sqrt{2}e^{\pm j\pi/4}$, so 2 bits per symbol</sub>
+<sub>Figure 4: QPSK constellation: four symbols at $\pm 1 \pm j$, or $\sqrt{2}e^{\pm j\pi/4}$ and $\sqrt{2}e^{\pm j3\pi/4}$, so 2 bits per symbol</sub>
 -->
 
 <!--pan_doc:
@@ -722,11 +722,11 @@ The standard has continued to develop, with Low Energy introduced in 2010. The l
 -->
 
 
-## Bluetooth Basic Rate/Extended Data rate 
+## Bluetooth Basic Rate/Enhanced Data Rate 
 
 - 2.400 GHz to 2.4835 GHz
 - 1 MHz channel spacing
-- 78 Channels
+- 79 Channels
 - Up to 20 dBm
 - Minimum -70 dBm sensitivity (1 Mbps)
 - 1 MHz GFSK (1 Mbps), pi/4-DQPSK (2 Mbps), 8DPSK (3 Mbps)
@@ -889,7 +889,7 @@ One way to implement variable gain is to reconfigure the LNA. For an example, se
 
 <!--pan_doc:
 
-A typical Low Noise Transconductance Amplifier is seen below. It's a combination of both a common source, and a common gate amplifier. The current in the NMOS and PMOS is controlled by Vgp and Vgn. Keep in mind that at RF frequencies the signals are weak, so it's easy to provide the DC for the LNA with a resistor to a diode connected PMOS or NMOS.
+A typical Low Noise Transconductance Amplifier is seen below. It's two common source amplifiers, one NMOS and one PMOS. In [@thijssen20] the antenna is also coupled to the sources, so that LNA is a combination of both a common source, and a common gate amplifier. The current in the NMOS and PMOS is controlled by Vgp and Vgn. Keep in mind that at RF frequencies the signals are weak, so it's easy to provide the DC for the LNA with a resistor to a diode connected PMOS or NMOS.
 
 In a LNA the input impedance must be matched to what is required by the antenna/match in order to have maximum power transfer, that's the role of the inductors/capacitors.
 

@@ -360,7 +360,7 @@ $$ P_{RX} = \frac{P_{TX}}{D^2}\left[\frac{\lambda}{4\pi}\right]^2 $$
 
 **Receiver sensitivity**
 
-$$ P_{RX_{sens}} = -174\text{ dBm} + 10\log_{10}(DR) + NF + E_b/N_0 $$
+$$ P_{RX_{sens}} = -174\text{ dBm} + 10\log_{10}(R_b) + NF + E_b/N_0 $$
 
 ---
 

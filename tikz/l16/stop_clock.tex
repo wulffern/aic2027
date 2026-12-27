@@ -27,7 +27,8 @@
       (en) at (1.1,2.55) {Enable\\Logic};
     \draw[->] (-0.6,2.55) -- (en.west);
 
-    % latch
+    % latch, open while the clock is low: the bubble matters. An enable
+    % that changes while the clock is high must not reach the AND gate
     \draw[blue] (3.0,0.6) rectangle (4.6,3.0);
     \node[blue, anchor=west] at (3.08,2.55) {D};
     \node[blue, anchor=east] at (4.52,2.55) {Q};
@@ -44,7 +45,8 @@
     \node[font=\bfseries, anchor=south] at (8.7,2.6) {Clk out};
 
     % clock in: to the latch gate and the AND gate
-    \draw (2.5,-0.55) to[short,o-] (3.75,-0.55) -- (3.75,0.6);
+    \draw (2.5,-0.55) to[short,o-] (3.75,-0.55) -- (3.75,0.36);
+    \draw (3.75,0.48) circle (0.12);
     \fill (3.75,-0.55) circle (0.06);
     \draw (3.75,-0.55) -- (6.7,-0.55) -- (6.7,2.0) -- (cga.in 2);
     \node[font=\bfseries, anchor=east] at (2.35,-0.25) {Clk in};
