@@ -181,8 +181,8 @@ The allowed energy levels will split. If I only had two states interacting, the 
 
 $$ H = 
 \begin{bmatrix}
-A & 0 \\
-0 & -A
+E_0 & A \\
+A & E_0
 \end{bmatrix}
 $$
 
@@ -467,7 +467,7 @@ $$ \oint_{\partial \Sigma} \mathbf{B} \cdot d\mathbf{\ell} = \mu_0\left(
 
 ---
 
-These are the [Maxwell Equations](https://en.wikipedia.org/wiki/Maxwell%27s_equations), and are non-linear time dependent differential equations. 
+These are the [Maxwell Equations](https://en.wikipedia.org/wiki/Maxwell%27s_equations), and are linear, time dependent, partial differential equations. 
 
 Under the best of circumstances they are fantastically hard to solve! But it's how the real world works.
 
@@ -590,13 +590,13 @@ $$ J = \frac{C}{m^3}\frac{V}{m}\frac{m^2}{Vs} = \frac{C}{s}m^{-2}$$
 
 ---
 
-So multiplying by an area A with unit meters squared
+So multiplying by an area A with unit meters squared, over a length L where $E = V/L$
 
-$$ I = q n \mu A V$$
+$$ I = q n \mu \frac{A}{L} V$$
 
 and we can see that the conductance 
 
-$$G = q n \mu A$$
+$$G = q n \mu \frac{A}{L}$$
 
 ---
 
@@ -614,13 +614,14 @@ Or [Ohms law](https://en.wikipedia.org/wiki/Ohm%27s_law)
 
 # Diffusion current
 
-A difference in charge density will give rise to a diffusion current. The current density is
+A difference in carrier density will give rise to a diffusion current. The current density is
 
-$$ J = -q D_n \frac{d \rho}{dx}$$
+$$ J_n = q D_n \frac{d n}{dx} \text{ , } J_p = -q D_p \frac{d p}{dx}$$
 
 <!--pan_doc:
 
-,where $D_n$ is a diffusion constant, and $\rho$ is the charge density.
+,where $D_n$ and $D_p$ are diffusion constants, $n$ is the density of electrons, and $p$ is the density of holes. Both
+move towards lower density, but the electrons have a negative charge, so the sign is opposite.
 
 -->
 
@@ -639,7 +640,7 @@ like there is an average movement of charges away from that area. That's how I t
 
 -->
 
-$$-\frac{\hbar^2}{2 m} \frac{\partial^2}{\partial^2 x}\psi(x,t) +
+$$-\frac{\hbar^2}{2 m} \frac{\partial^2}{\partial x^2}\psi(x,t) +
 V(x)\psi(x,t) = i\hbar\frac{\partial}{\partial t} \psi(x,t) $$
 
 ---
@@ -727,7 +728,7 @@ The one-page version of this chapter:
 -->
 
 - Seven SI base units; electronics interacts with the world through the second and the ampere
-- Electrons are fermions: two per state, which is what builds shells, bands, and all of chemistry
+- Electrons are fermions: one per state, and two per energy level since there are two spins, which is what builds shells, bands, and all of chemistry
 - Energy lives in the fields: $E = -dV/dx$, and voltage is energy per charge
 - This refresher's job is vocabulary - enough physics to carry the diode and MOSFET chapters
 

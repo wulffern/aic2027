@@ -22,6 +22,5 @@ permalink: /plan/
 | 14   | Slides               | M3      | Low-power radio receivers | GFSK, QPSK, PSK, QAM, radio blocks                           |
 | 15   |                      |         | Energy Sources            | Energy Harvesting,                                           |
 | 16   |                      | M4      | Analog SystemVerilog      | Analog system verilog behavioral models                      |
-| 17   |                      |         | Q & A                     |                                                              |
-| 18   |                      | M5      |                           | Project deadline is April 30'th                                 |
+| 17   |                      | M5      | Q & A                     | Project deadline is April 30'th                              |
 |      |                      | M6      |                           | TTSKY27b (September 2027)                                         |

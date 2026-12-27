@@ -92,7 +92,7 @@ that turns out to matter far more than anything in the analogue.
 ![fit](../media/jnwtt_gr06_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 2: GR06, by Gabin Sbaffi, Erik K. Jensen and Renate Klemetsdal. The same front end, and the same NMOS shorting the capacitor - but its gate is a chip input. The host asserts reset, the capacitor discharges, and on release the ramp runs once. One pulse per stimulus, and its width is the observable. Nothing in this circuit is clocked</sub>
+<sub>Figure 2: GR06, by Gabin Sbaffi, Erik K. Jensen and Renate Klemetsdal. The same front end, and the same NMOS shorting the capacitor - but its gate is a chip input. The host asserts reset, the capacitor discharges, and on release the ramp runs once. The NOR gate makes the output high from the release until the ramp crosses $V_{ref}$. One pulse per stimulus, and its width is the observable. Nothing in this circuit is clocked</sub>
 
 At room temperature GR07 free-runs at about 910 kHz - a period near
 1.1 µs - so half a second of capture contains half a million periods.

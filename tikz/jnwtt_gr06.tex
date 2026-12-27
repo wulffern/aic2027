@@ -10,10 +10,13 @@
 %   x4   NCH_2C1F2              the pull-down that shorts CAP, gated by
 %                               the reset pin
 %
+% Outside JNW_GR06, on the way to the pin, a NOR of the comparator output
+% and the reset makes the pulse, as in noise_gr06_block.
+%
 % Nothing here is clocked. The loop is closed by the host: it asserts
-% reset, the capacitor is shorted, and on release the ramp runs once and
-% the output stays high until the next reset. One pulse per stimulus,
-% and its width is the observable.
+% reset, the capacitor is shorted, and on release the ramp runs once. The
+% output is high from the release until the ramp crosses V_ref. One pulse
+% per stimulus, and its width is the observable.
 
 \begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
 
@@ -58,12 +61,19 @@
   \draw (5.8,1.9) \cicOtaSSWP{$+$}{$-$};
   \draw (0.3,1.9) -- (cicOtaS_inp);
   \draw (5.0,1.1) -- (cicOtaS_inn);
-  \draw (cicOtaS_out) -- (10.0,1.5) to [short,-o] ++(0.5,0);
-  \node[anchor=west, scale=0.9, red] at (10.65,1.5) {OUT};
+
+  % ---- a NOR with the reset makes the pulse, outside the analogue block
+  \draw (9.8,1.18) \cicNor{nor};
+  \draw (cicOtaS_out) -- (nor_in1);
+  \draw[red] (7.0,-2.9) -- (9.4,-2.9) |- (nor_in2);
+  \draw (nor_out) to [short,-o] ++(0.5,0);
+  \node[anchor=west, scale=0.9, red] at ([xshift=0.65cm]nor_out) {OUT};
 
   % ---- the host closes the loop, not the chip ----
-  \draw[red] (-0.68,1.1) -- (-0.68,-2.9) -- (7.0,-2.9) to [short,-o] ++(0.5,0);
-  \node[anchor=west, scale=0.9, red] at (7.65,-2.9) {reset};
+  \draw[red] (-0.68,1.1) -- (-0.68,-2.9) -- (7.0,-2.9);
+  \fill[red] (9.4,-2.9) circle (0.075);
+  \draw[red] (9.4,-2.9) to [short,-o] ++(1.0,0);
+  \node[anchor=west, scale=0.9, red] at (10.55,-2.9) {reset};
   \node[anchor=north, scale=0.85, red!60!black, align=center] at (3.0,-3.3)
     {the host shorts the capacitor and lets go; the ramp then runs once,\\
      so one pulse comes out per reset and its width is the observable};

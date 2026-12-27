@@ -307,7 +307,7 @@ The equations in the books are good to give a physical understanding of what hap
 
 We teach quantum physics one year, and how to compute the density of states $N(E)$ from Schrodinger, the wave-function and Fermi-Dirac distribution. 
 
-Next year we talk about semiconductors, crystal lattice, band structure (density of states as a function of space), energy diagrams (band structure is complex, so we just use the lowest conduction band and highest valence band), doping to shift the Fermi level, and how we can create PN-junctions, bipolars and MOSFETS.
+Next year we talk about semiconductors, crystal lattice, band structure (energy as a function of momentum), energy diagrams (band structure is complex, so we just use the lowest conduction band and highest valence band), doping to shift the Fermi level, and how we can create PN-junctions, bipolars and MOSFETS.
 
 The year after we teach the current equations for MOSFETs, and the books don't have the link back to solid-state physics, after all, we already told the students that, they should remember!
 
@@ -923,7 +923,7 @@ channel length modulation (and DIBL) remains.
 
 The measured curve is captured by one equation with three cases, split on
 how $V_{DS}$ compares to $V_{eff}$. Read each case together with Figures
-22 to 24, which show what the inversion layer is doing in that region.
+23 to 25, which show what the inversion layer is doing in that region.
 
 -->
 
@@ -999,7 +999,7 @@ The curves so far are large signal: the actual currents and voltages. An
 amplifier works on small wiggles around a bias point, and for those we
 linearize. Two derivatives are all we keep at low frequency: how much
 drain current a gate wiggle gives, $g_m$, and how much the drain voltage
-steals back, $g_{ds}$. Figure 26 is those two derivatives drawn as a
+steals back, $g_{ds}$. Figure 27 is those two derivatives drawn as a
 circuit.
 
 -->
@@ -1136,14 +1136,14 @@ gate oxide and the depletion region under the channel.
 
  $$ \gamma = \frac{\sqrt{2 q N_A \epsilon_{si}}}{C_{ox}} $$
 
- $$ g_{s} = \frac{\partial I_{DS}}{\partial V_{SB}} \approx (n - 1) g_m \approx 0.2 g_m $$
+ $$ g_{s} = -\frac{\partial I_{DS}}{\partial V_{SB}} \approx (n - 1) g_m \approx 0.2 \text{ to } 0.5\, g_m $$
 
 <!--pan_doc:
 
 Reverse bias the source-bulk junction and the depletion region under the
 channel widens. The extra depletion charge must be imaged on the gate, so
 the threshold voltage rises - that is the square root above. The small
-signal version is the $g_s$ source in Figure 29, roughly a fifth of
+signal version is the $g_s$ source in Figure 29, a fifth to a half of
 $g_m$. It is a parasitic in a source follower, and a free extra input if
 you drive the bulk on purpose - a trick the OTA chapter returns to.
 
@@ -1190,7 +1190,7 @@ $C_{gs}$ and $C_{gd}$
 $$
 C_{gs} =
 \begin{cases}
-WLC_{ox} & \text{if }V_{DS} = 0 \\[15pt]
+\frac{1}{2}WLC_{ox} & \text{if }V_{DS} = 0 \\[15pt]
 \frac{2}{3}WLC_{ox} & \text{if }V_{DS} > V_{eff} \\[15pt]
 \end{cases}
 $$
@@ -1250,7 +1250,7 @@ voltage we met in the diode chapter.
 Of the four capacitances, $C_{gd}$ is the smallest on paper - just the
 overlap - and the most dangerous in practice. The reason is where it sits:
 between the input and the output of an amplifying stage. Look at the left
-of Figure 31: a common source stage with a current source load, gain
+of Figure 32: a common source stage with a current source load, gain
 $A = -g_m r_{d}$ from gate to drain, and $C_{gd}$ strapped across exactly
 that gain.
 
@@ -1265,8 +1265,8 @@ therefore be replaced by two grounded ones,
 
 [.column]
 
-If $Y(s) = 1/sC$ then 
- $Y_1(s) = 1/sC_{in}$ and $Y_2(s) = 1/sC_{out}$ where
+If $Y(s) = sC$ then 
+ $Y_1(s) = sC_{in}$ and $Y_2(s) = sC_{out}$ where
  $C_{in} = (1 + A) C$, $C_{out} = (1 + \frac{1}{A})C$
  
  $$ C_{in} \approx C_{gd}\, g_{m} r_{ds} $$
@@ -1666,7 +1666,7 @@ During the well implant, ions scatter off the edge of the photoresist and land i
 <!--pan_doc:
 
 Silicon is piezoresistive: squeeze it and the mobility changes. The table
-summarizes which direction of squeeze helps which device, and Figure 37
+summarizes which direction of squeeze helps which device, and Figure 39
 defines the three directions.
 
 -->
@@ -1931,7 +1931,7 @@ Msf and Mfs are exactly the corners that kill ratioed and skewed circuits.
 <!--pan_doc:
 
 Process variation cannot be prevented, but it can be measured and
-corrected. Figure 43 shows the standard trick.
+corrected. Figure 44 shows the standard trick.
 
 -->
 
@@ -2087,7 +2087,7 @@ Assume closely spaced devices ($D \approx 0$) $\Rightarrow \sigma^2 (\Delta P) =
 Pelgrom's law is bedrock: the variance of the difference between two
 matched devices scales as one over the gate area, because a bigger gate
 averages over more atomic-scale randomness. $A_P$ is a process constant
-you look up - for the threshold voltage it is a few mV per micrometer -
+you look up - for the threshold voltage it is a few mV$\cdot\mu$m -
 and the $S_P D$ term says devices drift apart with distance, which is why
 matched pairs sit next to each other.
 
@@ -2106,7 +2106,7 @@ the spread of the *current*. Kinget's expression [@kinget05] connects the two:
 
 ## Transistors with same $V_{GS}$ [@kinget05]
 
-$$\frac{\sigma_{I_D}^2}{I_D^2} = \frac{1}{WL}\left[\left(\frac{gm}{I_D}\right)^2 \sigma_{vt}^2 + \frac{\sigma_{\ell}^2}{\ell^2}\right] $$
+$$\frac{\sigma_{I_D}^2}{I_D^2} = \frac{1}{WL}\left[\left(\frac{gm}{I_D}\right)^2 A_{vt}^2 + \frac{A_{\ell}^2}{\ell^2}\right] $$
 
 Valid in  weak, moderate and strong inversion
 
@@ -2116,7 +2116,8 @@ Valid in  weak, moderate and strong inversion
 
 Kinget's expression turns Pelgrom into design guidance: the relative
 current error has a threshold-voltage part, amplified by $(g_m/I_D)^2$,
-and a gain-factor part. Everything a designer chooses - region, area,
+and a gain-factor part. The $A_{vt}$ and $A_\ell$ are Pelgrom's constants for the
+two. Everything a designer chooses - region, area,
 current - is in there, and the two slides below read the two consequences
 straight out of it.
 
@@ -2131,7 +2132,7 @@ The $1/\sqrt{WL}$ scaling has a brutal price tag attached:
 
 -->
 
-$$\frac{\sigma_{I_D}^2}{I_D^2} = \frac{1}{WL}\left[\left(\frac{gm}{I_D}\right)^2 \sigma_{vt}^2 + \frac{\sigma_{\ell}^2}{\ell^2}\right] $$
+$$\frac{\sigma_{I_D}^2}{I_D^2} = \frac{1}{WL}\left[\left(\frac{gm}{I_D}\right)^2 A_{vt}^2 + \frac{A_{\ell}^2}{\ell^2}\right] $$
 $$\frac{\sigma_{I_D}}{I_D} \propto \frac{1}{\sqrt{WL}}$$
 
 Assume $\frac{\sigma_{I_D}}{I_D} = 10\%$, We want $5\%$, how much do we need to change WL?
@@ -2159,7 +2160,7 @@ region matters too, and it cuts both ways:
 
 ## What else can we do?
 
-$$\frac{\sigma_{I_D}^2}{I_D^2} = \frac{1}{WL}\left[\left(\frac{gm}{I_D}\right)^2 \sigma_{vt}^2 + \frac{\sigma_{\ell}^2}{\ell^2}\right] $$
+$$\frac{\sigma_{I_D}^2}{I_D^2} = \frac{1}{WL}\left[\left(\frac{gm}{I_D}\right)^2 A_{vt}^2 + \frac{A_{\ell}^2}{\ell^2}\right] $$
 
 Strong inversion $\Rightarrow \frac{gm}{I_D} = \frac{2}{V_{eff}} = low$
 
@@ -2173,7 +2174,7 @@ Weak inversion $\Rightarrow \frac{gm}{I_D} = \frac{q}{n k T} \approx 25$
 
 ---
 
-$$\frac{\sigma_{I_D}^2}{I_D^2} = \frac{1}{WL}\left[\left(\frac{gm}{I_D}\right)^2 \sigma_{vt}^2 + \frac{\sigma_{\ell}^2}{\ell^2}\right] $$
+$$\frac{\sigma_{I_D}^2}{I_D^2} = \frac{1}{WL}\left[\left(\frac{gm}{I_D}\right)^2 A_{vt}^2 + \frac{A_{\ell}^2}{\ell^2}\right] $$
 
 <!--pan_doc:
 
@@ -2183,13 +2184,13 @@ to apply at the input to cancel it.
 
 -->
 
-$$\sigma_{I_D}^2 = \frac{1}{WL}\left[gm^2 \sigma_{vt}^2 + I_D^2\frac{\sigma_{\ell}^2}{\ell^2}\right] $$
+$$\sigma_{I_D}^2 = \frac{1}{WL}\left[gm^2 A_{vt}^2 + I_D^2\frac{A_{\ell}^2}{\ell^2}\right] $$
 
 Offset voltage for a differential pair
 
 $$ i_o = i_{o+} - i_{o-} =  g_m v_i = g_m (v_{i+} - v_{i-})$$
 
-$$ \sigma_{v_i}^2 = \frac{\sigma_{I_D}^2}{gm^2} = \frac{1}{WL}\left[\sigma_{vt}^2 + \frac{I_D^2}{gm^2}\frac{\sigma_{\ell}^2}{\ell^2}\right]  $$
+$$ \sigma_{v_i}^2 = \frac{\sigma_{I_D}^2}{gm^2} = \frac{1}{WL}\left[A_{vt}^2 + \frac{I_D^2}{gm^2}\frac{A_{\ell}^2}{\ell^2}\right]  $$
 
 High $\frac{gm}{I_D}$ is better (best in weak inversion)
 

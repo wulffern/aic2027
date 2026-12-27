@@ -158,8 +158,8 @@ they do mention $n_i$ doubles every 11 degrees Kelvin.
 
 In BSIM 4.8 [@bsim] the intrinsic carrier concentration is 
 
-$$ n_{i} = 1.45e10 \frac{TNOM}{300.15} \sqrt{\frac{T}{300.15} \exp^{21.5565981
-- \frac{E_g}{2kT}}} $$
+$$ n_{i} = 1.45e10 \frac{TNOM}{300.15} \sqrt{\frac{T}{300.15}} \exp\left(21.5565981
+- \frac{E_g}{2kT}\right) $$
 
 
 
@@ -224,7 +224,7 @@ In the quantum realm we must use the Schrodinger equation to compute the time
 evolution of the Energy, in one space dimension
 
 
-$$-\frac{\hbar^2}{2 m} \frac{\partial^2}{\partial^2 x}\psi(x,t) +
+$$-\frac{\hbar^2}{2 m} \frac{\partial^2}{\partial x^2}\psi(x,t) +
 V(x)\psi(x,t) = i\hbar\frac{\partial}{\partial t} \psi(x,t) $$
 
 where $m$ is the mass, $V$ is the potential, $\hbar = h/2\pi$.
@@ -466,7 +466,7 @@ location changes, according to the type of derivations above.
 Once the electrons are in the conduction band, then they follow the same
 equations as diffusion of a gas,  [Fick's law of
 diffusion](https://en.wikipedia.org/wiki/Fick%27s_laws_of_diffusion). 
-Any charge density concentration difference will give rise to a [diffusion
+Any carrier concentration difference will give rise to a [diffusion
 current](https://en.wikipedia.org/wiki/Diffusion_current) given by 
 
 \begin{equation}
@@ -475,7 +475,7 @@ current](https://en.wikipedia.org/wiki/Diffusion_current) given by
 J_{\text{diffusion}} = - qD_n \frac{\partial \rho}{\partial x}
 \end{equation}
 
-where $J$ is the current density, $q$ is the charge, $\rho$ is the charge density, and  $D$ is a diffusion
+where $J$ is the current density, $q$ is the charge of the carrier (negative for electrons), $\rho$ is the density of carriers, and  $D$ is a diffusion
 coefficient that through the [Einstein
 relation](https://en.wikipedia.org/wiki/Diffusion_current) can be expressed as
 $D = \mu k T$, where mobility $\mu = v_d/F$ is the ratio of drift velocity $v_d$
@@ -666,12 +666,12 @@ The hole concentration on the p-side and n-side could be written as
 [.column]
 
 $$
-\frac{p_p}{p_n} = e^{-q\Phi_0/kT}
+\frac{p_p}{p_n} = e^{q\Phi_0/kT}
 $$
 
 <!--pan_doc:
 
-The negative sign is because the built in voltage is positive on the n-type side 
+Most of the holes are on the p-side, because the built in voltage is positive on the n-type side.
 
 Assume that $-x_{p0}$ is the start of the junction on the p-side, and $x_{n0}$
 is the start of the junction on the n-side.
@@ -683,7 +683,7 @@ Then the hole concentration would change to
 -->
 
 $$
-\frac{p(-x_{p0})}{p(x_{n0})} = e^{q(V-\Phi_0)/kT}
+\frac{p(-x_{p0})}{p(x_{n0})} = e^{q(\Phi_0 - V)/kT}
 $$
 
 <!--pan_doc: 
@@ -721,13 +721,13 @@ $$
 
 <!--pan_doc:
 
-Thus we need to know the charge density as a function of $x$. I'm not sure why,
+Thus we need to know the carrier density as a function of $x$. I'm not sure why,
 but apparently it's
 
 -->
 
 $$
-\partial \rho(x_n) = \Delta p_n e^{-x_n/L_p}
+\Delta \rho(x_n) = \Delta p_n e^{-x_n/L_p}
 $$
 
 <!--pan_doc:
@@ -850,7 +850,7 @@ Where $\ell$ is temperature independent, and given by
 
 -->
 
-$$ \ell= \ln{I_D} - \ln{\left (Aq\frac{D_n}{L_n N_A} +
+$$ \ell= \ln{I_D} - \ln{Aq\left (\frac{D_n}{L_n N_A} +
 \frac{D_p}{L_p N_D}\right)}  - 2 \ln{\sqrt{B_c B_v}} $$
 
 
@@ -954,7 +954,7 @@ what happens when the diode is reverse biased, with $V_D < 0$. The
 exponential term is then negligible, and you might expect the current
 to be zero. It is not.
 
-What happens physically is that the reverse bias lifts the Fermi level
+What happens physically is that the reverse bias lowers the Fermi level
 on the n-side relative to the p-side. The built-in field grows, the
 depletion region widens, and any minority carrier that wanders into
 that region is immediately swept across to the other side. The
@@ -1135,7 +1135,7 @@ funnels it onto the much smaller gate. Foundry rules cap the
 *antenna ratio* $A_{antenna}/A_{gate}$ at typically a few hundred to
 a few thousand, but even within those limits a net plasma current of
 $\sim 10\, \mu\mathrm{A/cm^2}$ over a $10^4\, \mu m^2$ antenna gives
-$\sim 1\, \mu A$ injected onto a sub-$\mu m^2$ gate. With no
+$\sim 1\, nA$ injected onto a sub-$\mu m^2$ gate. With no
 discharge path, that current would charge the gate node and force
 Fowler-Nordheim tunneling through the oxide (fields above
 $\sim 10\, \mathrm{MV/cm}$). Once tunneling starts, defects
@@ -1266,28 +1266,28 @@ current density, $J_{net} \approx 10\, \mu\mathrm{A/cm^2}$:
 
 | $L_{wire}$    | $A_{antenna}$    | $I_{ant}$ at room-T etch |
 | -----------   | -----------      | ----------------         |
-| $1\, \mu m$   | $0.1\, \mu m^2$  | $\sim 1\, \mathrm{fA}$   |
-| $10\, \mu m$  | $1\, \mu m^2$    | $\sim 10\, \mathrm{fA}$  |
-| $100\, \mu m$ | $10\, \mu m^2$   | $\sim 100\, \mathrm{fA}$ |
-| $1\, mm$      | $100\, \mu m^2$  | $\sim 1\, \mathrm{pA}$   |
+| $1\, \mu m$   | $0.1\, \mu m^2$  | $\sim 10\, \mathrm{fA}$  |
+| $10\, \mu m$  | $1\, \mu m^2$    | $\sim 100\, \mathrm{fA}$ |
+| $100\, \mu m$ | $10\, \mu m^2$   | $\sim 1\, \mathrm{pA}$   |
+| $1\, mm$      | $100\, \mu m^2$  | $\sim 10\, \mathrm{pA}$  |
 
 Now compare with Figure 5. At room temperature the antenna ndiode
 leaks only $\sim 1\, \mathrm{fA}/\mu m^2$. A $1\, \mathrm{mm}$
-wire collecting $1\, \mathrm{pA}$ would therefore need a diode
-active area of $\sim 900\, \mu m^2$ (a $30 \times 30\, \mu m$
+wire collecting $10\, \mathrm{pA}$ would therefore need a diode
+active area of $\sim 9000\, \mu m^2$ (a $95 \times 95\, \mu m$
 device) to keep the gate clamped during cold etch, which is
 clearly impractical. The same $1\, \mathrm{mm}$ wire is comfortably
-protected by a $0.15\, \mu m^2$ diode at a $200\, ^\circ C$
-deposition step ($\sim 3\, \mathrm{pA}/\mu m^2$) and by a
+protected by a $1.2\, \mu m^2$ diode at a $200\, ^\circ C$
+deposition step ($\sim 8\, \mathrm{pA}/\mu m^2$) and by a
 sub-$0.01\, \mu m^2$ diode at $400\, ^\circ C$.
 
 Two consequences:
 
-- For wires shorter than a few $\mu m$, the collected charging
-  current is below the room-temperature diode leakage even for the
-  smallest practical antenna ndiode. No protection is needed -
-  which is why foundry antenna rules always have a length-threshold
-  exemption.
+- For wires shorter than a few $\mu m$ no protection is needed. The
+  wire still collects more than a small diode leaks at room
+  temperature, but the antenna is not much larger than the gate, so
+  little charge goes through each $\mu m^2$ of oxide. That is why
+  foundry antenna rules limit the antenna ratio.
 - For long wires the cold-etch step dominates the sizing, and a
   single big diode is rarely the right answer. The routing tool
   instead *jumps* the long net up to a higher metal layer (patterned
@@ -1297,7 +1297,7 @@ Two consequences:
 
 Wider metals (upper-stack power and clock) scale antenna area
 linearly with width, so a $1\, \mu m$-wide, $1\, \mathrm{mm}$-long
-top-metal trace collects $10\, \mathrm{pA}$ rather than $1$, and the
+top-metal trace collects $100\, \mathrm{pA}$ rather than $10$, and the
 same conclusions apply with one decade less margin.
 
 -->
@@ -1375,5 +1375,5 @@ The one-page version of this chapter:
 <!--pan_doc:
 [^2]: Simplify as much as possible, but no more. Einstein
 [^3]: From the Einstein relation $D = \mu k T$ it does appear that the diffusion coefficient increases with temperature, however, the mobility decreases with temperature. I'm unsure of whether the mobility decreases with the same rate though.
-[^4]: This rule of thumb applies to the diffusion-dominated regime. For the generation-dominated regime, which is where most small junctions actually live at room temperature, the doubling interval is closer to 8-10 K because $I_{gen} \propto n_i$ rather than $n_i^2$.
+[^4]: This rule of thumb applies to the generation-dominated regime, which is where most small junctions actually live at room temperature. The doubling interval is 8-10 K because $I_{gen} \propto n_i$ rather than $n_i^2$.
 -->

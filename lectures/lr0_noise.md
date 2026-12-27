@@ -1210,7 +1210,7 @@ axis is where the atoms sit, and the vertical axis is the total energy.
 <sub>Figure 7: Total energy against the position of the atoms, with the trap empty (blue) and full (red). The electron can only hop where the curves cross</sub>
 
 The electron can only hop where the two curves cross, and the atoms only get there
-when heat shakes them. The wait grows as $e^{E_B/kT}$, same as the Fermi-Dirac statistics we saw in the refresher chapter,
+when heat shakes them. The wait grows as $e^{E_B/kT}$, the same form as the Fermi-Dirac statistics we saw in the refresher chapter,
 so a trap should switch faster on a warm chip [@henry77].
 
 -->

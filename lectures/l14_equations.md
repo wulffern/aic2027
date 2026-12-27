@@ -89,7 +89,7 @@ $$ \vec{J} = q n \mu \vec{E} $$
 
 **Diffusion current**
 
-$$ J = -q D_n \frac{d\rho}{dx} $$
+$$ J_n = q D_n \frac{d n}{dx} \text{ , } J_p = -q D_p \frac{d p}{dx} $$
 
 **Thermal voltage**
 
@@ -182,7 +182,7 @@ $$ \sigma^2(\Delta P) = \frac{A_P^2}{WL} + S_P^2 D^2 $$
 
 **Current mismatch (Kinget)**
 
-$$ \frac{\sigma_{I_D}^2}{I_D^2} = \frac{1}{WL}\left[\left(\frac{g_m}{I_D}\right)^2 \sigma_{vt}^2 + \frac{\sigma_{\ell}^2}{\ell^2}\right] \text{ , } \sigma_{v_i}^2 = \frac{\sigma_{I_D}^2}{g_m^2} $$
+$$ \frac{\sigma_{I_D}^2}{I_D^2} = \frac{1}{WL}\left[\left(\frac{g_m}{I_D}\right)^2 A_{vt}^2 + \frac{A_{\ell}^2}{\ell^2}\right] \text{ , } \sigma_{v_i}^2 = \frac{\sigma_{I_D}^2}{g_m^2} $$
 
 ---
 
