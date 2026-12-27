@@ -1,7 +1,7 @@
 """Burst noise against inversion level, for the noise chapter.
 
 One trap does two things that depend on bias: it makes a step of some
-size, and it is active over some range of gate voltage. This draws both
+size, and it waits a time that depends on the gate voltage. This draws both
 for a sky130 nfet, using the simulated gm/ID sweep vendored for the
 MOSFET chapter (`ex/data/JNWATR_NCH_2C1F2_KttTtVt.csv`).
 
@@ -14,8 +14,8 @@ with dVT = q/(Cox W L) for a 1 um x 1 um device. a mu Cox is an assumed
 2.5 /V (a = 1e4 Vs/C, mu = 300 cm2/Vs, Cox = 8.3 fF/um2): an order of
 magnitude, not a fit to sky130.
 
-Activity: the trap's occupancy is f = 1/(1 + tc/te), and its telegraph
-variance goes as f(1-f). With the EKV normalised inversion charge q,
+Timing: the trap is full a fraction 1/(1 + tc/te) of the time. With the
+EKV normalised inversion charge q,
 
   tc  ~ 1/q                       capture needs channel electrons
   ln(tc/te) = (E_T - E_F)/kT - ln 2
@@ -128,55 +128,36 @@ def activity_figure():
     tc0 = 1e-3               # capture time at q = 1
 
     def trap(vhalf):
-        """Occupancy and time constants of a trap that is half full at vhalf."""
+        """Time constants of a trap that is half full at vhalf."""
         ef = VT*np.log(q) + (xt/TOX)*(vgs - VT*np.log(q))
         j = np.argmin(np.abs(vgs - vhalf))
         et0 = ef[j] + VT*np.log(2)          # tc = te at vhalf
         lnratio = (et0 - ef)/VT - np.log(2)
         tc = tc0 / q
         te = tc / np.exp(lnratio)
-        f = 1/(1 + np.exp(lnratio))
-        return tc, te, f
+        return tc, te
 
-    fig = Figure("""When one trap is active, against gate voltage.
+    fig = Figure("""How long one trap waits, against gate voltage.
 
-Top: capture and emission time of one trap 1 nm into the oxide, against
+Capture and emission time of one trap 1 nm into the oxide, against
 VGS for the simulated sky130 nfet. Capture speeds up as the inversion
 charge grows; emission slows down as the Fermi level rises past the
-trap. Where they cross, the trap spends half its time full and is at its
-loudest. In weak inversion the ratio moves by a decade per 1/(nVT) ln
-10 of gate voltage; in strong inversion only by the oxide fraction
-xT/tox.
+trap. Where they cross, the trap spends half its time full. In weak
+inversion the ratio moves by a decade per 1/(nVT) ln 10 of gate voltage;
+in strong inversion only by the oxide fraction xT/tox.
 
-Bottom: telegraph variance 4f(1-f) for three traps at different
-energies, each relative to its own maximum. The blue one is the trap in
-the top plot. The trap that switches in weak inversion has a narrow
-window in VGS, the one in strong inversion a wide one. Inversion charge from EKV fitted to the
-simulated gm/ID; the trap energies are chosen, not measured.""",
+Inversion charge from EKV fitted to the
+simulated gm/ID; the trap energy is chosen, not measured.""",
                  columns=1)
 
-    tc, te, f = trap(0.7)
-    ax = fig.axes(xlabel="", ylabel="Time constant [s]",
-                  xlim=(0.3, 1.8), ylim=(1e-8, 1e2), ylog=True,
-                  width=10.0, height=4.0, legend_pos="south west")
+    tc, te = trap(0.7)
+    ax = fig.axes(xlabel="$V_{GS}$ [V]", ylabel="Time constant [s]",
+                  xlim=(0.3, 1.8), ylim=(1e-6, 1e2), ylog=True,
+                  width=10.0, height=6.0, legend_pos="north west")
     ax.plot(vgs, tc, colour="blue", label="$\\tau_c$, empty",
             decimate=False)
     ax.plot(vgs, te, colour="red", label="$\\tau_e$, full",
             decimate=False)
-
-    ax = fig.axes(xlabel="$V_{GS}$ [V]",
-                  ylabel="Relative noise power",
-                  xlim=(0.3, 1.8), ylim=(0, 1.2),
-                  width=10.0, height=4.0)
-    for vhalf, colour, name in ((0.4, "black", 1), (0.7, "blue", 2),
-                                (1.3, "red", 3)):
-        _, _, f = trap(vhalf)
-        act = 4*f*(1 - f)
-        w = vgs[act > 0.5*act.max()]
-        print(f"trap at {vhalf} V: peak {act.max():.2f}, "
-              f"half-width {w.max()-w.min():.2f} V")
-        ax.plot(vgs, act, colour=colour,
-                label=f"trap {name}", decimate=False)
     fig.save("rts_activity")
 
 
