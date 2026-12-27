@@ -120,8 +120,8 @@ KEEP = {
     "standard_model.svg", "l00_layout.svg", "aic2026_project.svg",
     "l06_fig_layout.svg", "l06_fig_toplevel.svg", "l06_fig_saremx.svg",
     "l06_fig_dmos.svg", "harald_layout.svg", "fig_methodology.svg",
-    "fig_capacitors_vertical.svg", "JNWATR_PCH_2C1F2.svg",
-    "JNWATR_PCH_2C5F0.svg", "bluetooth-logo-color-black.svg",
+    "fig_capacitors_vertical.svg", "REYATR_PCH_2C1F2.svg",
+    "REYATR_PCH_2C5F0.svg", "bluetooth-logo-color-black.svg",
     "esd_hbm_finger.svg", "1280px-Voyager_spacecraft_model.png",
     "layout_ota_m1.png", "layout_ota_m2.png", "sun_pll_layout0.png",
 }

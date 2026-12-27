@@ -42,21 +42,21 @@ But first, how should transistors be used, and sized.
 In Figure 1 and Figure 2 we can see two transistors. One with short gate length (approximately 1F2 = 1.2 x minimum gate length) and 
 one with longer gate length (approximately 5F0 = 5.0 x minimum gate length). The width of both transistors is sufficient to have 2 contacts on the drain/source (2C). 
 
-These transistors come from a standard transistor library I've made, and that can be found at [JNW\_ATR\_SKY130A](https://analogicus.github.io/jnw_atr_sky130A/).
+These transistors come from a standard transistor library I've made, and that can be found at [REY\_ATR\_SKY130A](https://analogicus.com/rey_atr_sky130a/).
 
 -->
 
-![left fit](../media/JNWATR_PCH_2C1F2.svg)
+![left fit](../media/REYATR_PCH_2C1F2.svg)
 
 
 <!--pan_doc: 
-<sub>Figure 1: JNWATR_PCH_2C1F2 transistor </sub> 
+<sub>Figure 1: REYATR_PCH_2C1F2 transistor </sub> 
 -->
 
-![right fit](../media/JNWATR_PCH_2C5F0.svg)
+![right fit](../media/REYATR_PCH_2C5F0.svg)
 
 <!--pan_doc: 
-<sub>Figure 2: JNWATR_PCH_2C5F0 transistor </sub> 
+<sub>Figure 2: REYATR_PCH_2C5F0 transistor </sub> 
 -->
 
 <!--pan_doc:
@@ -77,7 +77,7 @@ regions (weak, moderate, strong) have different behaviours.
 ---
 
 
-![fit](../media/jnw_id_vgs_tikz.pdf)
+![fit](../media/rey_id_vgs_tikz.pdf)
 
 <!--pan_doc: 
 <sub>Figure 3: Log of drain current versus gate/source voltage </sub> 
@@ -109,7 +109,7 @@ transistor. If we had a $g_m/I_D = 15$, then we'd only need 66 $\mu$A in the tra
 
 ---
 
-![fit](../media/jnw_gmid_vgs_tikz.pdf)
+![fit](../media/rey_gmid_vgs_tikz.pdf)
 
 <!--pan_doc: 
 <sub>Figure 4: gm/Id (Y-axis) versus Gate voltage (X-axis) </sub> 
@@ -135,7 +135,7 @@ to operate in saturation.
 -->
 
 
-![fit](../media/jnw_vdsat_gmid_tikz.pdf)
+![fit](../media/rey_vdsat_gmid_tikz.pdf)
 
 <!--pan_doc: 
 <sub>Figure 5: Vdsat versus gm/Id </sub> 
@@ -153,7 +153,7 @@ In Figure 6 we can see that at $g_m/I_D$ of 15 we have a lower $V_{GS}$ than $g_
 
 -->
 
-![fit](../media/jnw_vg_gmid_tikz.pdf)
+![fit](../media/rey_vg_gmid_tikz.pdf)
 
 <!--pan_doc: 
 <sub>Figure 6: Vg versus gm/Id </sub> 
@@ -177,7 +177,7 @@ For a larger intrinsic gain we should pick a longer transistor.
 
 
 
-![fit](../media/jnw_gmgds_gmid_tikz.pdf)
+![fit](../media/rey_gmgds_gmid_tikz.pdf)
 
 <!--pan_doc: 
 <sub>Figure 7: gm/gds versus gm/Id </sub> 
@@ -221,10 +221,10 @@ It's a bad idea!
 If you're inexperienced with transistor sizing I would highly recommend to pick a few transistors, and compute 
 the parameters ($V_{GS}$, $V_{dsat}$, ...) for the transistor, and then use a limited set. 
 
-That's exactly what I've done i
+I've picked the transistors for you, you can find them in
 -->
 
-[JNW\_ATR\_SKY130A](https://analogicus.github.io/jnw_atr_sky130A/)
+[REY\_ATR\_SKY130A](https://analogicus.com/rey_atr_sky130a/)
 
 <!--pan_doc: 
 
@@ -244,22 +244,25 @@ I would encourage you to only use transistors from that library in your design. 
 The reason is usually that the transistors are not operating in the correct region. So either the $V_{GS}$ is causing problems
 or the $V_{DS}$ is not high enough. 
 
-In Figure 8 we can see how the $V_{GS}$ of transistors change with corner. It's usually highest for slow-slow and low temperature, and the lowest for 
-fast-fast and high temperature. But even that statement is obviously not always correct. For a gm/Id of 6 we can see that it's the low temperature that has the lowest $V_{GS}$.
+In Figure 8 we can see how the $V_{GS}$ of transistors change with corner. It's highest for slow-slow and low temperature, and the lowest for 
+fast-fast and high temperature.
 
 If we observe the equation for the current in strong inversion 
 
 $$ I_D = \frac{1}{2} \mu_n C_{ox} \frac{W}{L}\left( V_{GS} - V_{TH}\right)^2$$
 
 we can see that the current decreases if the $V_{TH}$ increases, and we can see that current increases if the mobility ($\mu_n$) increases. The threshold voltage increases
-at low temperature. The mobility increases at low temperature. At a gm/Id of a bit more than 8 we can see that from Figure 8 the two effects cancel each other. While for lower gm/Id 
-the mobility becomes dominant, and lowers the $V_{GS}$.
+at low temperature. The mobility increases at low temperature. So which one wins?
+
+In Figure 8 we compare the corners at the same $g_m/I_D$. In strong inversion $g_m/I_D = 2/V_{eff}$, so the same $g_m/I_D$ means the same $V_{eff}$, and the mobility drops out. What is left is mostly $V_{TH}$, and that's why $V_{GS}$ is always highest at low temperature.
+
+If we rather keep the current constant, as in most bias circuits, then the mobility matters too.
 
 
 
 -->
 
-![fit](../media/jnw_vg_gmid_corners_tikz.pdf)
+![fit](../media/rey_vg_gmid_corners_tikz.pdf)
 
 <!--pan_doc: 
 <sub>Figure 8: Gate-source voltage as a function of corner </sub> 
@@ -273,7 +276,7 @@ The drain-source voltage does not change that much with corner, but it does chan
 
 -->
 
-![fit](../media/jnw_vdsat_gmid_corners_tikz.pdf)
+![fit](../media/rey_vdsat_gmid_corners_tikz.pdf)
 
 <!--pan_doc: 
 <sub>Figure 9: Drain Saturation Voltage as a function of corner </sub> 

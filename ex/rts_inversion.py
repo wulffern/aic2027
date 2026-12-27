@@ -3,7 +3,7 @@
 One trap does two things that depend on bias: it makes a step of some
 size, and it waits a time that depends on the gate voltage. This draws both
 for a sky130 nfet, using the simulated gm/ID sweep vendored for the
-MOSFET chapter (`ex/data/JNWATR_NCH_2C1F2_KttTtVt.csv`).
+MOSFET chapter (`ex/data/REYATR_NCH_2C1F2_Ktt_27.csv`).
 
 Step size, Ghibaudo's correlated number and mobility model [@hung90]:
 
@@ -52,7 +52,7 @@ DVT = Q / (COX * WL)         # one electron, trap at the interface
 
 
 def load():
-    with open(os.path.join(DATA, "JNWATR_NCH_2C1F2_KttTtVt.csv")) as fi:
+    with open(os.path.join(DATA, "REYATR_NCH_2C1F2_Ktt_27.csv")) as fi:
         rows = list(csv.reader(fi))
     d = {h: np.array([float(r[i]) for r in rows[1:]])
          for i, h in enumerate(rows[0])}

@@ -537,10 +537,10 @@ cicwave --session typical.cicwave.yaml --export typical.png
 ![](../media/rey_ex_wave_typical.png)
 
 <!--pan_doc:
-<sub>Figure 2: The output current in the typical corner, exported from cicwave. The current is 20.6 uA. The ripple is about 50 nA, and nothing in the circuit drives it. It comes from the simulator, with reltol=1e-3 in tran.spi. With reltol=1e-6 it's gone</sub>
+<sub>Figure 2: The output current in the typical corner, exported from cicwave. The current is 20.6 uA. The ripple is about 50 nA, and nothing in the circuit drives it. It comes from the simulator</sub>
 -->
 
-Always ask where a wiggle comes from. This one is the simulator, not the circuit.
+Always ask where a wiggle comes from. This one is the simulator, not the circuit. Look at the spike at the start. The `optran` line in `tran.spi` finds the operating point with a 1 us transient, and that's not enough for this circuit to settle. The simulation starts a bit off, and the wiggle is what comes after. Remove the `optran` line, and the current is a flat line.
 
 ### Searching waveforms
 

@@ -194,7 +194,7 @@ You want the layout to be relatively regular. A bunch of different Ls and Ws is 
 
 ### Use pre-defined transistors for regular layout
 
-**Do:** Use JNW\_ATR\_SKY130A and JNW\_TR\_SKY130A
+**Do:** Use REY\_ATR\_SKY130A and REY\_TR\_SKY130A
 
 ### Always use two fingers for analog transistors
 

@@ -1388,7 +1388,7 @@ Bang for the buck
 The transconductance per unit current is the "bang for the buck" of a
 transistor, and the figure shows both hand-calculation limits on top of the
 simulated curve. In weak inversion the measured curve flattens at $1/(nV_T)$
-- the subthreshold slope of this device gives $n \approx 1.4$, about 27
+- the subthreshold slope of this device gives $n \approx 1.3$, about 29
 S/A. In strong inversion it follows $2/V_{eff}$. In between, in moderate
 inversion, neither hand expression is right - the $2/V_{eff}$ asymptote
 overestimates by a wide margin - which is exactly why the advice earlier

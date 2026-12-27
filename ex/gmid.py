@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """gm/ID design curve for the MOSFET lecture.
 
-Reads the DC gate sweep of a sky130 nfet_01v8 (JNWATR_NCH_2C1F2, W/L =
-2x1u/0.23u? see jnw_atr_sky130a) simulated with ngspice via cicsim, and
+Reads the DC gate sweep of a sky130 nfet_01v8 (REYATR_NCH_2C1F2, W/L =
+1.92/0.22, see rey_atr_sky130a) simulated with ngspice via cicsim, and
 plots the measured gm/ID against the two hand-calculation asymptotes the
 lecture derives:
 
@@ -26,7 +26,7 @@ from tikzplot import Figure
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
-with open(os.path.join(DATA, "JNWATR_NCH_2C1F2_KttTtVt.csv")) as fi:
+with open(os.path.join(DATA, "REYATR_NCH_2C1F2_Ktt_27.csv")) as fi:
     rows = list(csv.reader(fi))
 df = {h: np.array([float(r[i]) for r in rows[1:]])
       for i, h in enumerate(rows[0])}

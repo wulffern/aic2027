@@ -10,11 +10,12 @@ from one pass over the same data, so they cannot drift apart.
 The notebook is still worth keeping for looking at the data. It is no
 longer what the book is built from.
 
-Reads the DC gate sweeps of two sky130 nfets, simulated with ngspice and
+Reads the DC gate sweeps of two nfets from rey_atr_sky130a, simulated with
+ngspice, with source and bulk at 0 V and the drain at 1.8 V. They are
 vendored into `ex/data/` by `ex/fetch_data.py`, so it runs anywhere the
 repository does.
 
-The two devices differ only in length. JNWATR_NCH_2C1F2 is the short
+The two devices differ only in length. REYATR_NCH_2C1F2 is the short
 one, 2C5F0 the long one, and most of what these plots show is the price
 of that choice.
 """
@@ -30,15 +31,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
 from tikzplot import Figure
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-SHORT = "JNWATR_NCH_2C1F2"
-LONG = "JNWATR_NCH_2C5F0"
+SHORT = "REYATR_NCH_2C1F2"
+LONG = "REYATR_NCH_2C5F0"
 
 # The two gm/ID values the lecture keeps coming back to: 15 is roughly
 # where a low power design wants to sit, 10 where a fast one does.
 MARKS = (10, 15)
 
 
-def load(device, corner="KttTtVt"):
+def load(device, corner="Ktt_27"):
     """Read one corner of one device from ex/data/."""
     path = os.path.join(DATA, f"{device}_{corner}.csv")
     with open(path) as fi:
@@ -72,7 +73,7 @@ only way to see both regions in one plot, and both regions matter.""")
             decimate=False)
     ax.plot(l["v(g)"], l["id"], colour="red", label=LONG.replace("_", "\\_"),
             decimate=False)
-    fig.save("jnw_id_vgs")
+    fig.save("rey_id_vgs")
 
     # ---- gm/ID against V_GS, with the two asymptotes --------------------
     fig = Figure("""gm/ID against gate voltage, with the hand-calculation asymptotes.
@@ -98,7 +99,7 @@ exactly where most designs sit. Weak inversion gives the flat ceiling
             label="Strong inversion, $2/V_{eff}$", decimate=False)
     ax.hline(1 / 1.5 / 26e-3, colour="black",
              label="Weak inversion, $1/nV_T$")
-    fig.save("jnw_gmid_vgs")
+    fig.save("rey_gmid_vgs")
 
     # ---- intrinsic gain against gm/ID -----------------------------------
     fig = Figure("""Intrinsic gain against gm/ID: what efficiency costs in gain.
@@ -109,23 +110,23 @@ gives it away. The two dashed lines are the gm/ID values the lecture
 keeps returning to.""")
     ax = fig.axes(xlabel="Bang-for-the-buck, $g_m/I_D$ [1/V]",
                   ylabel="Intrinsic gain $g_m/g_{ds}$ [dB]",
-                  width=11.0, height=6.0)
+                  width=11.0, height=6.0, legend_pos="south east")
     ax.plot(s["gmid"], 20 * np.log10(s["gmgds"]), colour="blue",
             label=SHORT.replace("_", "\\_"), decimate=False)
     ax.plot(l["gmid"], 20 * np.log10(l["gmgds"]), colour="red",
             label=LONG.replace("_", "\\_"), decimate=False)
     marks(ax)
-    fig.save("jnw_gmgds_gmid")
+    fig.save("rey_gmgds_gmid")
 
     # ---- Vdsat and Vgs against gm/ID ------------------------------------
     for name, key, ylabel, ylim, xlim, comment in (
-        ("jnw_vdsat_gmid", "vdsat", "$V_{dsat}$ [V]", None, None,
+        ("rey_vdsat_gmid", "vdsat", "$V_{dsat}$ [V]", None, None,
          """Saturation voltage against gm/ID: what efficiency costs in headroom.
 
 Every volt spent keeping a device saturated is a volt the signal cannot
 use, and at 0.8 V supplies that is the binding constraint more often
 than gain is."""),
-        ("jnw_vg_gmid", "v(g)", "Gate-source voltage [V]", (0.5, 0.75),
+        ("rey_vg_gmid", "v(g)", "Gate-source voltage [V]", (0.5, 1.05),
          (5, 20),
          """Gate voltage against gm/ID, over the useful range.
 
@@ -144,24 +145,24 @@ voltage the device needs."""),
         fig.save(name)
 
     # ---- the same two, across corners -----------------------------------
-    corners = (("KssTlVt", "Slow-slow, low temperature", "blue"),
-               ("KssTahVt", "Slow-slow, high temperature", "red"),
-               ("KffTlVt", "Fast-fast, low temperature", "armygreen"),
-               ("KffTahVt", "Fast-fast, high temperature", "orange"))
+    corners = (("Kss_-40", "Slow-slow, low temperature", "blue"),
+               ("Kss_105", "Slow-slow, high temperature", "red"),
+               ("Kff_-40", "Fast-fast, low temperature", "armygreen"),
+               ("Kff_105", "Fast-fast, high temperature", "orange"))
     loaded = [(load(SHORT, c), name, colour) for c, name, colour in corners]
     for d, _, _ in loaded:
         d["gmid"] = d["gm"] / d["id"]
 
     for name, key, ylabel, ylim, comment in (
-        ("jnw_vg_gmid_corners", "v(g)", "Gate-source voltage [V]",
-         (0.5, 0.75),
+        ("rey_vg_gmid_corners", "v(g)", "Gate-source voltage [V]",
+         (0.4, 1.2),
          """Gate voltage against gm/ID over process and temperature.
 
 The spread is the answer to "what bias voltage should I use?": there is
 no single one. A design that picks a gate voltage and hopes lands at a
 different gm/ID in every corner, which is the argument for biasing a
 current and letting the voltage fall where it will."""),
-        ("jnw_vdsat_gmid_corners", "vdsat", "$V_{dsat}$ [V]", None,
+        ("rey_vdsat_gmid_corners", "vdsat", "$V_{dsat}$ [V]", None,
          """Saturation voltage against gm/ID over process and temperature.
 
 The headroom a device needs is not a constant either. Size for the worst

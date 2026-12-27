@@ -22,14 +22,18 @@ It needs, at the paths below:
   * github.com/wulffern/dicex   at ~/pro/dicex
   * sun_pll_sky130nm            at ~/pro/aicex/ip/sun_pll_sky130nm
 
-Trimming matters. The gm/ID sweeps are cicsim raw files with sixty-odd
-columns of which six are plotted, and reading them needs cicsim
-installed; the trimmed CSV is a tenth the size and needs nothing.
+The gm/ID sweeps are different: ngspice runs here, on two transistors from
+rey_atr_sky130a, so it needs ngspice and the sky130 PDK. `PDK_ROOT` says
+where the PDK is.
 """
 
 import csv
 import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
 
 HOME = os.path.expanduser("~")
 AICEX = os.environ.get("AICEX", f"{HOME}/pro/aicex")
@@ -41,16 +45,17 @@ JNWTT = os.environ.get("JNWTT", f"{HOME}/pro/jnw-tt-2025")
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 
-#- gm/ID sweeps: device, corner, output name
-JNW = f"{AICEX}/ip/jnw_atr_sky130a/sim"
-JNW_WANT = ("gm", "gds", "id", "vth", "vdsat", "v(g)")
-JNW_RUNS = [
-    ("JNWATR_NCH_2C1F2", "KttTtVt"),
-    ("JNWATR_NCH_2C5F0", "KttTtVt"),
-    ("JNWATR_NCH_2C1F2", "KssTlVt"),
-    ("JNWATR_NCH_2C1F2", "KssTahVt"),
-    ("JNWATR_NCH_2C1F2", "KffTlVt"),
-    ("JNWATR_NCH_2C1F2", "KffTahVt"),
+#- gm/ID sweeps: device, process, temperature. 1.8 V on the drain, source and
+#- bulk at 0 V.
+REYATR = f"{AICEX}/ip/rey_atr_sky130a"
+REY_WANT = ("gm", "gds", "id", "vth", "vdsat")
+REY_RUNS = [
+    ("REYATR_NCH_2C1F2", "Ktt", 27),
+    ("REYATR_NCH_2C5F0", "Ktt", 27),
+    ("REYATR_NCH_2C1F2", "Kss", -40),
+    ("REYATR_NCH_2C1F2", "Kss", 105),
+    ("REYATR_NCH_2C1F2", "Kff", -40),
+    ("REYATR_NCH_2C1F2", "Kff", 105),
 ]
 
 #- straight copies, source relative to DICEX
@@ -66,40 +71,73 @@ DICEX_FILES = [
 ]
 
 
-def short(col):
-    """cicsim names a column @m.xdut.xm1.msky130_..._01v8[gm]; want 'gm'."""
-    return col[col.index("[") + 1:col.index("]")] if "[" in col else col
+def rey_device(name):
+    """The transistor as a netlist line, with the size from its schematic."""
+    sch = open(f"{REYATR}/design/REY_ATR_SKY130A/{name}.sch").read()
+    sch = sch[sch.index("name=M1"):]
+    p = {k: re.search(rf"(?m)^{k}=(\S+)", sch)[1]
+         for k in ("L", "W", "nf", "mult", "model")}
+    ends = " ".join(re.findall(r"(?m)^(?:ad|pd|as|ps|nrd)=.*$", sch))
+    return (f"sky130_fd_pr__{p['model']}",
+            f"XM1 D G S B sky130_fd_pr__{p['model']} L={p['L']} W={p['W']} "
+            f"nf={p['nf']} {ends.replace(chr(34), '')} sa=0 sb=0 sd=0 "
+            f"mult={p['mult']}")
 
 
-def fetch_jnw():
-    try:
-        import cicsim as cs
-    except ImportError:
-        print("  skipped gm/ID sweeps: cicsim not installed")
+def rey_models(process):
+    """The model files of a corner, from the library's own cicsim.yaml."""
+    pdk = os.environ.get("PDK_ROOT", "/opt/pdk/share/pdk")
+    text = open(f"{REYATR}/tech/cicsim/cicsim.yaml").read()
+    m = re.search(rf"^  {process}: \|\n((?:    .*\n)+)", text, re.M)[1]
+    return re.sub(r"(?m)^    ", "", m).replace("$PDK_ROOT", pdk)
+
+
+def fetch_rey():
+    """Sweep the gate of two transistors from the REY library with ngspice."""
+    if not os.path.isdir(REYATR) or not shutil.which("ngspice"):
+        print("  skipped gm/ID sweeps: rey_atr_sky130a or ngspice not found")
         return 0
     n = 0
-    for device, corner in JNW_RUNS:
-        src = f"{JNW}/{device}/output_dc/dc_SchGt{corner}.raw"
-        if not os.path.exists(src):
-            print(f"  missing {src}")
-            continue
-        df = cs.toDataFrame(src)
-        #- cicsim returns both `@m.xdut...[gm]` and a plain `gm`, so
-        #- keep the first of each short name rather than both
-        keep, seen = [], set()
-        for c in df.columns:
-            k = short(c)
-            if k in JNW_WANT and k not in seen:
-                seen.add(k)
-                keep.append(c)
-        out = os.path.join(DATA, f"{device}_{corner}.csv")
+    for name, process, temp in REY_RUNS:
+        model, device = rey_device(name)
+        save = [f"@m.xm1.m{model}[{k}]" for k in REY_WANT]
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(f"{tmp}/dc.cir", "w") as fo:
+                fo.write(f"""* {name} {process} {temp} C
+{rey_models(process)}
+.temp {temp}
+.option TNOM=27 GMIN=1e-15 reltol=1e-4
+VD D 0 dc 1.8
+VG G 0 dc 0
+VS S 0 dc 0
+VB B 0 dc 0
+{device}
+.control
+save v(g) {" ".join(save)}
+dc VG 0 1.8 0.01
+set wr_singlescale
+set wr_vecnames
+wrdata dc.txt v(g) {" ".join(save)}
+quit
+.endc
+.end
+""")
+            #- -n: do not read ~/.spiceinit, so the data is the same anywhere.
+            #- hsa is needed to read the PDK right: without it vth is 50 mV
+            #- lower for a transistor with two fingers.
+            subprocess.run(["ngspice", "-n", "-D", "ngbehavior=hsa", "-b",
+                            "dc.cir"], cwd=tmp, capture_output=True)
+            if not os.path.exists(f"{tmp}/dc.txt"):
+                print(f"  failed {name} {process} {temp}")
+                continue
+            rows = [l.split() for l in open(f"{tmp}/dc.txt")][1:]
+        out = os.path.join(DATA, f"{name}_{process}_{temp}.csv")
         with open(out, "w", newline="") as fo:
-            w = csv.writer(fo)
-            w.writerow([short(c) for c in keep])
-            for row in zip(*(df[c] for c in keep)):
-                w.writerow([f"{v:.7g}" for v in row])
-        print(f"  {os.path.basename(out)} "
-              f"({len(df)} rows, {len(keep)} of {len(df.columns)} columns)")
+            w = csv.writer(fo, lineterminator="\n")
+            w.writerow(["v(g)", *REY_WANT])
+            for r in rows:
+                w.writerow([f"{float(v):.7g}" for v in r[1:]])
+        print(f"  {os.path.basename(out)} ({len(rows)} rows)")
         n += 1
     return n
 
@@ -654,7 +692,7 @@ def fetch_jnwtt_trap(src):
 def main():
     os.makedirs(DATA, exist_ok=True)
     print(f"from {AICEX}:")
-    a = fetch_jnw()
+    a = fetch_rey()
     print(f"from {SUNPLL}:")
     a += fetch_rosc_kvco()
     a += fetch_pll_settling()

@@ -640,7 +640,7 @@ that the voltage across the transistor gate does not go to breakdown levels.
 
 An input buffer can be seen below. I like to include a RC low-pass filter to filter out the RF frequencies (I don't want my input to toggle if a phone is on top of my circuit).
 
-After the RC filter we need a [Schmitt trigger](https://en.wikipedia.org/wiki/Schmitt_trigger), you can find a Schmitt trigger at [JNW\_TR\_SKY130A](https://analogicus.github.io/jnw_tr_sky130A/schematic.html).
+After the RC filter we need a [Schmitt trigger](https://en.wikipedia.org/wiki/Schmitt_trigger), you can find a Schmitt trigger at [REY\_TR\_SKY130A](https://analogicus.com/rey_tr_sky130a/schematic) (REYTR\_SCX1\_CV).
 
 The Schmitt trigger must be with thick oxide gates and with IO supply (for example 3.0 V). 
 

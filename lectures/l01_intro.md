@@ -503,7 +503,7 @@ Follow: [Sky130nm Tutorial](https://analogicus.com/aic2027/sky130nm_tutorial)
 Submit link to your github repository on blackboard
 
 For example, my repository:
-[JNW\_EX\_SKY130A](http://analogicus.com/jnw_ex_sky130a/)
+[REY\_EX\_SKY130A](https://analogicus.github.io/rey_ex_sky130a/)
 
 **The exercise is designed to teach you everything the skills you need to do the project**
 
