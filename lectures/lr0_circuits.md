@@ -228,6 +228,8 @@ I've picked the transistors for you, you can find them in
 
 <!--pan_doc: 
 
+The parameters are on the [transistors](https://analogicus.com/rey_atr_sky130a/transistors.html) page. There you'll find the current, $V_{GS}$, $V_{dsat}$ and gain of each transistor at a $g_m/I_D$ of 10, 15 and 20.
+
 I would encourage you to only use transistors from that library in your design. I always do that when I do design, in any technology. 
 
 -->
