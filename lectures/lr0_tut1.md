@@ -14,6 +14,33 @@ date: 2025-10-26
 
 -->
 
+# On AI usage
+
+2027 is the first year in Advanced Integrated Circuits where the agents are fully capable of doing the tutorial from start to finish. That 
+presents a challenge. 
+
+One of the reasons I've be successful in my career is that solving the "friction" that exists between EDA tools, 
+scripts, linux, bash, command line, whatever, has never been difficult for me. I've always been able to figure out how to do 
+something on the computer. I've programed, I've read source code, I've modified Magic code, I've debugged DRC logs. But now, 
+the agents can do it faster than me. 
+
+So, is it still a useful skill to work through the friction? Is it still worth doing by hand? I don't know the answer. 
+
+This tutorial had a lot of friction last year (and the years before). This year, it's only those of you that don't have access to 
+or don't know how to use agents, that will struggle.
+
+But those of you that complete the tutorial with an agent will not learn to work through the friction, nor experience the pain 
+of trying to find that short in your layout that makes the layout versus schematic fail. 
+
+Is that a reason to say "You shall not use AI!". 
+
+No, I think that's stupid. AI is a tool that is here to stay, and that will
+assist you. AI will make any of you almost as capable as me at removing the friction.
+
+So feel free to use AI, but be aware that you'll only learn what you actually choose to do by hand. 
+
+# On Tools
+
 Before you start the tutorial you need to have the tools installed. 
 
 If you're a student of mine, then you must install the tools locally on your PC.
@@ -43,9 +70,13 @@ mv rey_ex_sky130a rey_ex_carsten
 Then make your own
 
 ```bash
-cicconf newip ex --project rey \
-    --technology sky130A \
-    --ip tech_sky130A/cicconf/rey.yaml
+cicconf newip ex --project rey --technology sky130A --ip tech_sky130A/cicconf/rey.yaml
+```
+
+Enter the directory, and let's have a look around. 
+
+```bash 
+cd rey_ex_sky130a
 ```
 
 # The file structure 
@@ -53,8 +84,8 @@ cicconf newip ex --project rey \
 It matters how you name files, and store files. I would be surprised if you 
 had a good method already, as such, I won't allow you to make your own folder
 structure and names for things. I also control the filenames and folder
-structure because there are many scripts to make your life easier (yes, really)
-that rely on an exact structure. Don't mess with it. 
+structure because there are scripts to make your life easier (yes, really)
+that rely on an exact structure. Don't mess with the file/folder structure. 
 
 ## Github workflows
 
@@ -207,6 +238,23 @@ make
 
 Take a look inside the file called Makefile.
 
+If you don't know how to open a text file, here are a few options 
+
+Look inside 
+```bash
+cat Makefile 
+less Makefile
+cat Makefile | less
+more Makefile
+```
+
+Edit in terminal  
+
+```bash 
+emacs -nw Makefile # exit with ctrl-x, ctrl-c
+vi Makefile        # exit with ESC :q
+```
+
 # Draw Schematic <a name="sch"></a>
 
 The block we'll make is a current mirror with a 1 to 4 scaling. 
@@ -226,16 +274,20 @@ The template is the placeholder for the top level. It has four ports, and two
 metal resistors that connect PWRUP\_1V8 to OSC\_TEMP\_1V8.
 
 Keep VSS. Delete the resistors, the wires, and the ports VDD\_1V8, PWRUP\_1V8 and
-OSC\_TEMP\_1V8. A current mirror has no supply.
+OSC\_TEMP\_1V8. 
 
 Add IBPS\_5U and IBNS\_20U ports, the P and N in the name signifies what
 transistor the current comes from. So IBPS must go into a diode connected NMOS,
 and N will be our output, and go into a diode connected PMOS somewhere else.
 
+Press `shift-i` to open the library manager, and look for `ipin` and `opin` in the `devices` library under `xschem_library`.
+
+To change the name, select the port by clicking, and press `Q`.
+
 ## Add transistors
 
 Use 'I' or 'Shift+i' (note the letter case) to open the library manager. Click the `rey_ex_sky130a/design`
-path, then `REY_ATR_SKY130A` and select `REYATR_NCH_4C5F0.sym`
+path, then `REY_ATR_SKY130A` and select `REYATR_NCH_4C5F0.sym`. If you can't see the library, press the HOME button.
 
 The naming convention for these transistors is `<number of contacts on
 drain/source>C<times minimum gate length>F`, so the number before the C is the width,
@@ -316,9 +368,6 @@ B 5 -152.5 -12.5 -147.5 -7.5 {name=IBPS_5U dir=in}
 The names must match the ports exactly, that is how the netlist finds the
 connection. The other lines, `L`, `P` and `T`, are lines, the outline and text.
 They only change how the symbol looks, so edit them if you want a nicer picture.
-
-Make the symbol again every time you add, remove or rename a port. Press 'a', and
-accept the question about overwriting.
 
 To use the cell, open another schematic, press 'Shift+i', and select
 `REY_EX_SKY130A/REY_EX.sym`. Select the instance and press 'e' to go down into the
@@ -811,6 +860,10 @@ Place it. Hover over the transistor and select it with 's'. Now comes a bit of
 tedious thing. Select again, and copy. It's possible to align the transistors
 on-top of eachother, but it's a bit finicky.
 
+To see what's inside, select a box, and then press x, do `shift-x` to unview.
+
+To move the transistor, select it with `s` while unviewed, then `x` to view, then `shift-<arrows>` to move a little bit.
+
 Place all transistors on top of each other as shown below in the picture. 
 
 ![](../media/rey_ex_place.png)
@@ -821,13 +874,15 @@ Place all transistors on top of each other as shown below in the picture.
 
 ## Place devices
 
+Quit Magic now. 
+
 You will find that one of the more time consuming things with analog layout is to
 place the devices, and to follow the design rules from foundry. I detest tedious
 work. As such, I've tried for the past 25 years to simplify analog layout. I've
 not finished yet, but maybe you'll find some of the scripts useful. 
 
-Note that the command below will override all your hard work ;-) Quit Magic
-first, and never run it again once you've routed the cell, it overwrites the
+Note that the command below will override all your hard work ;-) Never run the command 
+again once you've routed the cell, it overwrites the
 routing too.
 
 ```

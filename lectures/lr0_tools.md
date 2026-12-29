@@ -33,7 +33,7 @@ For the analog toolchain we need some tools, and a process design kit (PDK).
 - [netgen](https://github.com/RTimothyEdwards/netgen.git) for LVS (1.5.336)
 - [xschem](https://github.com/StefanSchippers/xschem) for schematics (3.4.8RC)
 - [iverilog](https://github.com/steveicarus/iverilog) (13) and [yosys](https://github.com/YosysHQ/yosys) (0.71) for digital
-- [verilator](https://www.veripool.org/verilator/), from apt or Homebrew
+- [verilator](https://www.veripool.org/verilator/), for digital simulation
 - [LibreLane](https://github.com/librelane/librelane) (3.0.19) takes RTL to GDS,
   with [OpenROAD](https://github.com/The-OpenROAD-Project/OpenROAD) for place and
   route and [KLayout](https://www.klayout.de/) for the GDS
@@ -137,6 +137,14 @@ Make sure you load the settings before you proceed
 
 ```bash
 source ~/.bashrc
+
+```
+
+To stop the password prompts on your own machine, make the folder
+yours once:
+
+```bash
+sudo chown -R $USER /opt/eda
 ```
 
 Everything installs from one Makefile. Run the steps in order, and stop at the
@@ -148,7 +156,7 @@ make help          # what it detected (OS, version), and the steps
 make requirements  # packages from apt or Homebrew
 make tt            # macOS and Ubuntu 24.04 only: tcl/tk
 make tools         # magic, netgen, xschem, ngspice, iverilog, yosys
-make pdk           # the sky130A PDK, under a minute
+make pdk           # the sky130A PDK
 make librelane     # OpenROAD, KLayout and LibreLane, the slowest step
 make doctor        # list what is installed
 make check         # simulate, and run LibreLane
@@ -164,12 +172,8 @@ so LibreLane uses the PDK you installed instead of fetching its own.
 
 Each tool can also be built alone, for example
 `make ngspice_compile ngspice_install`. The install steps write to `/opt/eda`
-with `sudo`. To stop the password prompts on your own machine, make the folder
-yours once:
+with `sudo`. 
 
-```bash
-sudo chown -R $USER /opt/eda
-```
 
 If a step fails, read `aicex/tests/AGENTS.md`. It lists the known failures and
 their fixes, and it is written so you can hand it to an AI agent with the error.
@@ -182,8 +186,7 @@ python3 -m pip install matplotlib numpy click svgwrite \
 ```
 
 
-
-## Install cicconf 
+## Install cicconf
 
 cicconf is used for configuration. How the IPs are connected, and what version
 of IPs to get. 
@@ -265,10 +268,6 @@ option opts
 ```
 
 <!--pan_doc:
-
-Do not put `optran` in this file. It makes ngspice find the operating point with
-a transient, and how long that transient must be depends on the circuit. If you
-need it, set it in the testbench.
 
 -->
 
