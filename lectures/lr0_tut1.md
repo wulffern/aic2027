@@ -967,10 +967,13 @@ the sidecar, since it sits next to the layout. `sch2mag` makes it once, and neve
 overwrites it. Each time you run `sch2mag` it reads the schematic netlist, places the
 transistors, runs the code in the sidecar, and writes `REY_EX.mag`.
 
-Open `REY_EX.py` in a text editor. The functions in the file are called hooks. cicpy
-calls each of them at a certain point, and gives you the layout. We need two of them.
-`afterPlace` runs when the transistors are placed, and `beforeRoute` is where we ask for
-routes.
+Open `REY_EX.py` in a text editor. The file has one class, with the name of the cell. The
+functions in the class are called hooks. cicpy calls each of them at a certain point, and
+gives you the layout. We need two of them. `afterPlace` runs when the transistors are
+placed, and `beforeRoute` is where we ask for routes.
+
+The class is a `SidecarCell`, and it already has its own version of each hook. The line
+with `super()` runs that one first, so leave it in.
 
 cicpy has its own names for the layers. It counts the metals from the bottom, so locali
 is M1. The table below shows what they are called in Magic.
@@ -986,14 +989,15 @@ is M1. The table below shows what they are called in Magic.
 ## Add the tap cells
 
 The guard rings are open at the bottom and at the top. The transistor library has tap
-cells that close them. Delete what's in `REY_EX.py`, and write
+cells that close them. Add them to `afterPlace`
 
 ```python
-def afterPlace(layout):
-    # Close the guard ring with a tap cell below and above
-    nmos = layout.makeCellGroup("nmos")
-    stack = nmos.addStackByGroup("xo")
-    stack.addTaps()
+    def afterPlace(self, layout):
+        super().afterPlace(layout)
+        # Close the guard ring with a tap cell below and above
+        nmos = layout.makeCellGroup("nmos")
+        stack = nmos.addStackByGroup("xo")
+        stack.addTaps()
 ```
 
 The group `xo` is all the transistors with a name that starts with `xo`. That's one
@@ -1031,12 +1035,13 @@ You can leave Magic open. After you've run `sch2mag`, type `flush` in the Magic 
 
 The sources and the guard ring must be connected to ground. It's the connection you
 drew by hand, and we need it for all five transistors. There is a function
-for that. Add a new hook to the end of the file.
+for that. It goes in the other hook.
 
 ```python
-def beforeRoute(layout):
-    # Ground: each source to its own guard ring
-    layout.addGuardTie("VSS")
+    def beforeRoute(self, layout):
+        super().beforeRoute(layout)
+        # Ground: each source to its own guard ring
+        layout.addGuardTie("VSS")
 ```
 
 Run `sch2mag` again. VSS is gone from the list, and you should have `opens=2`.
@@ -1053,8 +1058,8 @@ Each transistor has a gate contact on each side, and the pin is the one on the r
 the route below to `beforeRoute`.
 
 ```python
-    # Gates
-    layout.addConnectivityRoute("M1", "^IBPS_5U$", "||", "", 2, "", "")
+        # Gates
+        layout.addConnectivityRoute("M1", "^IBPS_5U$", "||", "", 2, "", "")
 ```
 
 The function finds all the pins on a net, and connects them. The first argument is the
@@ -1078,8 +1083,8 @@ stack, and its drain is a different net. We can't use a locali strip, so we need
 go up to metal1 and pass over `xo1`.
 
 ```python
-    # Drains of the output transistors
-    layout.addConnectivityRoute("M2", "^IBNS_20U$", "||", "", 2, "", "")
+        # Drains of the output transistors
+        layout.addConnectivityRoute("M2", "^IBNS_20U$", "||", "", 2, "", "")
 ```
 
 The pins are on M1 and the route is on M2, so cicpy adds the vias. The `2` gives us two
@@ -1114,22 +1119,28 @@ and you should see the same as in the figure below. Type `see *` to get all the 
 Run `sch2mag` again, and you should have `shorts=0 opens=0`. The whole sidecar is now
 
 ```python
-def afterPlace(layout):
-    # Close the guard ring with a tap cell below and above
-    nmos = layout.makeCellGroup("nmos")
-    stack = nmos.addStackByGroup("xo")
-    stack.addTaps()
+from cicpy.sidecar import SidecarCell
 
 
-def beforeRoute(layout):
-    # Ground: each source to its own guard ring
-    layout.addGuardTie("VSS")
+class REY_EX(SidecarCell):
 
-    # Gates
-    layout.addConnectivityRoute("M1", "^IBPS_5U$", "||", "", 2, "", "")
+    def afterPlace(self, layout):
+        super().afterPlace(layout)
+        # Close the guard ring with a tap cell below and above
+        nmos = layout.makeCellGroup("nmos")
+        stack = nmos.addStackByGroup("xo")
+        stack.addTaps()
 
-    # Drains of the output transistors
-    layout.addConnectivityRoute("M2", "^IBNS_20U$", "||", "", 2, "", "")
+    def beforeRoute(self, layout):
+        super().beforeRoute(layout)
+        # Ground: each source to its own guard ring
+        layout.addGuardTie("VSS")
+
+        # Gates
+        layout.addConnectivityRoute("M1", "^IBPS_5U$", "||", "", 2, "", "")
+
+        # Drains of the output transistors
+        layout.addConnectivityRoute("M2", "^IBNS_20U$", "||", "", 2, "", "")
 ```
 
 There are no coordinates in the file. If you change `xo2[1:0]` to `xo2[2:0]` in the
@@ -1166,8 +1177,9 @@ time you run `sch2mag`, so move it in the sidecar. The hook below puts IBNS\_20U
 top edge, in metal1. You don't need it here.
 
 ```python
-def afterPorts(layout):
-    layout.addPortOnEdge("M2", "IBNS_20U", "top", "||", "")
+    def afterPorts(self, layout):
+        super().afterPorts(layout)
+        layout.addPortOnEdge("M2", "IBNS_20U", "top", "||", "")
 ```
 
 ---
