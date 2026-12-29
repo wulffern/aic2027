@@ -813,7 +813,8 @@ rm ../design/REY_EX_SKY130A/REY_EX.mag
 magic ../design/REY_EX_SKY130A/REY_EX.mag
 ```
 
-Magic says that it couldn't read the file, and creates a new cell.
+Magic says that it couldn't read the file, and creates a new cell. Always start
+Magic from `work/`, that's where it finds the right colors.
 
 Now brace yourself, Magic VLSI was created in the 1980's. For its time it was extremely modern,
 however, today it seems dated. However, it is free, so we use it.
@@ -830,7 +831,15 @@ Try google for most questions, and there are youtube videos that give an intro.
 - [Magic Documentation](https://analogicus.com/magic/)
 
 Default magic start with the BOX tool. Mouse left-click to select bottom corner,
-left-click to select top corner.
+right-click to select top corner.
+
+Middle-click fills the box with the material that is under the cursor. If there is
+nothing under the cursor, then the box is erased.
+
+You can also use the list of layers on the right side of the window. Hover over a
+layer and press `p` to paint the box with it, or `e` to erase that layer from the box. That
+works without a middle button. Left-click on a layer shows it, and right-click hides
+it.
 
 Press "space" to select another tool (WIRING, NETLIST, PICK).
 
@@ -846,6 +855,9 @@ Type "macro help" in the command window to see all shortcuts
 | u           | undo                              |
 | d           | delete                            |
 | s           | select                            |
+| ,           | clear the selection               |
+| b           | print the size of the box         |
+| ?           | explain the DRC errors in the box |
 | Shift-Up    | Move cell up                      |
 | Shift-Down  | Move cell down                    |
 | Shift-Left  | Move cell left                    |
@@ -881,9 +893,8 @@ place the devices, and to follow the design rules from foundry. I detest tedious
 work. As such, I've tried for the past 25 years to simplify analog layout. I've
 not finished yet, but maybe you'll find some of the scripts useful. 
 
-Note that the command below will override all your hard work ;-) Never run the command 
-again once you've routed the cell, it overwrites the
-routing too.
+Note that the command below will override all your hard work ;-) It writes a new
+`REY_EX.mag` every time, so everything you've drawn in Magic is gone.
 
 ```
 cd work
@@ -898,64 +909,166 @@ It also does two things you might have done by hand. The drain and gate of `xo1`
 are on the same net, so it uses `REYATR_NCH_4C5F0D`, the diode connected twin of
 the transistor. It also adds the three ports.
 
-## Route with the Magic console
+## Draw in the GUI
 
-All the pins of a REY transistor are on locali, and the guard rings form a wall of
-substrate contact on each side of the stack. That makes this a short route.
+Before we write any code, draw one connection by hand. You will look at
+layouts in Magic all the time, so you need to know how to get around.
 
-You can draw each of the rectangles below with the mouse. Left click sets the
-bottom corner of the box, right click sets the top corner, and middle click on a
-layer in the palette paints it. Or type the commands in the console window. I
-give the commands since the exact numbers matter.
+Press `v` to see the whole cell. Draw a box around it, and press `x` to look inside the
+transistors.
 
-Start by looking at the layers we need, and press 'x' to expand the transistors
+All the pins of a REY transistor are on locali, the blue hatched layer. The wide
+columns on the left and on the right are the guard rings, a wall of substrate
+contacts. The red is poly, and the green is diffusion.
 
-```tcl
-see no *
-see viali
-see locali
-see m1
+We'll connect the source of the bottom transistor to the guard ring on the left. The
+source is the locali with the VSS label. Zoom in on the bottom transistor. Left-click on the guard ring, at the
+height of the bottom edge of the source. Right-click on the source, at the height of its
+top edge. Middle-click on the source, and the box is filled with locali.
+
+Look at the top of the window. On the right you can read the box, and it should
+be close to (+0 +0.2) to (+2.6 +0.6) microns. To the left of it is the DRC
+counter. Magic checks the design rules while you draw, and it should say
+`DRC=0`.
+
+Now make a mistake. Press `u` to undo. Draw the same box, but higher up, close to the
+gate contact, as in the figure below. Paint it with locali and look at the counter.
+
+![](../media/rey_ex_magic.png)
+
+<!--pan_doc:
+<sub>Figure 6: The Magic window. The box is the black rectangle on the left. It is filled with locali, and it is too close to the gate contact above it, so the counter at the top says DRC=2. The layers are on the right</sub>
+-->
+
+The small black dots show where the error is. Draw a box around them, press `?`, and look
+in the console.
+
+```
+Local interconnect spacing < 0.17um (li.3)
 ```
 
-## Add Ground
+The name in the parenthesis is the design rule. You can look it up in the
+[SKY130 design rules](https://skywater-pdk.readthedocs.io/en/main/rules/periphery.html).
 
-Paint a 1 um locali rail below the stack, wide enough to touch both guard rings.
-Then connect the sources of all the transistors with a locali strip down to the
-rail.
+You can also check what is connected. Hover over a piece of metal and press `s`. Press
+`s` again to select all of that shape, and a third time to select everything it is connected to. Press `,` to clear the
+selection.
 
-```tcl
-box -0.48um -1.2um 8.48um -0.2um
-paint locali
-box 2.4um -0.2um 2.72um 19.8um
-paint locali
+Quit without saving. We will not need what you just drew.
+
+## Route in the sidecar
+
+You could draw the rest of the connections the same way. But if you change the number
+of transistors next week, you must draw all of them again. I'd rather write the
+layout as code.
+
+When you ran `sch2mag` you also got the file `design/REY_EX_SKY130A/REY_EX.py`. I call it
+the sidecar, since it sits next to the layout. `sch2mag` makes it once, and never
+overwrites it. Each time you run `sch2mag` it reads the schematic netlist, places the
+transistors, runs the code in the sidecar, and writes `REY_EX.mag`.
+
+Open `REY_EX.py` in a text editor. The functions in the file are called hooks. cicpy
+calls each of them at a certain point, and gives you the layout. We need two of them.
+`afterPlace` runs when the transistors are placed, and `beforeRoute` is where we ask for
+routes.
+
+cicpy has its own names for the layers. It counts the metals from the bottom, so locali
+is M1. The table below shows what they are called in Magic.
+
+| cicpy | Magic  |
+|-------|--------|
+| M1    | locali |
+| M2    | metal1 |
+| M3    | metal2 |
+| M4    | metal3 |
+| M5    | metal4 |
+
+## Add the tap cells
+
+The guard rings are open at the bottom and at the top. The transistor library has tap
+cells that close them. Delete what's in `REY_EX.py`, and write
+
+```python
+def afterPlace(layout):
+    # Close the guard ring with a tap cell below and above
+    nmos = layout.makeCellGroup("nmos")
+    stack = nmos.addStackByGroup("xo")
+    stack.addTaps()
 ```
+
+The group `xo` is all the transistors with a name that starts with `xo`. That's one
+reason why the instance names matter.
+
+Run `sch2mag` again, but ask it to compare the metal with the netlist.
+
+```bash
+cicpy sch2mag --check-connectivity REY_EX_SKY130A REY_EX
+```
+
+Look for `opens` close to the end.
+
+```
+Connectivity report for REY_EX: shorts=0 opens=3
+OPEN net=IBNS_20U split_components=[36, 148, 371, 483]
+OPEN net=IBPS_5U split_components=[30, 142, 254, 365, 477]
+OPEN net=VSS split_components=[18, 130, 242, 353, 465, 559]
+```
+
+Each net is in many pieces. That's no surprise, we have not connected
+anything yet. Our job is to get to `opens=0`.
+
+Open the layout in Magic. You should see the same as in the figure below.
+
+![](../media/rey_ex_taps.png)
+
+<!--pan_doc:
+<sub>Figure 7: The five transistors with a tap cell below and above. The guard ring is now closed</sub>
+-->
+
+You can leave Magic open. After you've run `sch2mag`, type `flush` in the Magic console, and it reads the new file.
+
+## Add Ground 
+
+The sources and the guard ring must be connected to ground. It's the connection you
+drew by hand, and we need it for all five transistors. There is a function
+for that. Add a new hook to the end of the file.
+
+```python
+def beforeRoute(layout):
+    # Ground: each source to its own guard ring
+    layout.addGuardTie("VSS")
+```
+
+Run `sch2mag` again. VSS is gone from the list, and you should have `opens=2`.
 
 ![](../media/rey_ex_ground.png)
 
 <!--pan_doc:
-<sub>Figure 6: The locali rail below the stack ties the guard rings and the sources of all five transistors to ground</sub>
+<sub>Figure 8: Each source is connected to the guard ring with a strip of locali</sub>
 -->
 
 ## Route Gates
 
-Each transistor has a gate contact on each side. Connect the left ones with a
-locali strip.
+Each transistor has a gate contact on each side, and the pin is the one on the right. Add
+the route below to `beforeRoute`.
 
-```tcl
-box 1.76um 1.4um 2.08um 18.6um
-paint locali
+```python
+    # Gates
+    layout.addConnectivityRoute("M1", "^IBPS_5U$", "||", "", 2, "", "")
 ```
 
-The strip does not touch the sources, there's 0.32 um between them.
+The function finds all the pins on a net, and connects them. The first argument is the
+layer, and the second is the net, written as a regular expression. The `||` is a straight
+vertical route. Then comes a field for options, and the number of vias. The last two are for
+instances you want to leave out, or the only ones you want.
 
 We don't need to connect the drain of `xo1` to the gate, since
 `REYATR_NCH_4C5F0D` already has that locali on the right side of the transistor.
-The poly carries the connection across to the strip.
 
 ![](../media/rey_ex_gates.png)
 
 <!--pan_doc:
-<sub>Figure 7: The gates connected by a locali strip on the left side of the stack</sub>
+<sub>Figure 9: The gates connected by a locali strip on the right side of the stack</sub>
 -->
 
 ## Drain of the output transistors
@@ -964,22 +1077,14 @@ The output current comes from four drains, but `xo1` sits in the middle of the
 stack, and its drain is a different net. We can't use a locali strip, so we need to
 go up to metal1 and pass over `xo1`.
 
-Put a via in the free part of each output drain, to the right of the contacts.
-Then connect the vias with metal1.
-
-```tcl
-box 4.7um 1.915um 4.87um 2.085um
-paint viali
-box 4.7um 5.915um 4.87um 6.085um
-paint viali
-box 4.7um 13.915um 4.87um 14.085um
-paint viali
-box 4.7um 17.915um 4.87um 18.085um
-paint viali
-box 4.625um 1.8um 4.945um 18.2um
-paint m1
-save
+```python
+    # Drains of the output transistors
+    layout.addConnectivityRoute("M2", "^IBNS_20U$", "||", "", 2, "", "")
 ```
+
+The pins are on M1 and the route is on M2, so cicpy adds the vias. The `2` gives us two
+vias on each drain. Don't use a single via if you have room for two. If one of them is
+bad, then the other one still works.
 
 There's no via in the middle transistor, so the metal1 strip stays disconnected
 from the drain of `xo1`.
@@ -988,11 +1093,67 @@ It's a very good idea to have direction rules for metal layers. I would
 recommend that you route metal1 vertical, metal2 horizontal, metal3 vertical
 etc. For locali it's usually all over the place. 
 
+The metal1 strip is hard to see on top of the transistors. Hide the other layers in the Magic
+console
+
+```tcl
+see no *
+see viali
+see locali
+see m1
+```
+
+and you should see the same as in the figure below. Type `see *` to get all the layers back.
+
 ![](../media/rey_ex_drains.png)
 
 <!--pan_doc:
-<sub>Figure 8: The completed REY_EX layout. The metal1 strip connects the drains of the four output transistors, and passes over the input transistor in the middle, without a via</sub>
+<sub>Figure 10: The completed REY_EX layout. The metal1 strip connects the drains of the four output transistors with two vias each, and passes over the input transistor in the middle, without a via. Only locali, metal1 and the vias between them are shown</sub>
 -->
+
+Run `sch2mag` again, and you should have `shorts=0 opens=0`. The whole sidecar is now
+
+```python
+def afterPlace(layout):
+    # Close the guard ring with a tap cell below and above
+    nmos = layout.makeCellGroup("nmos")
+    stack = nmos.addStackByGroup("xo")
+    stack.addTaps()
+
+
+def beforeRoute(layout):
+    # Ground: each source to its own guard ring
+    layout.addGuardTie("VSS")
+
+    # Gates
+    layout.addConnectivityRoute("M1", "^IBPS_5U$", "||", "", 2, "", "")
+
+    # Drains of the output transistors
+    layout.addConnectivityRoute("M2", "^IBNS_20U$", "||", "", 2, "", "")
+```
+
+There are no coordinates in the file. If you change `xo2[1:0]` to `xo2[2:0]` in the
+schematic and run `sch2mag`, then the new transistor is placed and routed with the others.
+
+## Make a short
+
+You will make shorts, so let's make one now, while we know where it is. Change `"M2"` to `"M1"` in the
+drain route, and run `sch2mag`.
+
+```
+SHORT component=559 nets=IBNS_20U,IBPS_5U,VSS
+  BRIDGE IBNS_20U|IBPS_5U: M1 (30400,98000)-(59200,102000)
+  BRIDGE IBNS_20U|VSS: M1 (24000,34000)-(46400,38000)
+```
+
+The locali strip hits the drain of `xo1`, and the sources. Each `BRIDGE` line tells you which two nets
+meet, on what layer, and where. Divide by 10 000 to get the coordinates in microns, and find the place
+in Magic.
+
+The DRC is still OK. A short is not against the design rules, so only LVS will find
+it.
+
+Change it back to `"M2"`, and run `sch2mag` again.
 
 ## Check the labels
 
@@ -1000,9 +1161,14 @@ All ports must be named (IBPS\_5U, IBNS\_20U, VSS). The cicpy script already put
 them on the gate, drain and source of `xo0<0>`, the bottom transistor. They are on
 the right nets, so we can keep them.
 
-A port is not always where you want it. To move one, select a box on the metal, and
-use "Edit->Text". Select the port button. Delete the old label first, a port number
-can only be used once.
+A port is not always where you want it. If you move it in Magic, then it's gone the next
+time you run `sch2mag`, so move it in the sidecar. The hook below puts IBNS\_20U on the
+top edge, in metal1. You don't need it here.
+
+```python
+def afterPorts(layout):
+    layout.addPortOnEdge("M2", "IBNS_20U", "top", "||", "")
+```
 
 ---
 
@@ -1171,6 +1337,7 @@ The one-page version of this chapter:
 
 - One cell end to end: schematic and symbol in xschem, a testbench, corners with cicsim, then layout, DRC, LVS and a simulation of the extracted netlist
 - The names are not cosmetic: instances, ports and directories follow the aicex conventions the tools expect
+- The placement comes from the schematic, and the routes from the sidecar, so you can make the layout again with one command
 - By the end you have run corners from one command - the pattern every later week repeats
 
 Pictures by Carsten, Written by model, Approved by Carsten
