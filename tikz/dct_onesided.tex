@@ -1,0 +1,52 @@
+\input{tikz/fig_header.tex}
+
+% Overrange on both sides and on one side of a SAR decision level, after
+% Louwsma (JSSC 2008). The curve is the DAC settling with one time
+% constant from the bottom of the range. The bars show the range that remains
+% after a decision, A if the input is above the DAC, B if it is below. The
+% shaded part belongs to both, so an input there gives a correct result with
+% either decision.
+%
+% To the left the DAC settles to 1/2, and A and B extend 1/8 beyond it. The
+% curve is in the shaded part after ln(4) = 1.39 time constants, and 5/8 of the
+% range remains. A DAC with one time constant has no overshoot, so the
+% part above the final value is not used. To the right it is removed. The DAC
+% settles to 9/16, A starts 1/8 below, and B ends at the final value. The curve
+% is in the shaded part after ln(4.5) = 1.50 time constants, and 9/16 of the
+% range remains. The shaded overrange is red. All numbers are calculated.
+
+\begin{tikzpicture}[thick]
+
+  \def\H{4.8}
+  % x shift, final value, lower edge of A, upper edge of B, entry time
+  \newcommand{\dctOver}[5]{%
+    \begin{scope}[shift={(#1,0)}]
+      \fill[red!22] (0,{#3*\H}) rectangle (5.2,{#4*\H});
+      \draw[->] (0,0) -- (3.7,0) node[anchor=north] {$t/\tau$};
+      \draw (0,0) -- (0,\H);
+      \draw[very thick] plot[domain=0:4.2, samples=60] ({0.8*\x},{#2*\H*(1-exp(-\x))});
+      \draw[dashed] ({0.8*#5},0) -- ({0.8*#5},{#3*\H});
+      \fill ({0.8*#5},{#3*\H}) circle (0.07);
+      \draw (0.07,\H) -- (-0.07,\H) node[anchor=east] {1};
+      \node[anchor=east] at (-0.07,0) {0};
+      \draw[|-|] (4.3,{#3*\H}) -- (4.3,\H);
+      \draw[|-|] (4.9,0) -- (4.9,{#4*\H});
+    \end{scope}
+  }
+  \dctOver{0}{0.5}{0.375}{0.625}{1.386}
+  \draw (0.07,2.4) -- (-0.07,2.4) node[anchor=east] {$\frac{1}{2}$};
+  \node[anchor=north] at (1.1,-0.05) {1.4};
+  \node[anchor=west] at (4.35,4.2) {A, $\frac{5}{8}$};
+  \node[anchor=west] at (4.95,0.7) {B, $\frac{5}{8}$};
+
+  \dctOver{8.2}{0.5625}{0.4375}{0.5625}{1.504}
+  \draw (8.27,2.7) -- (8.13,2.7) node[anchor=east] {$\frac{9}{16}$};
+  \node[anchor=north] at (9.4,-0.05) {1.5};
+  \node[anchor=west] at (12.55,4.2) {A, $\frac{9}{16}$};
+  \node[anchor=west] at (13.15,0.7) {B, $\frac{9}{16}$};
+
+  \node[anchor=south] at (1.8,\H+0.05) {both sides};
+  \node[anchor=south] at (10.0,\H+0.05) {one side};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,52 @@
+\input{tikz/fig_header.tex}
+
+% The switched opamp technique, after Peluso (JSSC 1998).
+%
+% (a) The ordinary connection between two switched capacitor stages. Switch S
+% is floating: it passes the whole output swing, so at low supply there is a
+% range of voltages where it does not turn on. The switch to ground always
+% turns on, its source is at ground.
+% (b) S is gone. In phase 1 the amplifier is on and drives the capacitor. In
+% phase 2 the amplifier is turned off, its output is high impedance, and the
+% switch to ground discharges the left plate through a grounded switch.
+%
+% The troublesome switch and what replaces it are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- (a) floating switch ----
+  \draw (0,0.4) \cicOtaSSWP{$-$}{$+$};
+  \draw (-0.4,0.4) -- (0,0.4);
+  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \begin{scope}[red]
+    \scSwH{2.8}{0}{$\phi_1$}
+    \node[anchor=south] at (3.1,0.5) {$S$};
+  \end{scope}
+  \draw (2.6,0) -- (2.8,0);
+  \draw (3.8,0) -- (4.6,0) \hcapacitor{$C$} -- (6.6,0);
+  \fill (4.2,0) circle (0.075);
+  \draw (4.2,0) -- (4.2,-0.2);
+  \scSwV{4.2}{-0.2}{$\phi_2$}
+  \draw (4.2,-1.2) \vground;
+  \node[anchor=north] at (2.8,-1.9) {(a) $S$ sees the full swing};
+
+  % ---- (b) switched amplifier ----
+  \begin{scope}[shift={(9.2,0)}]
+    \draw (0,0.4) \cicOtaSSWP{$-$}{$+$};
+    \draw (-0.4,0.4) -- (0,0.4);
+    \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+    \draw[red] (1.3,1.5) -- (1.3,0.4);
+    \node[red, anchor=south] at (1.3,1.5) {on in $\phi_1$, off in $\phi_2$};
+    \draw (2.6,0) -- (4.0,0) \hcapacitor{$C$} -- (6.0,0);
+    \fill (3.6,0) circle (0.075);
+    \draw (3.6,0) -- (3.6,-0.2);
+    \scSwV{3.6}{-0.2}{$\phi_2$}
+    \draw (3.6,-1.2) \vground;
+    \node[anchor=north] at (2.8,-1.9) {(b) the amplifier is turned off};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

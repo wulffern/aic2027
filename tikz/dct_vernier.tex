@@ -1,0 +1,44 @@
+\input{tikz/fig_header.tex}
+
+% The Vernier delay line, after Dudek (JSSC 2000).
+% The start edge runs along the slow line, delay t_1 per stage, and the stop
+% edge along the fast line, delay t_2. In every stage stop catches up by
+% t_1 - t_2. The flip-flops sample who came first, and the output changes from
+% one to zero where stop overtakes start. The resolution is a difference
+% between two delays and can be much smaller than one gate delay.
+%
+% The slow line is red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0}{east}{start\;}
+  \scPort{0,-3.6}{east}{stop\;}
+  \draw (0.06,0) -- (0.4,0);
+  \draw (0.06,-3.6) -- (0.4,-3.6);
+  \foreach \k in {1,2,3,4} {
+    \pgfmathsetmacro{\x}{0.4+3.0*(\k-1)}
+    \begin{scope}[red]
+      \draw (\x,0) \cicBuf{A\k};
+      \node at (\x+0.55,0) {\small $t_1$};
+    \end{scope}
+    \draw (\x+1.4,0) -- (\x+3.0,0);
+    \draw (\x,-3.6) \cicBuf{B\k};
+    \node at (\x+0.55,-3.6) {\small $t_2$};
+    \draw (\x+1.4,-3.6) -- (\x+3.0,-3.6);
+    \fill (\x+1.7,0) circle (0.075);
+    \fill (\x+1.7,-3.6) circle (0.075);
+    \draw (\x+1.7,0) -- (\x+1.7,-0.9);
+    \draw (\x+1.7,-3.6) -- (\x+1.7,-2.5);
+    \draw (\x+1.2,-2.5) rectangle (\x+2.2,-0.9);
+    \node at (\x+1.7,-1.15) {\small D};
+    \draw (\x+1.55,-2.5) -- (\x+1.7,-2.25) -- (\x+1.85,-2.5);
+    \draw[->] (\x+2.2,-1.7) -- (\x+2.7,-1.7) node[anchor=south] {$Q_\k$};
+  }
+  \node[anchor=west] at (12.4,0) {$\cdots$};
+  \node[anchor=west] at (12.4,-3.6) {$\cdots$};
+
+\end{circuitikz}
+\end{document}

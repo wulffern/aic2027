@@ -1,0 +1,63 @@
+\input{tikz/fig_header.tex}
+
+% A quadrature sigma-delta modulator, after Jantzi (JSSC
+% 1997). Left: one complex integrator, made from two real integrators. The
+% inputs are the in-phase part I and the quadrature part Q of the signal.
+% Each integrator has a feedback d to its own input. The red paths couple the
+% output of the I integrator to the input of the Q integrator with the
+% coefficient c, and the output of the Q integrator to the input of the I
+% integrator with -c. The transfer function has one pole at z = 1 + d + jc,
+% with no pole at the complex conjugate. The two diagonal paths cross without
+% a connection.
+%
+% Right: calculated noise transfer functions for frequencies from -f_s/2 to
+% f_s/2. Blue: two real bandpass modulators, one for I and one for Q, with
+% the noise transfer function 1 + z^-2. Half of the zeros are at -f_s/4.
+% Red: one quadrature modulator with (1 - j z^-1)^2, which has both zeros at
+% +f_s/4. Both alternatives use four integrators. The quantization noise
+% around +f_s/4 has second order shaping in the quadrature modulator, and
+% first order in the real modulators.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  \foreach \y/\l/\s in {0/I/1, -3.6/Q/-1} {
+    \draw[->] (-0.2,\y) node[anchor=east] {$X_{\l}$} -- (0.75,\y);
+    \sfgSum{1.0}{\y}
+    \draw[->] (1.25,\y) -- (2.2,\y);
+    \draw (2.2,{\y-0.65}) rectangle (3.8,{\y+0.65});
+    \node at (3.0,\y) {$\dfrac{1}{z-1}$};
+    \draw[->] (3.8,\y) -- (6.0,\y) node[anchor=west] {$Y_{\l}$};
+    \sfgDot{5.0}{\y}
+    \draw[->] (5.0,\y) -- (5.0,{\y+1.2*\s}) -- (1.0,{\y+1.2*\s}) -- (1.0,{\y+0.25*\s});
+  }
+  \node[anchor=south] at (3.0,1.2) {$d$};
+  \node[anchor=north] at (3.0,-4.8) {$d$};
+  \begin{scope}[red]
+    \draw[->] (5.0,0) -- (5.0,-0.9) -- (1.0,-2.7) -- (1.0,-3.35);
+    \draw[->] (5.0,-3.6) -- (5.0,-2.7) -- (1.0,-0.9) -- (1.0,-0.25);
+    \node[anchor=west] at (4.4,-1.35) {$c$};
+    \node[anchor=west] at (4.4,-2.25) {$-c$};
+  \end{scope}
+
+  \begin{axis}[
+    at={(8.6cm,-4.6cm)}, anchor=south west,
+    scale only axis, width=6.0cm, height=5.2cm,
+    grid=both, grid style={gray!22, very thin},
+    tick align=outside,
+    tick label style={font=\small}, label style={font=\small},
+    xlabel={$f/f_s$}, ylabel={Magnitude [dB]},
+    xmin=-0.5, xmax=0.5, ymin=-60, ymax=20,
+    xtick={-0.5,-0.25,0,0.25,0.5},
+    legend style={font=\small, draw=gray!50, at={(0.5,1.04)}, anchor=south, legend columns=2},
+    trig format plots=rad,
+    samples=401, domain=-0.5:0.5
+  ]
+    \addplot[blue, thick, mark=none] {max(-80, 20*ln(max(1e-6, 2*abs(cos(2*pi*x))))/ln(10))};
+    \addplot[red, very thick, mark=none] {max(-80, 40*ln(max(1e-6, 2*abs(sin(pi*(x-0.25)))))/ln(10))};
+    \legend{two real, quadrature}
+  \end{axis}
+
+\end{tikzpicture}
+\end{document}

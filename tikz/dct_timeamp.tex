@@ -1,0 +1,45 @@
+\input{tikz/fig_header.tex}
+
+% A latch that amplifies time, after Lee (JSSC 2008). Two edges arrive
+% almost at the same time at an SR latch. The closer they are, the longer the
+% latch takes to make up its mind, and the time follows a logarithm. The XOR
+% goes high when the latch has decided.
+%
+% One latch gives the curve to the right, with a peak at zero input. The paper
+% uses two latches with opposite offsets in time, and the difference of the two
+% curves is a straight line through zero with a gain above one.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \draw (0,0) \cicNand{NA};
+  \draw (0,-3.0) \cicNand{NB};
+  \draw (NA_in1) -- ++(-0.8,0) coordinate (s);
+  \draw (NB_in2) -- ++(-0.8,0) coordinate (r);
+  \scPort{s}{east}{start\;}
+  \scPort{r}{east}{stop\;}
+  \draw (NA_out) -- (4.0,0);
+  \draw (NB_out) -- (4.0,-3.0);
+  \fill (2.4,0) circle (0.075);
+  \fill (2.4,-3.0) circle (0.075);
+  \draw[red] (2.4,0) -- (2.4,-1.0) -- (-0.4,-2.0) -- (-0.4,-2.68) -- (NB_in1);
+  \draw[red] (2.4,-3.0) -- (2.4,-2.0) -- (-0.4,-1.0) -- (-0.4,-0.32) -- (NA_in2);
+  \draw (4.0,0) -- (4.0,-1.18) -- (4.6,-1.18);
+  \draw (4.0,-3.0) -- (4.0,-1.82) -- (4.6,-1.82);
+  \draw (4.6,-1.5) \cicOr{X};
+  \draw (4.67,-2.1) .. controls +(0.22,0.35) and +(0.22,-0.35) .. (4.67,-0.9);
+  \draw (X_out) -- ++(0.3,0) coordinate (y);
+  \scPort{y}{west}{\;decided}
+
+  % Regeneration time against input time difference, a logarithm on each side
+  \begin{scope}[shift={(12.4,-3.2)}]
+    \draw[->] (-2.8,0) -- (2.9,0) node[anchor=west] {$\Delta t_{in}$};
+    \draw[->] (0,-0.2) -- (0,3.6) node[anchor=south] {$t_{out}$};
+    \draw[red, very thick] plot[domain=0.03:2.6, samples=80] (\x, {0.9 - 0.68*ln(\x)});
+    \draw[red, very thick] plot[domain=0.03:2.6, samples=80] (-\x, {0.9 - 0.68*ln(\x)});
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

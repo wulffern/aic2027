@@ -1,0 +1,49 @@
+\input{tikz/fig_header.tex}
+
+% The precharged sample-and-hold, one half of the differential circuit, after Lee (JSSC 2007).
+%
+% Sample, phi_1 high. The input is connected to the top of C_i and to the output
+% node V_o. It charges C_i, the load C_L and the coupling capacitor C_o. The
+% amplifier side of C_o is held at ground by a switch. The right plate of C_i is
+% grounded by the switch phi_1a, which opens first and takes the sample.
+%
+% Hold, phi_1 low. The amplifier drives V_o through C_o. The loop closes through
+% C_i, and V_o settles to the sampled input. V_o was at this voltage already, so the
+% amplifier output only moves by the small difference between the two.
+%
+% The red wire and the red capacitor are the additions to a flip-around
+% sample-and-hold: the path that precharges the output, and C_o.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,1.9}{east}{$V_{in}$\;}
+  \draw (0.06,1.9) -- (0.4,1.9);
+  \scSwH{0.4}{1.9}{$\phi_1$}
+  \draw (1.4,1.9) -- (2.0,1.9) -- (2.0,0);
+  \fill (2.0,1.9) circle (0.075);
+  \draw (2.0,0) \hcapacitor{$C_i$} -- (5.0,0) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- ++(0,-0.6) \vground;
+  \fill (4.0,0) circle (0.075);
+  \scSwV{4.0}{0}{$\phi_{1a}$}
+  \draw (4.0,-1.0) -- (4.0,-1.4) \vground;
+
+  % Amplifier output, switch to ground, coupling capacitor
+  \draw (cicOtaS_out) -- (8.6,-0.4);
+  \fill (7.9,-0.4) circle (0.075);
+  \scSwV{7.9}{-0.4}{$\phi_1$}
+  \draw (7.9,-1.4) \vground;
+  \draw[red] (8.6,-0.4) \hcapacitor{$C_o$} -- (10.6,-0.4);
+  \draw[red] (2.0,1.9) -- (10.6,1.9) -- (10.6,-0.4);
+  \draw (10.6,-0.4) -- (12.4,-0.4);
+  \fill (10.6,-0.4) circle (0.075);
+  \fill (2.0,1.9) circle (0.075);
+  \draw (11.6,-2.0) \vcapacitor{$C_L$};
+  \draw (11.6,-2.0) \vground;
+  \fill (11.6,-0.4) circle (0.075);
+  \scPort{12.46,-0.4}{west}{\;$V_o$}
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,64 @@
+\input{tikz/fig_header.tex}
+
+% The VCO as a quantizer, after Hovin (JSSC 1997) and Straayer (JSSC 2008). A ring oscillator turns the input into frequency. A
+% register samples the phase of the ring, and the difference from the previous
+% sample is the number of edges in the clock period.
+%
+% The waveform shows why the error is noise shaped. The clock edge cuts an
+% oscillator period in two, red. The part that comes after the edge is counted
+% in the next sample, so the rounding error e[n] is carried over and the output
+% error is e[n] - e[n-1].
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  % Ring oscillator
+  \draw (0,0) \cicInv{A} \cicInv{B} \cicInv{C};
+  \draw (4.8,0) -- (5.2,0);
+  \fill (5.0,0) circle (0.075);
+  \draw (5.0,0) -- (5.0,-1.2) -- (-0.2,-1.2) -- (-0.2,0) -- (0,0);
+  % The input sets the supply of all three
+  \draw (0.55,1.2) -- (3.75,1.2);
+  \foreach \x in {0.55,2.15,3.75} { \draw (\x,1.2) -- (\x,0.37); }
+  \fill (2.15,1.2) circle (0.075);
+  \draw (2.15,1.2) -- (2.15,1.8);
+  \draw (2.15,1.86) circle (0.06);
+  \node[anchor=south] at (2.15,1.95) {$V_{in}$};
+
+  % Sample the phase and difference it
+  \draw[->] (5.2,0) -- (6.0,0);
+  \draw (6.0,-0.65) rectangle (8.0,0.65);
+  \node[align=center] at (7.0,0) {Sample\\phase};
+  \draw[->] (7.0,1.3) node[anchor=south] {$f_s$} -- (7.0,0.65);
+  \draw (8.0,0) -- (11.05,0);
+  \sfgDot{8.6}{0}
+  \draw[->] (8.6,0) -- (8.6,-1.4) -- (9.2,-1.4);
+  \draw (9.2,-1.95) rectangle (10.5,-0.85);
+  \node at (9.85,-1.4) {$z^{-1}$};
+  \draw[->] (10.5,-1.4) -- (11.3,-1.4) -- (11.3,-0.25);
+  \sfgSum{11.3}{0}
+  \draw[->] (10.9,0) -- (11.05,0);
+  \node[anchor=west] at (11.35,-0.55) {$-$};
+  \draw[->] (11.55,0) -- (12.4,0) node[anchor=west] {$D$};
+
+  % Waveforms
+  \begin{scope}[shift={(0.6,-4.6)}]
+    \node[anchor=east] at (-0.1,0.3) {ring};
+    \draw (0,0) \foreach \k in {0,...,11} {
+      -- ({0.9*\k+0.35},0) -- ({0.9*\k+0.35},0.6) -- ({0.9*\k+0.8},0.6) -- ({0.9*\k+0.8},0) -- ({0.9*\k+0.9},0)
+    };
+    \node[anchor=east] at (-0.1,-0.9) {$f_s$};
+    \draw (0,-1.2) -- (1.0,-1.2) -- (1.0,-0.6) -- (3.0,-0.6) -- (3.0,-1.2) -- (5.3,-1.2)
+      -- (5.3,-0.6) -- (7.3,-0.6) -- (7.3,-1.2) -- (9.6,-1.2) -- (9.6,-0.6) -- (10.8,-0.6);
+    \foreach \x in {1.0,5.3,9.6} { \draw[red, dashed, thin] (\x,-1.2) -- (\x,1.35); }
+    % 1st clock edge after the edge at 0.35, 2nd after 4.85, 3rd after 9.35
+    \draw[red, very thick, |-] (4.85,1.0) -- (5.3,1.0);
+    \draw[red, very thick, -|] (5.3,1.0) -- (5.75,1.0);
+    \node[red, anchor=south east] at (5.25,1.05) {this sample};
+    \node[red, anchor=south west] at (5.35,1.05) {next sample};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

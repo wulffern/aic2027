@@ -1,0 +1,61 @@
+\input{tikz/fig_header.tex}
+
+% Direct charge transfer in a multi-bit switched capacitor DAC, after Fujimori (JSSC 1998), drawn for three unit capacitors (red).
+%
+% (a) Sample. The right plate of each unit capacitor is connected to V_R or to ground,
+% depending on the data, and the left plate is at ground. The amplifier holds the previous output on C_F.
+% (b) Transfer. All the unit capacitors are connected in parallel with C_F, between
+% the virtual ground (left plate) and the output of the amplifier (right plate), so
+% the output has the same sign as V_R. The capacitors share their
+% charge directly with each other, through the switches. The output voltage is the weighted mean of the
+% voltages on the capacitors, and the amplifier does not deliver this charge.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- (a) sample ----
+  \foreach \y/\v in {4.0/$V_R$,2.9/$V_R$,1.8/0} {
+    \draw (0,\y) -- (0.4,\y);
+    \draw[red] (0.4,\y) \hcapacitor{$C$} -- (2.34,\y);
+    \draw (2.4,\y) circle (0.06);
+    \node[anchor=west] at (2.5,\y) {\v};
+  }
+  \draw (0,4.0) -- (0,1.2);
+  \fill (0,2.9) circle (0.075);
+  \fill (0,1.8) circle (0.075);
+  \draw (0,1.2) \vground;
+  \draw (4.4,1.8) -- (4.8,1.8) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- (4.8,0.6) \vground;
+  \draw (4.4,1.8) -- (4.4,3.6) -- (4.8,3.6) \hcapacitor{$C_F$};
+  \draw (6.4,3.6) -- (7.2,3.6) -- (7.2,1.4);
+  \draw (cicOtaS_out) -- (7.6,1.4);
+  \fill (7.2,1.4) circle (0.075);
+  \scPort{7.66,1.4}{west}{\;$V_o$}
+  \node[anchor=north] at (3.6,0.0) {(a) sample};
+
+  % ---- (b) transfer ----
+  \begin{scope}[shift={(9.8,0)}]
+    \draw (0,1.8) -- (0.6,1.8) \cicOtaSSWP{$-$}{$+$};
+    \draw (cicOtaS_inn) -- (0.6,0.6) \vground;
+    \draw (0,1.8) -- (0,5.9);
+    \draw (3.2,1.4) -- (3.2,5.9);
+    \draw (0,2.6) -- (0.8,2.6) \hcapacitor{$C_F$};
+    \draw (2.4,2.6) -- (3.2,2.6);
+    \foreach \y in {3.7,4.8,5.9} {
+      \draw[red] (0,\y) -- (0.8,\y) \hcapacitor{$C$};
+      \draw[red] (2.4,\y) -- (3.2,\y);
+    }
+    \foreach \y in {2.6,3.7,4.8} {
+      \fill (0,\y) circle (0.075);
+      \fill (3.2,\y) circle (0.075);
+    }
+    \draw (cicOtaS_out) -- (3.7,1.4);
+    \fill (3.2,1.4) circle (0.075);
+    \scPort{3.76,1.4}{west}{\;$V_o$}
+    \node[anchor=north] at (1.6,0.0) {(b) transfer};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

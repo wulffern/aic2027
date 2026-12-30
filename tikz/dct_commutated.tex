@@ -1,0 +1,52 @@
+\input{tikz/fig_header.tex}
+
+% The residue of a 1 bit pipeline stage with mismatched capacitors, with a fixed and
+% with a commutated feedback capacitor, after Yu (JSSC 1996). Both axes run
+% from zero to V_R. The mismatch is drawn large, C_1 = 1.2 C_2.
+%
+% (a) C_1 is the feedback capacitor for both decisions. The slope is (C_1+C_2)/C_1 on
+% both sides of the decision at V_R/2. The output falls from 0.917 to 0.083, so the
+% step is 0.83 V_R and not V_R. The following stages can not produce the codes that
+% correspond to the missing part.
+% (b) For D = 0 the feedback capacitor is C_1. For D = 1 it is C_2, red. The slope is
+% too low to the left and too high to the right. The output falls from 0.917 to -0.1,
+% and the step is 1.017 V_R. The error of the step is second order in the mismatch.
+%
+% The curves are calculated. For C_1 in feedback the output is
+% (C_1+C_2)/C_1 V_in - D (C_2/C_1) V_R, and for C_2 in feedback C_1 and C_2 change
+% places. The thin dashed lines are the residue without mismatch.
+
+\begin{tikzpicture}[thick, x=4.4cm, y=3.2cm]
+
+  \newcommand{\dctResAxes}[1]{%
+    \draw[gray, thin, dashed] (0,0) -- (0.5,1) -- (0.5,0) -- (1,1);
+    \draw[->] (0,0) -- (1.1,0) node[anchor=west] {$V_{in}$};
+    \draw[->] (0,-0.18) -- (0,1.18) node[anchor=south] {$V_{res}$};
+    \foreach \x/\l in {0.5/{V_R/2}, 1/{V_R}} {
+      \draw (\x,0.02) -- (\x,-0.02);
+      \node[anchor=north] at (\x,-0.12) {$\l$};
+    }
+    \draw (-0.015,1) -- (0.015,1);
+    \node[anchor=east] at (-0.02,1) {$V_R$};
+    \node[anchor=north] at (0.5,-0.35) {#1};
+  }
+
+  \dctResAxes{(a) $C_1$ in feedback}
+  \draw[very thick] (0,0) -- (0.5,0.9167) -- (0.5,0.0833) -- (1,1);
+  \node[anchor=east] at (0.25,0.62) {$C_1$};
+  \node[anchor=west] at (0.82,0.5) {$C_1$};
+  \draw[<->] (0.57,0.0833) -- (0.57,0.9167);
+  \node[anchor=west] at (0.57,0.85) {$0.83\,V_R$};
+
+  \begin{scope}[shift={(1.75,0)}]
+    \dctResAxes{(b) feedback set by $D$}
+    \draw[very thick] (0,0) -- (0.5,0.9167);
+    \draw[very thick, red] (0.5,0.9167) -- (0.5,-0.1) -- (1,1);
+    \node[anchor=east] at (0.25,0.62) {$C_1$};
+    \node[red, anchor=west] at (0.82,0.5) {$C_2$};
+    \draw[<->] (0.57,-0.1) -- (0.57,0.9167);
+    \node[anchor=west] at (0.57,0.85) {$1.02\,V_R$};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

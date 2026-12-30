@@ -1,0 +1,42 @@
+\input{tikz/fig_header.tex}
+
+% The bias current of Mortezapour (JSSC 2000). An inverting amplifier
+% with the resistors R1 and R2 runs from a 1 V supply. The input and the
+% output have a quiescent voltage of V_DD/2, so that both can swing close to
+% the supply rails.
+%
+% The input pair of the amplifier is PMOS and needs a low common-mode voltage.
+% The positive input is connected to V_x, which is one V_DSsat above ground.
+% The current source I1, red, draws current from the virtual ground. The
+% current flows through R1 and R2, and gives a voltage drop from V_DD/2 to V_x
+% across both. For this, I1 = (V_DD/2 - V_x)(1/R1 + 1/R2). Without I1 the
+% virtual ground would be at V_DD/2.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{-0.06,0}{east}{$V_{in}$\;}
+  \draw (0,0) -- (0.6,0) \hresistor{$R_{1}$} -- (4.6,0) \cicOtaSSWP{$-$}{$+$};
+  \fill (3.6,0) circle (0.075);
+  \draw (3.6,0) -- (3.6,1.7) -- (4.6,1.7) \hresistor{$R_{2}$} -- (7.6,1.7) -- (7.6,-0.4);
+  \fill (7.6,-0.4) circle (0.075);
+  \draw (cicOtaS_out) -- (8.2,-0.4);
+  \scPort{8.26,-0.4}{west}{\;$V_{out}$}
+  \draw (cicOtaS_inn) -- (4.4,-0.8);
+  \scPort{4.34,-0.8}{east}{$V_{x}$\;}
+
+  \begin{scope}[red]
+    \draw (2.9,0) -- (2.9,-0.8) to [I] (2.9,-2.0);
+    \draw (2.9,-2.0) \vground;
+    \node[anchor=east] at (2.45,-1.4) {$I_{1}$};
+    \fill (2.9,0) circle (0.075);
+  \end{scope}
+
+  \node[anchor=north] at (0.1,-0.35) {$V_{DD}/2$};
+  \node[anchor=south] at (3.0,0.1) {$V_{x}$};
+  \node[anchor=north] at (8.3,-0.75) {$V_{DD}/2$};
+
+\end{circuitikz}
+\end{document}

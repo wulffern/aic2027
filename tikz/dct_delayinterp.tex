@@ -1,0 +1,77 @@
+\input{tikz/fig_header.tex}
+
+% Local passive interpolation in a delay line, after Henzler (ISSCC
+% 2008). The start edge propagates through a chain of delay elements. A string
+% of four resistors is connected from the input to the output of each element.
+% The voltages on the three internal taps are weighted averages of the two
+% edges, and cross the threshold at instants between them. The stop edge
+% clocks a comparator at each tap. The resolution is then a quarter of the
+% delay of one element. The drawing is single-ended. The original is
+% differential, so the edges at both ends of a string have the same direction.
+%
+% The waveform is calculated with linear edges that last for two delays. In
+% the interval between the two crossings both edges are on their slope, so
+% the taps cross half of the supply at 1/4, 1/2 and 3/4 of the delay.
+%
+% The resistors and the interpolated edges are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- one and a half elements of the line ----
+  \scPort{0,1.9}{east}{start\;}
+  \draw (0.06,1.9) -- (0.8,1.9);
+  \draw (0.8,1.9) -- (2.2,1.9) \cicBuf{A} -- (5.6,1.9) -- (6.2,1.9);
+  \node at (2.75,1.9) {\small $t_d$};
+  \node[anchor=west] at (6.2,1.9) {$\cdots$};
+  \fill (0.8,1.9) circle (0.075);
+  \fill (5.6,1.9) circle (0.075);
+  \node[anchor=south] at (0.8,1.9) {$A$};
+  \node[anchor=south] at (5.6,1.9) {$B$};
+  \begin{scope}[red]
+    \draw (0.8,1.9) -- (0.8,0.4);
+    \draw (5.6,1.9) -- (5.6,0.4);
+    \foreach \k in {0,1,2,3} {
+      \pgfmathsetmacro{\x}{0.8+1.2*\k}
+      \draw (\x,0.4) -- (\x+0.25,0.4);
+      \draw (\x+0.25,0.22) rectangle (\x+0.95,0.58);
+      \draw (\x+0.95,0.4) -- (\x+1.2,0.4);
+    }
+  \end{scope}
+  \foreach \k in {0,1,2,3} {
+    \pgfmathsetmacro{\x}{0.8+1.2*\k}
+    \draw (\x,0.4) -- (\x,-0.5);
+    \draw (\x-0.4,-1.4) rectangle (\x+0.4,-0.5);
+    \node at (\x,-0.8) {\small D};
+    \draw (\x-0.15,-1.4) -- (\x,-1.17) -- (\x+0.15,-1.4);
+    \draw (\x,-1.4) -- (\x,-1.9);
+    \fill (\x,-1.9) circle (0.075);
+    \fill (\x,0.4) circle (0.075);
+  }
+  \draw (5.6,0.4) -- (5.6,-0.2);
+  \node[anchor=north] at (5.6,-0.2) {$\vdots$};
+  \fill (5.6,0.4) circle (0.075);
+  \scPort{0,-1.9}{east}{stop\;}
+  \draw (0.06,-1.9) -- (5.6,-1.9);
+  \node[anchor=west] at (5.6,-1.9) {$\cdots$};
+
+  % ---- calculated edges: one delay = 1.7, supply = 2.6 ----
+  \begin{scope}[shift={(8.2,-1.3)}, x=1.7cm, y=2.6cm]
+    \draw[->] (-0.1,0) -- (3.5,0) node[anchor=west] {$t$};
+    \draw[->] (0,-0.05) -- (0,1.25) node[anchor=east] {$V$};
+    \draw[gray, dashed] (0,0.5) -- (3.3,0.5);
+    % weights a: V = (1-a) V_A + a V_B, V_A = t/2 on [0,2], V_B = (t-1)/2 on [1,3]
+    \foreach \a in {0.25,0.5,0.75}
+      \draw[red] (0,0) -- (1,{(1-\a)*0.5}) -- (2,{(1-\a)+\a*0.5}) -- (3,1);
+    \draw[very thick] (0,0) -- (2,1) -- (3.3,1);
+    \draw[very thick] (0,0) -- (1,0) -- (3,1) -- (3.3,1);
+    \node[anchor=south east] at (1.75,0.88) {$A$};
+    \node[anchor=north west] at (2.65,0.82) {$B$};
+    \foreach \t in {1,1.25,1.5,1.75,2} \draw[thin, dashed] (\t,0.5) -- (\t,-0.12);
+    \draw[<->] (1,-0.12) -- (2,-0.12) node[midway, below] {$t_d$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

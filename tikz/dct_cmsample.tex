@@ -1,0 +1,45 @@
+\input{tikz/fig_header.tex}
+
+% Sampling only the difference of two inputs, after Verma
+% (JSSC 2007) and Promitzer (JSSC 2001). Each capacitor array is drawn as one
+% capacitor C. The bottom plates are connected to the two inputs. The top
+% plates are connected to each other through one switch, red, and to nothing
+% else. The two arrays are then in series between the inputs.
+%
+% The arrays start without charge, so the top plate node X settles halfway
+% between the inputs, at the input common mode. Each array stores half of the
+% differential voltage and nothing of the common mode. When the red switch
+% opens the charge is isolated. The search then moves the bottom plates to the
+% references, with switches that are not drawn, and the common mode at the
+% comparator does not depend on the common mode of the input.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,2.4}{east}{$V_{i+}$\;}
+  \scPort{0,0}{east}{$V_{i-}$\;}
+  \draw (0.06,2.4) -- (0.4,2.4);
+  \draw (0.06,0) -- (0.4,0);
+  \scSwH{0.4}{2.4}{$\phi_{s}$}
+  \scSwH{0.4}{0}{$\phi_{s}$}
+  \draw (1.4,2.4) -- (2.0,2.4) \hcapacitor{$C$} -- (6.4,2.4) -- (6.4,1.6);
+  \draw (1.4,0) -- (2.0,0) \hcapacitor{$C$} -- (6.4,0) -- (6.4,0.8);
+  \begin{scope}[red]
+    \draw (4.6,2.4) -- (4.6,1.7);
+    \scSwV{4.6}{1.7}{$\phi_{s}$}
+    \draw (4.6,0.7) -- (4.6,0);
+  \end{scope}
+  \fill (4.6,2.4) circle (0.075);
+  \fill (4.6,0) circle (0.075);
+  \draw (6.4,1.6) \cicOtaSSWP{$+$}{$-$};
+  \draw[->] (cicOtaS_out) -- (9.8,1.2);
+  \node[anchor=west] at (9.8,1.2) {SAR logic};
+  \node[anchor=south] at (5.0,2.4) {X};
+  \node[anchor=south, blue] at (2.8,3.1) {$+\frac{V_{i+}-V_{i-}}{2}-$};
+  \node[anchor=north, blue] at (2.8,-0.3) {$-\frac{V_{i+}-V_{i-}}{2}+$};
+  \node[anchor=west] at (5.6,3.2) {$V_X = \frac{V_{i+}+V_{i-}}{2}$};
+
+\end{circuitikz}
+\end{document}

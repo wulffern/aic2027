@@ -1,0 +1,67 @@
+\input{tikz/fig_header.tex}
+
+% Coarse and fine integration, after Sugawara (JSSC 1983). A capacitor
+% holds the sampled voltage V_S. It is first discharged with a large current,
+% here 8I, until a clock edge finds it below the threshold V_T. The rest is
+% discharged with the small current I until it crosses zero. The number of
+% clock periods is M in the first phase and L in the second, and the output is
+% 8M + L.
+%
+% The waveform is calculated with V_S = 27.6 LSB and V_T = 9 LSB. The voltage at
+% the clock edges is 27.6, 19.6, 11.6 and 3.6 LSB, so M = 3. The remaining 3.6
+% LSB crosses zero in the fourth period, so there are L = 3 complete periods
+% and the output is 8*3 + 3 = 27. With only the small current (dashed) the
+% same conversion takes 27 periods. The original used a current ratio of 64.
+%
+% The phase with the large current is red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- circuit ----
+  \draw (0,0) \vcapacitor{$C$};
+  \draw (0,0) \vground;
+  \draw (0,1.6) -- (0,2.4);
+  \draw[->] (0,2.4) -- (5.2,2.4);
+  \fill (0,2.4) circle (0.075);
+  \scPort{-0.9,2.4}{east}{$V_S$\;}
+  \draw (-0.84,2.4) -- (0,2.4);
+
+  \begin{scope}[red]
+    \draw (1.7,2.4) -- (1.7,2.2);
+    \scSwV{1.7}{2.2}{}
+    \draw (1.7,1.2) to [I] (1.7,-0.4);
+    \draw (1.7,-0.4) \vground;
+    \node[anchor=west] at (2.05,0.4) {$8I$};
+  \end{scope}
+  \draw (3.6,2.4) -- (3.6,2.2);
+  \scSwV{3.6}{2.2}{}
+  \draw (3.6,1.2) to [I] (3.6,-0.4);
+  \draw (3.6,-0.4) \vground;
+  \node[anchor=west] at (3.95,0.4) {$I$};
+  \fill (1.7,2.4) circle (0.075);
+  \fill (3.6,2.4) circle (0.075);
+  \node[anchor=south] at (2.65,2.4) {$V_C$};
+  \node[anchor=north, align=center] at (5.2,2.2) {\small to com-\\\small parators};
+
+  % ---- calculated waveform: 1 clock = 0.75, 1 LSB = 0.125 ----
+  \begin{scope}[shift={(7.0,-0.6)}, x=0.75cm, y=0.125cm]
+    \draw[->] (0,0) -- (12.4,0) node[anchor=west] {$t$};
+    \draw[->] (0,0) -- (0,33) node[anchor=east] {$V_C$};
+    \draw[gray, dashed] (0,27.6) -- (11.8,15.8);
+    \draw[gray, dashed] (0,9) node[anchor=east, black] {$V_T$} -- (4.4,9);
+    \node[anchor=east] at (0,27.6) {$V_S$};
+    \draw[very thick, red] (0,27.6) -- (3,3.6);
+    \draw[very thick] (3,3.6) -- (6.6,0);
+    \foreach \k in {0,...,11} \draw (\k,-0.9) -- (\k,0.9);
+    \draw[red, <->] (0,-4.2) -- (3,-4.2) node[midway, below] {$M = 3$};
+    \draw[<->] (3,-4.2) -- (6,-4.2) node[midway, below] {$L = 3$};
+    \draw[thin, dashed] (3,3.6) -- (3,-4.2);
+    \draw[thin, dashed] (6,0.6) -- (6,-4.2);
+    \node[anchor=west, gray] at (6.4,24.4) {only $I$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

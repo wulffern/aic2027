@@ -1,0 +1,62 @@
+\input{tikz/fig_header.tex}
+
+% A continuous time sigma-delta modulator, first order for clarity. The input
+% and the feedback are currents into an RC integrator, and the only clocked
+% element is the quantizer. The sampler sits after the integrator, inside the
+% loop, so its errors are divided by the integrator gain.
+%
+% Below, the current that the feedback DAC delivers in one clock period. A
+% current DAC gives a rectangular pulse, and jitter dt on the last edge changes
+% the charge by I dt, the red area. A switched capacitor DAC gives a decaying
+% pulse with little current left at the edge, so the same dt changes the
+% charge much less.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) -- (0.4,0) \hresistor{$R$} -- (3.4,0) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \draw (2.9,0) -- (2.9,1.6) -- (3.5,1.6) \hcapacitor{$C$} -- (6.0,1.6) -- (6.0,-0.4);
+  \fill (2.9,0) circle (0.075);
+  \fill (6.0,-0.4) circle (0.075);
+  \draw[->] (cicOtaS_out) -- (7.0,-0.4);
+  \draw (7.0,-1.05) rectangle (9.0,0.25);
+  \node at (8.0,-0.4) {ADC};
+  \draw[->] (8.0,1.1) node[anchor=south] {$f_s$} -- (8.0,0.25);
+  \draw[->] (9.0,-0.4) -- (10.4,-0.4) node[anchor=west] {$D$};
+
+  % Feedback DAC
+  \fill (9.6,-0.4) circle (0.075);
+  \draw[->] (9.6,-0.4) -- (9.6,-2.6) -- (7.0,-2.6);
+  \draw[red] (5.0,-3.25) rectangle (7.0,-1.95);
+  \node[red] at (6.0,-2.6) {DAC};
+  \draw[->] (5.0,-2.6) -- (2.4,-2.6) -- (2.4,-0.12);
+  \fill (2.4,0) circle (0.075);
+  \node[anchor=east] at (2.3,-1.7) {$-I_{DAC}$};
+
+  % Feedback pulses
+  \begin{scope}[shift={(0.4,-6.4)}]
+    \draw[->] (0,0) -- (4.4,0) node[anchor=west] {$t$};
+    \draw[->] (0,0) -- (0,2.3) node[anchor=south] {$I_{DAC}$};
+    \fill[red!60] (3.0,0) rectangle (3.35,1.2);
+    \draw[very thick] (0.4,0) -- (0.4,1.2) -- (3.0,1.2) -- (3.0,0);
+    \draw[dashed] (3.0,1.2) -- (3.35,1.2) -- (3.35,0);
+    \node[anchor=north] at (3.17,-0.05) {$\Delta t$};
+    \node[anchor=north] at (2.0,-0.7) {(a) current DAC};
+  \end{scope}
+  \begin{scope}[shift={(6.6,-6.4)}]
+    \draw[->] (0,0) -- (4.4,0) node[anchor=west] {$t$};
+    \draw[->] (0,0) -- (0,2.3) node[anchor=south] {$I_{DAC}$};
+    \fill[red!60] (3.0,0) -- (3.0,0.06) -- (3.35,0.04) -- (3.35,0) -- cycle;
+    \draw[very thick] (0.4,0) -- (0.4,2.0)
+      plot[domain=0.4:3.0, samples=50] (\x, {2.0*exp(-1.4*(\x-0.4))}) -- (3.0,0);
+    \draw[dashed] (3.35,0.04) -- (3.35,0);
+    \node[anchor=north] at (3.17,-0.05) {$\Delta t$};
+    \node[anchor=north] at (2.0,-0.7) {(b) switched-capacitor DAC};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

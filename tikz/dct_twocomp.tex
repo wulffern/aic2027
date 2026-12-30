@@ -1,0 +1,66 @@
+\input{tikz/fig_header.tex}
+
+% The two comparators of Tan (JSSC 1990). Top: a SAR converter where
+% the output V_x of the capacitor array goes to a coarse and a fine
+% comparator. The fine comparator, red, is behind a switch, and is not
+% connected during the first decisions.
+%
+% Bottom: V_x at each of ten decisions of a binary search with a full-scale of
+% 1 V and an input of 0.6372 V, calculated as the input minus the DAC value.
+% The values are 137, -113, 12, -50, -19, -3.4, 4.4, 0.5, -1.5 and -0.5 mV.
+% The first decisions put a large voltage on the coarse comparator, and
+% shift its threshold. The last decisions, red, have a small voltage and are
+% made by the fine comparator, which has not been connected to the large
+% ones.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctComp}[3]{% x, y, label
+    \draw (#1,{#2-0.6}) -- (#1,{#2+0.6}) -- ({#1+1.2},#2) -- cycle;
+    \node[anchor=west] at ({#1+1.3},{#2+0.3}) {#3};
+  }
+
+  \scPort{-0.06,0}{east}{$V_{in}$\;}
+  \draw (0,0) -- (0.5,0);
+  \draw (0.5,-0.6) rectangle (2.7,0.6);
+  \node[align=center] at (1.6,0) {Capacitor\\array};
+  \draw (2.7,0) -- (3.6,0);
+  \node[anchor=south] at (3.1,0.02) {$V_x$};
+  \fill (3.6,0) circle (0.075);
+  \draw (3.6,0) -- (3.6,0.9) -- (5.4,0.9);
+  \dctComp{5.4}{0.9}{coarse}
+  \draw (6.6,0.9) -- (8.4,0.9);
+  \begin{scope}[red]
+    \draw (3.6,0) -- (3.6,-0.9) -- (4.1,-0.9);
+    \scSwH{4.1}{-0.9}{}
+    \draw (5.1,-0.9) -- (5.4,-0.9);
+    \dctComp{5.4}{-0.9}{fine}
+    \draw (6.6,-0.9) -- (8.4,-0.9);
+  \end{scope}
+  \fill (3.6,0) circle (0.075);
+  \draw (8.4,-1.4) rectangle (9.8,1.4);
+  \node[align=center] at (9.1,0) {SAR\\logic};
+  \draw[->] (9.1,-1.4) -- (9.1,-2.0) -- (1.6,-2.0) -- (1.6,-0.6);
+
+  % Comparator input, 1 unit in x per decision, 100 mV is 0.9 units
+  \begin{scope}[shift={(0.3,-4.0)}]
+    \draw[->] (0,0) -- (10.2,0);
+    \draw[->] (0,-1.3) -- (0,1.6);
+    \node[anchor=east] at (-0.1,1.4) {$V_x$};
+    \draw (-0.08,0.9) -- (0.08,0.9);
+    \node[anchor=east] at (-0.1,0.9) {\small 100 mV};
+    \draw (0,1.235) -- (0.9,1.235) -- (0.9,-1.015) -- (1.8,-1.015) -- (1.8,0.110)
+      -- (2.7,0.110) -- (2.7,-0.453) -- (3.6,-0.453) -- (3.6,-0.171) -- (4.5,-0.171);
+    \draw[red] (4.5,-0.171) -- (4.5,-0.031) -- (5.4,-0.031) -- (5.4,0.040) -- (6.3,0.040)
+      -- (6.3,0.004) -- (7.2,0.004) -- (7.2,-0.013) -- (8.1,-0.013) -- (8.1,-0.005) -- (9.0,-0.005);
+    \draw[gray, dashed, thin] (4.5,-1.2) -- (4.5,1.3);
+    \node at (3.2,1.1) {coarse};
+    \node[red] at (6.7,1.1) {fine};
+    \node[anchor=west] at (10.2,0) {$t$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

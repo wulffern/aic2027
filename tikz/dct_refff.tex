@@ -1,0 +1,37 @@
+\input{tikz/fig_header.tex}
+
+% Reference feedforward correction, after Sutarja (JSSC 1988), for a 2 bit
+% stage with a resistor string that has unequal resistors. The horizontal axis is the
+% input and the vertical axis is the residue after a gain of four.
+%
+% The residue, black, starts at zero in each segment and rises until the next decision
+% level. The widths of the four segments are 1.10, 0.85, 1.15 and 0.90 of the ideal
+% width, so the peaks are 1.10, 0.85, 1.15 and 0.90 of V_R. The next stage expects a
+% peak of V_R, the gray dashed line. A peak below V_R gives missing codes, and a peak
+% above V_R saturates the next stage.
+%
+% The red line is the reference that is sent to the next stage. It is the voltage across
+% the selected segment, amplified by the same amplifier as the residue. It equals the
+% peak of the residue in every segment.
+%
+% The four widths are chosen to illustrate, and the rest is calculated from them.
+
+\begin{tikzpicture}[thick, x=8.8cm, y=2.7cm]
+
+  \draw[->] (0,0) -- (1.08,0) node[anchor=west] {$V_{in}$};
+  \draw[->] (0,0) -- (0,1.45) node[anchor=south] {$V_{res}$};
+  \draw[gray, dashed] (0,1) -- (1.02,1);
+  \node[anchor=east] at (-0.01,1) {$V_R$};
+  \draw (-0.008,1) -- (0.008,1);
+
+  \draw[very thick] (0,0) -- (0.275,1.10) -- (0.275,0) -- (0.4875,0.85) -- (0.4875,0)
+    -- (0.775,1.15) -- (0.775,0) -- (1.0,0.90);
+  \draw[red, very thick] (0,1.10) -- (0.275,1.10) (0.275,0.85) -- (0.4875,0.85)
+    (0.4875,1.15) -- (0.775,1.15) (0.775,0.90) -- (1.0,0.90);
+  \foreach \x/\l in {0.1375/00, 0.381/01, 0.631/10, 0.8875/11} {
+    \node[anchor=north] at (\x,-0.04) {\l};
+  }
+  \node[red, anchor=west, align=left] at (1.02,0.72) {reference to\\the next stage};
+
+\end{tikzpicture}
+\end{document}

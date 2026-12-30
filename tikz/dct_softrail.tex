@@ -1,0 +1,65 @@
+\input{tikz/fig_header.tex}
+
+% The 0.2 V ring oscillator of Wismar (ESSCIRC 2006).
+%
+% The input goes to the bulks of the ring transistors, so it moves the
+% threshold voltage and with it the speed, and the input sees no DC load. In
+% weak inversion the current is exponential in the threshold, and the
+% frequency would be as well. The red transistor between the supply and the
+% ring straightens the curve: when the ring draws more current the soft rail
+% drops, which slows the ring down again. It is source degeneration for an
+% oscillator.
+%
+% One stage is drawn with transistors, the other two as inverters on the same
+% soft rail. The bulk wires are blue.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % The soft rail device
+  \begin{scope}[red]
+    \draw (2.0,4.4) to [Tpmos, n=MB, mirror] (2.0,6.0);
+    \draw (MB.gate) \portmIn{\;$V_{b}$};
+  \end{scope}
+  \draw (2.0,6.0) \vsupply;
+  \node[anchor=west] at (2.3,6.2) {$V_{DD} = 0.2$ V};
+  \draw[red] (2.0,4.4) -- (2.0,4.0);
+  \draw (0,4.0) -- (7.4,4.0);
+  \fill (2.0,4.0) circle (0.075);
+  \node[anchor=south west] at (4.6,4.0) {soft rail};
+
+  % One stage at transistor level
+  \draw (0,0) \vground to [Tnmos, n=MN] (0,1.6);
+  \draw (0,1.6) -- (0,2.4) to [Tpmos, n=MP] (0,4.0);
+  \draw (MN.gate) -- (-1.2,0.8) -- (-1.2,3.2) -- (MP.gate);
+  \fill (-1.2,2.0) circle (0.075);
+  \fill (0,2.0) circle (0.075);
+
+  % Bulk control
+  \begin{scope}[blue]
+    \draw (-0.46,0.8) -- (0.9,0.8);
+    \draw (-0.46,3.2) -- (0.9,3.2) -- (0.9,-0.9);
+    \fill (0.9,0.8) circle (0.075);
+    \draw (0.9,-0.9) -- (7.5,-0.9);
+    \draw (3.35,-0.9) -- (3.35,1.65);
+    \draw (5.55,-0.9) -- (5.55,1.65);
+    \fill (3.35,-0.9) circle (0.075);
+    \fill (5.55,-0.9) circle (0.075);
+  \end{scope}
+  \scPort{7.56,-0.9}{west}{\;$V_{in}$ (bulks)}
+
+  % The other two stages
+  \draw (0,2.0) -- (2.8,2.0) \cicInv{B} -- (5.0,2.0) \cicInv{C} -- (7.4,2.0);
+  \draw (3.35,2.35) -- (3.35,4.0);
+  \draw (5.55,2.35) -- (5.55,4.0);
+  \fill (3.35,4.0) circle (0.075);
+  \fill (5.55,4.0) circle (0.075);
+  \fill (7.0,2.0) circle (0.075);
+  \draw (7.0,2.0) -- (7.0,-1.9) -- (-1.8,-1.9) -- (-1.8,2.0) -- (-1.2,2.0);
+  \draw (7.4,2.0) -- (7.8,2.0);
+  \scPort{7.86,2.0}{west}{\;to the flip-flops}
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,57 @@
+\input{tikz/fig_header.tex}
+
+% The unit cell of a current steering DAC, and where the two gate signals should
+% cross.
+%
+% The current source I needs a current path at all times. If the gates cross low,
+% both transistors are off for a moment and node X is pulled down. When one
+% of them turns on again the capacitance of X must be charged, and that charge comes
+% from the output: a glitch. If the gates cross high, above the threshold
+% voltage, both are on during the change and X stays put. For the PMOS cells in
+% the papers (Wu, JSSC 1995, and Bastos, JSSC 1998) the picture is upside
+% down and the gates cross low.
+%
+% The gate signals are red, that is what was changed.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \draw (0,0) to [I] (0,-1.8);
+  \draw (0,-1.8) \vground;
+  \node[anchor=west] at (0.4,-0.9) {$I$};
+  \draw (-1.2,0) -- (1.2,0);
+  \fill (0,0) circle (0.075);
+  \node[anchor=south] at (0,0.05) {$X$};
+  \draw (-1.2,0) to [Tnmos, n=MA] (-1.2,1.6);
+  \draw (1.2,0) to [Tnmos, n=MB, mirror] (1.2,1.6);
+  \draw[red] (MA.gate) \portIn{$V_q$};
+  \draw[red] (MB.gate) ++(0.06,0) circle (0.06) node[anchor=west] {\,$\overline{V_q}$};
+  \draw (-1.2,1.6) -- (-1.2,2.2);
+  \draw (1.2,1.6) -- (1.2,2.2);
+  \scPort{-1.2,2.26}{south}{$I_{out}$}
+  \scPort{1.2,2.26}{south}{$\overline{I_{out}}$}
+
+  \begin{scope}[shift={(4.8,0)}]
+    \draw[red, very thick] (0,2.2) -- (1.2,2.2) -- (1.9,0.6) -- (3.6,0.6);
+    \draw[red, very thick] (0,0.6) -- (1.4,0.6) -- (2.1,2.2) -- (3.6,2.2);
+    \draw[dashed, thin] (0,1.4) -- (3.6,1.4);
+    \node[anchor=west] at (3.6,1.4) {on};
+    \draw[very thick] (0,-0.7) -- (1.55,-0.7) -- (1.75,-1.6)
+      .. controls (1.95,-1.0) and (2.1,-0.7) .. (2.7,-0.7) -- (3.6,-0.7);
+    \node[anchor=east] at (-0.1,-0.7) {$V_X$};
+    \node at (1.8,-2.4) {(a) both off for a moment};
+  \end{scope}
+  \begin{scope}[shift={(10.4,0)}]
+    \draw[red, very thick] (0,2.2) -- (1.6,2.2) -- (2.3,0.6) -- (3.6,0.6);
+    \draw[red, very thick] (0,0.6) -- (1.0,0.6) -- (1.7,2.2) -- (3.6,2.2);
+    \draw[dashed, thin] (0,1.4) -- (3.6,1.4);
+    \node[anchor=west] at (3.6,1.4) {on};
+    \draw[very thick] (0,-0.7) -- (1.3,-0.7) .. controls (1.5,-0.6) and (1.8,-0.6) .. (2.0,-0.7) -- (3.6,-0.7);
+    \node[anchor=east] at (-0.1,-0.7) {$V_X$};
+    \node at (1.8,-2.4) {(b) both on for a moment};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

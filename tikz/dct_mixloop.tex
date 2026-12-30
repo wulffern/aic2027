@@ -1,0 +1,42 @@
+\input{tikz/fig_header.tex}
+
+% A bandpass sigma-delta modulator with the mixers inside the loop, after Tao
+% (JSSC 1999). A bandpass loop filter needs accurate resonators at the carrier
+% frequency. Here the error is mixed down first, the loop filter works at
+% low frequency, and the output is mixed up again before it is subtracted. The input sees a
+% bandpass modulator, and the integrators see a lowpass one.
+%
+% The mixers are red.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  \draw[->] (-0.6,0) node[anchor=east] {IF} -- (0.75,0);
+  \sfgSum{1.0}{0}
+  \draw[->] (1.25,0) -- (2.75,0);
+  \begin{scope}[red]
+    \sfgMix{3.0}{0}
+    \draw[->] (3.0,1.4) node[anchor=south] {LO} -- (3.0,0.25);
+  \end{scope}
+  \draw[->] (3.25,0) -- (4.6,0);
+  \draw (4.6,-0.65) rectangle (7.0,0.65);
+  \node[align=center] at (5.8,0) {Lowpass\\loop filter};
+  \draw[->] (7.0,0) -- (8.0,0);
+  \draw (8.0,-0.65) rectangle (9.8,0.65);
+  \node at (8.9,0) {ADC};
+  \draw[->] (9.8,0) -- (11.8,0) node[anchor=west] {$D$, baseband};
+  \sfgDot{10.8}{0}
+  \draw[->] (10.8,0) -- (10.8,-2.2) -- (9.8,-2.2);
+  \draw (8.0,-2.85) rectangle (9.8,-1.55);
+  \node at (8.9,-2.2) {DAC};
+  \draw[->] (8.0,-2.2) -- (6.05,-2.2);
+  \begin{scope}[red]
+    \sfgMix{5.8}{-2.2}
+    \draw[->] (5.8,-3.6) node[anchor=north] {LO} -- (5.8,-2.45);
+  \end{scope}
+  \draw[->] (5.55,-2.2) -- (1.0,-2.2) -- (1.0,-0.25);
+  \node[anchor=west] at (1.05,-0.5) {$-$};
+
+\end{tikzpicture}
+\end{document}

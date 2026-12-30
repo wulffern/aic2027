@@ -1,0 +1,77 @@
+\input{tikz/fig_header.tex}
+
+% A converter with one comparator per bit, after the serial-ripple converter in
+% Moreland (JSSC 2000), drawn for four bits. The input passes three
+% folding stages in series and ends in a comparator. Each stage gives one bit,
+% the sign of its input, and a folded output.
+%
+% Below each stage is the signal at its input against V_in, and below that the
+% bit. The first signal is V_in, from -V_R to V_R. A stage with a gain of one
+% folds the signal around zero and centers it, so V_1 = V_R/2 - |V_in|,
+% V_2 = V_R/4 - |V_1| and V_3 = V_R/8 - |V_2|. The amplitude is halved in each
+% stage and the number of zero crossings is doubled. The dots are the zero
+% crossings. The four bits change one at a time, which is a Gray code. The
+% folded signals are red. All curves are calculated from the three equations.
+
+\begin{tikzpicture}[thick]
+
+  \def\dx{3.7}
+  \def\ys{1.05}
+
+  % The chain
+  \draw (-0.9,3.4) -- (0.6,3.4);
+  \draw (-0.96,3.4) circle (0.06);
+  \node[anchor=east] at (-1.0,3.4) {$V_{in}$};
+  \foreach \k/\b in {0/3,1/2,2/1,3/0} {
+    \pgfmathsetmacro{\x}{\dx*\k+0.6}
+    \draw (\x,2.8) rectangle (\x+1.4,4.0);
+    \draw[->] (\x+0.7,2.8) -- (\x+0.7,2.1);
+    \node[anchor=west] at (\x+0.75,2.4) {$b_{\b}$};
+  }
+  \foreach \k/\s in {0/1,1/2,2/3} {
+    \pgfmathsetmacro{\x}{\dx*\k+0.6}
+    \draw[red] (\x+0.25,3.1) -- (\x+0.7,3.7) -- (\x+1.15,3.1);
+    \draw (\x+1.4,3.4) -- (\x+\dx,3.4) node[midway, above] {$V_{\s}$};
+  }
+  \draw (3*\dx+0.85,3.15) -- (3*\dx+1.3,3.15) -- (3*\dx+1.3,3.65) -- (3*\dx+1.75,3.65);
+
+  % The signal in front of each stage
+  \foreach \k in {0,1,2,3} {
+    \draw[->] (\dx*\k,0) -- (\dx*\k+2.9,0);
+    \draw (\dx*\k,-1.15) -- (\dx*\k,1.2);
+  }
+  \node[anchor=west] at (3*\dx+2.9,0) {$V_{in}$};
+
+  \draw (0,-\ys) -- (2.6,\ys);
+  \begin{scope}[red]
+    \draw[shift={(\dx,0)}] (0,-0.5*\ys) -- (1.3,0.5*\ys) -- (2.6,-0.5*\ys);
+    \draw[shift={(2*\dx,0)}] (0,-0.25*\ys) -- (0.65,0.25*\ys) -- (1.3,-0.25*\ys) -- (1.95,0.25*\ys) -- (2.6,-0.25*\ys);
+    \draw[shift={(3*\dx,0)}] (0,-0.125*\ys) -- (0.325,0.125*\ys) -- (0.65,-0.125*\ys) -- (0.975,0.125*\ys) -- (1.3,-0.125*\ys)
+      -- (1.625,0.125*\ys) -- (1.95,-0.125*\ys) -- (2.275,0.125*\ys) -- (2.6,-0.125*\ys);
+  \end{scope}
+  \fill (1.3,0) circle (0.06);
+  \foreach \u in {0.65,1.95} { \fill (\dx+\u,0) circle (0.06); }
+  \foreach \u in {0.325,0.975,1.625,2.275} { \fill (2*\dx+\u,0) circle (0.06); }
+  \foreach \u in {0.1625,0.4875,0.8125,1.1375,1.4625,1.7875,2.1125,2.4375} { \fill (3*\dx+\u,0) circle (0.05); }
+
+  % Amplitudes
+  \foreach \k/\a/\l in {0/1/{V_R},1/0.5/{\frac{V_R}{2}},2/0.25/{\frac{V_R}{4}},3/0.125/{\frac{V_R}{8}}} {
+    \draw (\dx*\k-0.07,\a*\ys) -- (\dx*\k+0.07,\a*\ys);
+    \node[anchor=east] at (\dx*\k-0.05,\a*\ys) {\small $\l$};
+  }
+
+  % The bits
+  \begin{scope}[shift={(0,-2.3)}]
+    \draw (0,0) -- (1.3,0) -- (1.3,0.6) -- (2.6,0.6);
+    \draw[shift={(\dx,0)}] (0,0) -- (0.65,0) -- (0.65,0.6) -- (1.95,0.6) -- (1.95,0) -- (2.6,0);
+    \draw[shift={(2*\dx,0)}] (0,0) -- (0.325,0) -- (0.325,0.6) -- (0.975,0.6) -- (0.975,0)
+      -- (1.625,0) -- (1.625,0.6) -- (2.275,0.6) -- (2.275,0) -- (2.6,0);
+    \draw[shift={(3*\dx,0)}] (0,0) -- (0.1625,0) -- (0.1625,0.6) -- (0.4875,0.6) -- (0.4875,0)
+      -- (0.8125,0) -- (0.8125,0.6) -- (1.1375,0.6) -- (1.1375,0)
+      -- (1.4625,0) -- (1.4625,0.6) -- (1.7875,0.6) -- (1.7875,0)
+      -- (2.1125,0) -- (2.1125,0.6) -- (2.4375,0.6) -- (2.4375,0) -- (2.6,0);
+    \foreach \k/\b in {0/3,1/2,2/1,3/0} { \node[anchor=east] at (\dx*\k-0.05,0.3) {$b_{\b}$}; }
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,46 @@
+\input{tikz/fig_header.tex}
+
+% Compensation of the delay in a continuous time sigma-delta loop, after Yan (JSSC 2004). The quantizer needs time to decide, and the DAC
+% needs time to react. Instead of hoping that the delay is small, make it a known delay
+% with a latch, half a clock period or more. The loop filter then reacts
+% too late, so a second DAC feeds the last decision straight back to the input of the
+% quantizer, around the loop filter.
+%
+% The second path is red.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  \draw[->] (-0.6,0) node[anchor=east] {$V_{in}$} -- (0.75,0);
+  \sfgSum{1.0}{0}
+  \draw[->] (1.25,0) -- (2.2,0);
+  \draw (2.2,-0.65) rectangle (4.2,0.65);
+  \node[align=center] at (3.2,0) {Loop\\filter};
+  \draw[->] (4.2,0) -- (5.95,0);
+  \sfgSum{6.2}{0}
+  \draw[->] (6.45,0) -- (7.4,0);
+  \draw (7.4,-0.65) rectangle (9.0,0.65);
+  \node at (8.2,0) {ADC};
+  \draw[->] (9.0,0) -- (9.9,0);
+  \draw (9.9,-0.65) rectangle (11.5,0.65);
+  \node at (10.7,0) {$z^{-1/2}$};
+  \draw[->] (11.5,0) -- (13.4,0) node[anchor=west] {$D$};
+  \sfgDot{12.4}{0}
+  \draw (12.4,0) -- (12.4,-1.7);
+  \begin{scope}[red]
+    \draw[->] (12.4,-1.7) -- (9.0,-1.7);
+    \draw (7.4,-2.3) rectangle (9.0,-1.1);
+    \node at (8.2,-1.7) {DAC 2};
+    \draw[->] (7.4,-1.7) -- (6.2,-1.7) -- (6.2,-0.25);
+  \end{scope}
+  \sfgDot{12.4}{-1.7}
+  \draw[->] (12.4,-1.7) -- (12.4,-3.4) -- (9.0,-3.4);
+  \draw (7.4,-4.0) rectangle (9.0,-2.8);
+  \node at (8.2,-3.4) {DAC 1};
+  \draw[->] (7.4,-3.4) -- (1.0,-3.4) -- (1.0,-0.25);
+  \node[anchor=west] at (1.05,-0.5) {$-$};
+  \node[anchor=west] at (6.25,-0.5) {$-$};
+
+\end{tikzpicture}
+\end{document}

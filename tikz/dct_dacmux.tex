@@ -1,0 +1,66 @@
+\input{tikz/fig_header.tex}
+
+% The data multiplexing DAC of Maio (JSSC 1985).
+%
+% Top: two sets of data are decoded by two decoders. A switch (red) in front of the
+% current switches selects one of them.
+%
+% Bottom: timing. Each set of data changes at half of the output rate, and the two
+% are half a data period apart. After a change of data the decoder outputs are wrong
+% until the slowest path has settled (gray). The switch selects the other decoder during this time,
+% and the output I_out only gets settled data. The output changes on both edges of
+% the clock. The clock drives one set of switches, so the skew between the bits in
+% the decoders does not reach the output.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  % ---- block diagram ----
+  \foreach \y/\n in {6.9/1,5.5/2} {
+    \draw (0,\y) circle (0.06);
+    \node[anchor=east] at (-0.1,\y) {data \n};
+    \draw (0.06,\y) -- (1.4,\y);
+    \draw (1.4,{\y-0.45}) rectangle (3.6,{\y+0.45});
+    \node at (2.5,\y) {decoder \n};
+  }
+  \draw (3.6,6.9) -- (5.0,6.9) -- (5.0,6.55);
+  \fill (5.0,6.5) circle (0.055);
+  \draw (3.6,5.5) -- (5.0,5.5) -- (5.0,5.85);
+  \fill (5.0,5.9) circle (0.055);
+  \begin{scope}[red]
+    \fill (5.9,6.2) circle (0.055);
+    \draw (5.9,6.2) -- (5.07,6.47);
+  \end{scope}
+  \draw[dashed] (5.5,5.2) -- (5.5,6.3);
+  \node[anchor=north] at (5.5,5.2) {clock};
+  \draw (5.9,6.2) -- (7.0,6.2);
+  \draw (7.0,5.7) rectangle (9.6,6.7);
+  \node at (8.3,6.2) {current switches};
+  \draw (9.6,6.2) -- (10.6,6.2);
+  \draw (10.66,6.2) circle (0.06);
+  \node[anchor=west] at (10.75,6.2) {$I_{out}$};
+
+  % ---- timing: 1.3 cm per output sample ----
+  \newcommand{\dctBus}[4]{% x start, length, y, label
+    \fill[gray!40] ({#1},{#3}) -- ({#1+0.1},{#3+0.25}) -- ({#1+0.95},{#3+0.25}) -- ({#1+0.95},{#3-0.25}) -- ({#1+0.1},{#3-0.25}) -- cycle;
+    \draw ({#1},{#3}) -- ({#1+0.1},{#3+0.25}) -- ({#1+#2-0.1},{#3+0.25}) -- ({#1+#2},{#3})
+       -- ({#1+#2-0.1},{#3-0.25}) -- ({#1+0.1},{#3-0.25}) -- cycle;
+    \node at ({#1+0.95+0.5*(#2-0.95)},{#3}) {\small #4};
+  }
+  \node[anchor=east] at (-0.1,3.8) {decoder 1};
+  \node[anchor=east] at (-0.1,3.0) {decoder 2};
+  \node[anchor=east] at (-0.1,2.05) {clock};
+  \node[anchor=east] at (-0.1,1.2) {$I_{out}$};
+  \foreach \k/\l in {0/1,1/3,2/5} { \dctBus{2.6*\k}{2.6}{3.8}{$D_\l$} }
+  \foreach \k/\l in {0/2,1/4,2/6} { \dctBus{1.3+2.6*\k}{2.6}{3.0}{$D_\l$} }
+  \draw (0,1.8) \foreach \k in {0,1,2} {
+      -- ({1.3+2.6*\k},1.8) -- ({1.3+2.6*\k},2.3) -- ({2.6+2.6*\k},2.3) -- ({2.6+2.6*\k},1.8) } -- (9.1,1.8);
+  \foreach \k/\l in {1/1,2/2,3/3,4/4,5/5,6/6} {
+    \pgfmathsetmacro{\x}{1.3*\k}
+    \draw[red] (\x,1.2) -- ({\x+0.08},1.45) -- ({\x+1.22},1.45) -- ({\x+1.3},1.2) -- ({\x+1.22},0.95) -- ({\x+0.08},0.95) -- cycle;
+    \node[red] at ({\x+0.65},1.2) {\small $D_\l$};
+    \draw[dashed, thin, gray] (\x,0.8) -- (\x,4.15);
+  }
+  \draw[->] (0,0.6) -- (9.8,0.6) node[anchor=west] {$t$};
+
+\end{circuitikz}
+\end{document}

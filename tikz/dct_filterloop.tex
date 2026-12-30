@@ -1,0 +1,45 @@
+\input{tikz/fig_header.tex}
+
+% A sigma-delta modulator that is also a channel filter, after Philips (JSSC
+% 2004). A lowpass filter is put in front of the loop filter, inside the
+% loop. It would make the loop unstable, so the part of the feedback that the
+% lowpass filter removes is added back through a highpass filter. The two add up to one, so
+% the feedback and the noise-shaping do not notice. The input only goes
+% through the lowpass, so a strong interferer is gone before it can overload
+% the loop.
+%
+% The two filters are red.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  \draw[->] (-0.6,0) node[anchor=east] {$V_{in}$} -- (0.75,0);
+  \sfgSum{1.0}{0}
+  \draw[->] (1.25,0) -- (2.2,0);
+  \draw[red] (2.2,-0.65) rectangle (4.2,0.65);
+  \node[red] at (3.2,0) {Lowpass};
+  \draw[->] (4.2,0) -- (5.15,0);
+  \sfgSum{5.4}{0}
+  \draw[->] (5.65,0) -- (6.6,0);
+  \draw (6.6,-0.65) rectangle (8.6,0.65);
+  \node[align=center] at (7.6,0) {Loop\\filter};
+  \draw[->] (8.6,0) -- (9.6,0);
+  \draw (9.6,-0.65) rectangle (11.4,0.65);
+  \node at (10.5,0) {ADC};
+  \draw[->] (11.4,0) -- (13.4,0) node[anchor=west] {$D$};
+  \sfgDot{12.4}{0}
+  \draw[->] (12.4,0) -- (12.4,-3.2) -- (11.4,-3.2);
+  \draw (9.6,-3.85) rectangle (11.4,-2.55);
+  \node at (10.5,-3.2) {DAC};
+  \draw[->] (9.6,-3.2) -- (1.0,-3.2) -- (1.0,-0.25);
+  \sfgDot{5.4}{-3.2}
+  \draw[red] (4.4,-2.35) rectangle (6.4,-1.15);
+  \node[red] at (5.4,-1.75) {Highpass};
+  \draw[->] (5.4,-3.2) -- (5.4,-2.35);
+  \draw[->] (5.4,-1.15) -- (5.4,-0.25);
+  \node[anchor=west] at (1.05,-0.5) {$-$};
+  \node[anchor=west] at (5.45,-0.6) {$-$};
+
+\end{tikzpicture}
+\end{document}

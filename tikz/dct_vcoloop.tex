@@ -1,0 +1,67 @@
+\input{tikz/fig_header.tex}
+
+% Two ways to hide the nonlinearity of a VCO inside a sigma-delta loop.
+%
+% (a) The frequency is the output, as in Iwata (TCAS-II 1999) and Straayer (JSSC 2008). The loop filter has gain, so the error of the VCO is
+% divided by that gain when referred to the input. The VCO still has to swing
+% over its full tuning range.
+% (b) The phase is the output, as in Park (JSSC 2009). The
+% difference block is gone, so the VCO is one more integrator in the loop.
+% Feedback around it keeps its input swing small, and a small part of any
+% curve is straight.
+%
+% The tuning voltage is the thing to watch, it is red in both.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  % ---- (a) ----
+  \draw[->] (-0.4,0) node[anchor=east] {$V_{in}$} -- (0.75,0);
+  \sfgSum{1.0}{0}
+  \draw[->] (1.25,0) -- (2.0,0);
+  \draw (2.0,-0.65) rectangle (3.8,0.65);
+  \node[align=center] at (2.9,0) {Loop\\filter};
+  \draw[red, ->] (3.8,0) -- (5.6,0) node[midway, above] {full swing};
+  \draw (5.6,-0.65) rectangle (7.2,0.65);
+  \node at (6.4,0) {VCO};
+  \draw[->] (7.2,0) -- (8.0,0);
+  \draw (8.0,-0.65) rectangle (9.8,0.65);
+  \node[align=center] at (8.9,0) {Sample\\phase};
+  \draw[->] (9.8,0) -- (10.6,0);
+  \draw (10.6,-0.65) rectangle (12.2,0.65);
+  \node at (11.4,0) {$1-z^{-1}$};
+  \draw[->] (12.2,0) -- (13.6,0) node[anchor=west] {$D$};
+  \sfgDot{12.8}{0}
+  \draw[->] (12.8,0) -- (12.8,-1.6) -- (7.4,-1.6);
+  \draw (5.6,-2.1) rectangle (7.4,-1.1);
+  \node at (6.5,-1.6) {DAC};
+  \draw[->] (5.6,-1.6) -- (1.0,-1.6) -- (1.0,-0.25);
+  \node[anchor=west] at (1.05,-0.5) {$-$};
+  \node[anchor=west] at (-1.2,1.3) {(a) frequency is the output};
+
+  % ---- (b) ----
+  \begin{scope}[shift={(0,-5.0)}]
+    \draw[->] (-0.4,0) node[anchor=east] {$V_{in}$} -- (0.75,0);
+    \sfgSum{1.0}{0}
+    \draw[->] (1.25,0) -- (2.0,0);
+    \draw (2.0,-0.65) rectangle (3.8,0.65);
+    \node[align=center] at (2.9,0) {Loop\\filter};
+    \draw[red, ->] (3.8,0) -- (5.6,0) node[midway, above] {small swing};
+    \draw (5.6,-0.65) rectangle (7.2,0.65);
+    \node at (6.4,0) {VCO};
+    \draw[->] (7.2,0) -- (8.0,0);
+    \draw (8.0,-0.65) rectangle (9.8,0.65);
+    \node[align=center] at (8.9,0) {Sample\\phase};
+    \draw[->] (9.8,0) -- (13.6,0) node[anchor=west] {$D$};
+    \sfgDot{12.8}{0}
+    \draw[->] (12.8,0) -- (12.8,-1.6) -- (7.4,-1.6);
+    \draw (5.6,-2.1) rectangle (7.4,-1.1);
+    \node at (6.5,-1.6) {DAC};
+    \draw[->] (5.6,-1.6) -- (1.0,-1.6) -- (1.0,-0.25);
+    \node[anchor=west] at (1.05,-0.5) {$-$};
+    \node[anchor=west] at (-1.2,1.3) {(b) phase is the output};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

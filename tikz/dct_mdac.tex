@@ -1,0 +1,48 @@
+\input{tikz/fig_header.tex}
+
+% One pipeline stage, the 1.5 bit multiplying DAC, in its two phases. Single
+% ended for readability.
+%
+% (a) Sample. C_s and C_f both take V_in, and two comparators at +-V_R/4 make
+% a coarse decision D of -1, 0 or +1.
+% (b) Amplify. C_f moves into the feedback path and C_s goes to D V_R. All
+% the charge from C_s ends up on C_f, so with equal capacitors the residue is
+% V_res = 2 V_in - D V_R. The stage subtracts, multiplies by two and holds.
+%
+% C_s and C_f sit at the same place in both panels so the only thing that
+% moves is the wiring.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- (a) sample ----
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) -- (1.6,0) \hcapacitor{$C_s$} -- (3.8,0);
+  \draw (1.0,0) -- (1.0,1.6) -- (1.6,1.6) \hcapacitor{$C_f$} -- (3.8,1.6) -- (3.8,0);
+  \fill (1.0,0) circle (0.075);
+  \fill (3.8,0) circle (0.075);
+  \draw (3.8,0) -- (3.8,-0.8) \vground;
+  \draw (1.0,0) -- (1.0,-2.0) -- (1.6,-2.0);
+  \draw (1.6,-2.6) rectangle (3.9,-1.4);
+  \node[align=center] at (2.75,-2.0) {$\pm V_R/4$\\comparators};
+  \draw[->] (3.9,-2.0) -- (4.5,-2.0) node[anchor=west] {$D$};
+  \node[anchor=north] at (2.4,-3.0) {(a) $\phi_1$: sample};
+
+  % ---- (b) amplify ----
+  \begin{scope}[shift={(7.4,0)}]
+    \scPort{0,0}{east}{$D\,V_{R}$\;}
+    \draw (0.06,0) -- (1.0,0) \hcapacitor{$C_s$} -- (3.6,0);
+    \draw (3.6,0) \cicOtaSSWP{$-$}{$+$};
+    \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+    \draw[red] (3.1,0) -- (3.1,1.6) -- (3.7,1.6) \hcapacitor{$C_f$} -- (6.2,1.6) -- (6.2,-0.4);
+    \fill (3.1,0) circle (0.075);
+    \draw (cicOtaS_out) -- (6.8,-0.4);
+    \fill (6.2,-0.4) circle (0.075);
+    \scPort{6.86,-0.4}{west}{\;$V_{res} = 2V_{in} - D\,V_{R}$}
+    \node[anchor=north] at (3.6,-3.0) {(b) $\phi_2$: amplify the residue};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

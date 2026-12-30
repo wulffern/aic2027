@@ -1,0 +1,53 @@
+\input{tikz/fig_header.tex}
+
+% Two MOS transistors as one linear capacitor, after Tille (JSSC 2001).
+%
+% Left: the gates are joined, and the wells are the terminals. The
+% voltage over the pair splits in two equal halves of opposite polarity,
+% seen from gate to well. Right: when one capacitance goes up, the other goes down
+% by the same amount, to first order, and the series connection is flat.
+% The curves are the depletion capacitance of a square root model, not a
+% simulation. The real circuit also has a bias between source-drain and well, and
+% a high resistance that defines the voltage of the gate node.
+%
+% The gate node in the middle is red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \foreach \s in {1,-1} {
+    \begin{scope}[xscale=\s]
+      \draw[red, very thick] (0.55,-0.6) -- (0.55,0.6);
+      \draw[very thick] (0.75,-0.6) -- (0.75,0.6);
+      \draw (0.75,0.45) -- (1.25,0.45) -- (1.25,-0.45) -- (0.75,-0.45);
+      \draw (0.75,0) -- (1.9,0);
+    \end{scope}
+  }
+  \draw[red] (-0.55,0) -- (0.55,0);
+  \node[red, anchor=south] at (0,0.65) {gates};
+  \node[anchor=south] at (-1.5,0.55) {$M_1$};
+  \node[anchor=south] at (1.5,0.55) {$M_2$};
+  \draw (-1.96,0) circle (0.06);
+  \draw (1.96,0) circle (0.06);
+  \node[anchor=east] at (-2.0,0) {$V_1$\;};
+  \node[anchor=west] at (2.0,0) {\;$V_2$};
+  \node[align=center] at (0,-1.7) {the wells are\\the terminals};
+
+  \begin{scope}[shift={(5.4,-1.9)}]
+    \draw[->] (0,0) -- (6.2,0) node[anchor=west] {$V_1 - V_2$};
+    \draw[->] (0,0) -- (0,4.0) node[anchor=south] {$C$};
+    \draw[thin, dashed] (3.0,0) -- (3.0,3.6);
+    \node[anchor=north] at (3.0,0) {0};
+    \draw[blue, very thick] plot[domain=0.4:5.6, samples=60] (\x, {5.2/sqrt(1+0.55*\x+1.0)});
+    \draw[blue, very thick, dashed] plot[domain=0.4:5.6, samples=60] (\x, {5.2/sqrt(1+0.55*(6.0-\x)+1.0)});
+    \draw[red, very thick] plot[domain=0.4:5.6, samples=60]
+      (\x, {5.2/(sqrt(1+0.55*\x+1.0)+sqrt(1+0.55*(6.0-\x)+1.0))});
+    \node[blue, anchor=west] at (5.6,2.35) {$M_1$};
+    \node[blue, anchor=west] at (5.6,3.5) {$M_2$};
+    \node[red, anchor=west] at (5.6,1.3) {in series};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

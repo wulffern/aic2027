@@ -1,0 +1,88 @@
+\input{tikz/fig_header.tex}
+
+% Trimming a current source while it is in use, after Bugeja (JSSC 2000).
+%
+% The cell sinks the current I from one of the two outputs, selected by the data d.
+% The main current source carries most of the current. A trim source in
+% parallel carries 5 to 10 percent, and is controlled by the voltage on C.
+%
+% The ground side of the cell goes through one of two equal resistors (red
+% switch). R_D is a dummy resistor. R_M is common for all the cells, and one cell
+% at a time is connected to it. The voltage across R_M is measured by a
+% sigma-delta modulator, and the logic compares it with the voltage from a reference
+% current. A calibration DAC sets the voltage on C, and the switch at C opens
+% afterwards. The cell delivers the same current to the output during the
+% measurement, because the resistor is on the ground side of the current source.
+
+\begin{circuitikz}[american, thick, transform shape, scale=0.83]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \begin{scope}[shift={(0,0.7)}]
+  % ---- data switches ----
+  \draw (-1.1,4.6) to [Tnmos, n=MA] (-1.1,6.2);
+  \draw (1.1,4.6) to [Tnmos, n=MB, mirror] (1.1,6.2);
+  \draw (-1.1,4.6) -- (1.1,4.6);
+  \draw (MA.gate) \portIn{$d$\;};
+  \draw (MB.gate) \portmIn{\;$\overline{d}$};
+  \draw (-1.1,6.2) -- (-1.1,6.6);
+  \draw (1.1,6.2) -- (1.1,6.6);
+  \scPort{-1.1,6.66}{south}{$I_{+}$}
+  \scPort{1.1,6.66}{south}{$I_{-}$}
+
+  % ---- main and trim source ----
+  \draw (0,4.6) -- (0,4.2);
+  \fill (0,4.6) circle (0.075);
+  \draw (-0.8,4.2) -- (1.4,4.2);
+  \fill (0,4.2) circle (0.075);
+  \draw (-0.8,4.2) to [I] (-0.8,2.6);
+  \node[anchor=east] at (-1.2,3.4) {$I$};
+  \draw (1.4,2.6) to [Tnmos, n=MT, mirror] (1.4,4.2);
+  \draw (-0.8,2.6) -- (1.4,2.6);
+  \draw (0,2.6) -- (0,2.3);
+  \fill (0,2.6) circle (0.075);
+  \end{scope}
+  \draw (0,3.0) -- (0,2.3);
+
+  % ---- the ground side ----
+  \begin{scope}[red]
+    \fill (0,2.3) circle (0.055);
+    \draw (0,2.3) -- (0.75,1.68);
+    \fill (0.8,1.6) circle (0.055);
+  \end{scope}
+  \fill (-0.8,1.6) circle (0.055);
+  \draw (-0.8,1.6) -- (-0.8,1.4);
+  \draw (-0.8,-0.2) \vground;
+  \draw (-0.8,-0.2) \vresistor{};
+  \node[anchor=east] at (-1.0,0.6) {$R_D$};
+  \draw (0.8,1.6) -- (0.8,1.4);
+  \draw (0.8,-0.2) \vground;
+  \draw (0.8,-0.2) \vresistor{};
+  \node[anchor=east] at (0.65,0.6) {$R_M$};
+  \draw (0.8,1.4) -- (4.0,1.4);
+  \fill (0.8,1.4) circle (0.075);
+
+  % other cells share R_M
+  \draw (2.2,1.4) -- (2.2,0.7);
+  \fill (2.2,1.4) circle (0.075);
+  \node[anchor=north] at (2.2,0.7) {other cells};
+
+  % ---- the loop ----
+  \draw (4.0,0.9) rectangle (5.4,1.9);
+  \node at (4.7,1.4) {$\Sigma\Delta$};
+  \draw[->] (5.4,1.4) -- (6.2,1.4);
+  \draw (6.2,0.9) rectangle (8.2,1.9);
+  \node[align=center] at (7.2,1.4) {compare,\\memory};
+  \draw[->] (7.2,1.9) -- (7.2,3.6);
+  \draw (6.5,3.6) rectangle (7.9,4.6);
+  \node at (7.2,4.1) {DAC};
+  \draw (6.5,4.1) -- (5.6,4.1);
+  \scSwH{4.6}{4.1}{}
+  \draw (4.6,4.1) -- (MT.gate);
+  \fill (3.6,4.1) circle (0.075);
+  \draw (3.6,2.5) \vground;
+  \draw (3.6,2.5) \vcapacitor{$C$};
+
+\end{circuitikz}
+\end{document}

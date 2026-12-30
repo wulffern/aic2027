@@ -1,0 +1,60 @@
+\input{tikz/fig_header.tex}
+
+% Canceling the distortion of a track-and-hold in the references, after
+% Srinivas (JSSC 2006). To the left, the input goes through a
+% track-and-hold to the comparators. Each reference from the ladder goes
+% through a copy of the same track-and-hold, red, before it is stored in its
+% comparator.
+%
+% To the right is the output of the track-and-hold against its input, for a
+% 3-bit converter with levels at 1 to 7 LSB. The curve is y = 8 tanh(0.9 x/8)/0.9
+% in LSB, chosen to give a visible compression. The ladder levels are the dotted
+% vertical lines. The red horizontal lines are the same levels after the copy, so
+% the held input crosses each of them at the original level. The gray dashed line
+% is an undistorted reference of 5 LSB. The held input crosses it at 5.66 LSB.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  % Blocks
+  \draw[->] (-1.4,1.3) -- (0,1.3);
+  \draw (-1.46,1.3) circle (0.06);
+  \node[anchor=east] at (-1.5,1.3) {$V_{in}$};
+  \draw (0,0.8) rectangle (1.4,1.8);
+  \node at (0.7,1.3) {T/H};
+  \draw (1.4,1.3) -- (2.7,1.3);
+  \draw[->] (-1.4,-1.0) -- (0,-1.0);
+  \draw (-2.8,-1.5) rectangle (-1.4,-0.5);
+  \node at (-2.1,-1.0) {Ladder};
+  \node[anchor=south] at (-0.7,-1.0) {$V_k$};
+  \begin{scope}[red]
+    \draw (0,-1.5) rectangle (1.4,-0.5);
+    \node at (0.7,-1.0) {T/H};
+    \draw (1.4,-1.0) -- (2.2,-1.0) -- (2.2,0.3) -- (2.7,0.3);
+    \node[anchor=south] at (1.8,-1.0) {$V_k'$};
+  \end{scope}
+  \draw (2.7,-0.1) -- (2.7,1.7) -- (4.1,0.8) -- cycle;
+  \node[anchor=west] at (2.7,1.3) {$+$};
+  \node[anchor=west] at (2.7,0.3) {$-$};
+  \draw[->] (4.1,0.8) -- (4.8,0.8);
+
+  % The characteristic, 0.62 cm per LSB
+  \begin{scope}[shift={(7.4,-2.0)}, scale=0.62]
+    \draw[->] (0,0) -- (8.9,0) node[anchor=west] {$V_{in}$};
+    \draw[->] (0,0) -- (0,7.5) node[anchor=south] {T/H output};
+    \foreach \k in {1,...,7} {
+      \pgfmathsetmacro{\y}{8/0.9*tanh(0.9*\k/8)}
+      \draw[dotted] (\k,0) -- (\k,\y);
+      \draw[red] (0,\y) -- (\k,\y);
+      \node[anchor=north] at (\k,-0.05) {\small \k};
+    }
+    \draw[very thick] plot[domain=0:8, samples=60] (\x,{8/0.9*tanh(0.9*\x/8)});
+    \draw[gray, dashed] (0,5) -- (8.4,5);
+    \node[anchor=west, gray] at (8.4,5) {5};
+    \fill[gray] (5.66,5) circle (0.1);
+    \node[anchor=east, red] at (-0.1,4.51) {\small $V_5'$};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

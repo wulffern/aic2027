@@ -1,0 +1,60 @@
+\input{tikz/fig_header.tex}
+
+% The fully floating double sampled integrator, after Senderowicz (JSSC
+% 1997). The same circuit in its two clock phases, with the closed switches
+% drawn as wires. The two sampling capacitors C_a (red) and C_b are never
+% connected to ground.
+%
+% (a) In phase 1 C_a is between -V_in and the inverting input of the
+% amplifier, and C_b between +V_in and the non-inverting input. (b) In phase 2
+% both sides of both capacitors are exchanged. The input changes polarity
+% across each capacitor, so charge is transferred in both phases.
+%
+% The differential charge is given by C_a + C_b in both phases. If C_a and C_b
+% are different, the difference between them is only visible as a common mode
+% signal, and the gain is the same in the two phases. The crossing wires are
+% not connected.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctFloat}{%
+    \scPort{0,0}{east}{$-V_{in}$\;}
+    \scPort{0,-1.6}{east}{$+V_{in}$\;}
+    \draw[red] (1.0,0) \hcapacitor{$C_a$};
+    \draw (1.0,-1.6) \hcapacitor{$C_b$};
+    \draw (3.5,0) -- (4.1,0) \cicOtaSWP{$-$}{$+$}{$-$}{$+$};
+    \draw (3.5,-1.6) -- (4.1,-1.6);
+    \fill (3.9,0) circle (0.075);
+    \fill (3.9,-1.6) circle (0.075);
+    \draw (3.9,0) -- (3.9,1.2) -- (4.5,1.2) \hcapacitor{$C_I$} -- (6.6,1.2) -- (6.6,0);
+    \draw (3.9,-1.6) -- (3.9,-2.8) -- (4.5,-2.8);
+    \draw (4.5,-2.8) \hcapacitor{$C_I$} -- (6.6,-2.8) -- (6.6,-1.6);
+    \draw (6.6,0) -- (7.0,0);
+    \draw (6.6,-1.6) -- (7.0,-1.6);
+    \scPort{7.06,0}{west}{\;$+V_{o}$}
+    \scPort{7.06,-1.6}{west}{\;$-V_{o}$}
+    \fill (6.6,0) circle (0.075);
+    \fill (6.6,-1.6) circle (0.075);
+  }
+
+  \dctFloat
+  \draw (0.06,0) -- (1.0,0);
+  \draw (0.06,-1.6) -- (1.0,-1.6);
+  \draw (2.6,0) -- (3.5,0);
+  \draw (2.6,-1.6) -- (3.5,-1.6);
+  \node[anchor=north] at (3.5,-3.3) {(a) $\phi_1$};
+
+  \begin{scope}[shift={(10.2,0)}]
+    \dctFloat
+    \draw (0.05,-0.04) -- (0.15,-0.1) -- (0.9,-1.5) -- (1.0,-1.6);
+    \draw (0.05,-1.56) -- (0.15,-1.5) -- (0.9,-0.1) -- (1.0,0);
+    \draw (2.6,0) -- (2.7,-0.1) -- (3.4,-1.5) -- (3.5,-1.6);
+    \draw (2.6,-1.6) -- (2.7,-1.5) -- (3.4,-0.1) -- (3.5,0);
+    \node[anchor=north] at (3.5,-3.3) {(b) $\phi_2$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

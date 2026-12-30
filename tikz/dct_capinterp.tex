@@ -1,0 +1,65 @@
+\input{tikz/fig_header.tex}
+
+% Capacitive interpolation in a chain of inverters, after Kusumoto (JSSC 1993). Two inverters in the first stage compare V_in with
+% V_r1 and V_r2. In phi_1 they are shorted and their input capacitors sample
+% V_in. In phi_2 the short opens, the left plates move to the references, and
+% each inverter amplifies its own difference.
+%
+% The second stage has three inverters. In phi_2 they are shorted, and their input
+% capacitors sample the outputs of the first stage. The middle one has no first
+% stage of its own. It is coupled to both outputs with two equal capacitors,
+% red, so it sees the mean of the two and switches at (V_r1 + V_r2)/2. In the
+% next phi_1 the second stage amplifies, while the first stage takes a new
+% sample.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctInvAz}[4]{% x, y, name, phase
+    \draw (#1,#2) -- (#1+0.6,#2) \cicInv{#3} -- (#1+2.8,#2);
+    \draw (#1+0.3,#2) -- (#1+0.3,#2+1.15) -- (#1+0.8,#2+1.15);
+    \scSwH{#1+0.8}{#2+1.15}{}
+    \node[anchor=south] at (#1+1.15,#2+1.4) {\small #4};
+    \draw (#1+1.8,#2+1.15) -- (#1+2.5,#2+1.15) -- (#1+2.5,#2);
+    \fill (#1+0.3,#2) circle (0.075);
+    \fill (#1+2.5,#2) circle (0.075);
+  }
+  \newcommand{\dctFirst}[3]{% y, reference, name
+    \draw (0.9,#1+0.55) -- (1.2,#1+0.55);
+    \fill (0.9,#1+0.55) circle (0.075);
+    \scSwH{1.2}{#1+0.55}{$\phi_1$}
+    \draw (2.2,#1+0.55) -- (2.6,#1+0.55) -- (2.6,#1-0.55) -- (2.2,#1-0.55);
+    \scPort{0,#1-0.55}{east}{#2\;}
+    \draw (0.06,#1-0.55) -- (1.2,#1-0.55);
+    \scSwH{1.2}{#1-0.55}{$\phi_2$}
+    \fill (2.6,#1) circle (0.075);
+    \draw (2.6,#1) \hcapacitor{};
+    \dctInvAz{4.2}{#1}{#3}{$\phi_1$}
+  }
+  \dctFirst{0}{$V_{r1}$}{Aa}
+  \dctFirst{4.8}{$V_{r2}$}{Ab}
+  \draw (0.9,0.55) -- (0.9,6.4);
+  \scPort{0.9,6.46}{south}{$V_{in}$}
+
+  % Second stage
+  \draw (7.0,0) -- (8.2,0) \hcapacitor{$C$};
+  \draw (7.0,4.8) -- (8.2,4.8) \hcapacitor{$C$};
+  \dctInvAz{9.8}{0}{Ba}{$\phi_2$}
+  \dctInvAz{9.8}{2.4}{Bb}{$\phi_2$}
+  \dctInvAz{9.8}{4.8}{Bc}{$\phi_2$}
+  \begin{scope}[red]
+    \draw (7.8,0) -- (7.8,0.4) \vcapacitor{$\frac{C}{2}$} -- (7.8,2.8) \vcapacitor{$\frac{C}{2}$} -- (7.8,4.8);
+    \draw (7.8,2.4) -- (9.8,2.4);
+    \fill (7.8,2.4) circle (0.075);
+  \end{scope}
+  \fill (7.8,0) circle (0.075);
+  \fill (7.8,4.8) circle (0.075);
+
+  \node[anchor=west] at (12.7,0) {$V_{r1}$};
+  \node[anchor=west, red] at (12.7,2.4) {$\frac{V_{r1}+V_{r2}}{2}$};
+  \node[anchor=west] at (12.7,4.8) {$V_{r2}$};
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,79 @@
+\input{tikz/fig_header.tex}
+
+% A folding amplifier and what it does to the input. Three differential pairs
+% compare V_in with three references, and share one pair of load resistors. The
+% middle pair is connected the other way around: that crossing is the whole
+% technique. Each pair adds one zero crossing, and because neighbours have
+% opposite sign, the output goes up, down and up again as V_in passes the
+% three references.
+%
+% Below, the differential output against V_in, drawn as three
+% alternating saturating steps. One comparator on this output decides at three input levels. A
+% coarse converter elsewhere says which fold the input is on.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \def\yp{3.4}
+  \def\yn{4.0}
+
+  % One pair: #1 centre x, #2 index
+  \newcommand{\dctPair}[2]{%
+    \draw (#1,-1.0) to [I] (#1,-2.6);
+    \draw (#1,-2.6) \vground;
+    \draw (#1,-1.0) -- (#1,0);
+    \draw (#1-0.8,0) -- (#1+0.8,0);
+    \fill (#1,0) circle (0.075);
+    \draw (#1-0.8,0) to [Tnmos, n=A#2] (#1-0.8,1.6);
+    \draw (#1+0.8,0) to [Tnmos, n=B#2, mirror] (#1+0.8,1.6);
+    \draw (A#2.gate) -- ++(-0.1,0);
+    \draw (A#2.gate) ++(-0.1,0) \portIn{$V_{in}$};
+    \draw (B#2.gate) -- ++(0.1,0) \portmIn{$V_{r#2}$};
+    \draw (#1-0.8,1.6) -- (#1-0.8,2.0);
+    \draw (#1+0.8,1.6) -- (#1+0.8,2.0);
+  }
+  \dctPair{0}{1}
+  \dctPair{5.6}{2}
+  \dctPair{11.2}{3}
+
+  % Pairs 1 and 3: V_in device to the n rail, reference device to the p rail
+  \foreach \x in {0,11.2} {
+    \draw (\x-0.8,2.0) -- (\x-0.8,\yn);
+    \fill (\x-0.8,\yn) circle (0.075);
+    \draw (\x+0.8,2.0) -- (\x+0.8,\yp);
+    \fill (\x+0.8,\yp) circle (0.075);
+  }
+  % Pair 2 is crossed
+  \begin{scope}[red]
+    \draw (4.8,2.0) -- (6.4,3.0) -- (6.4,\yn);
+    \draw (6.4,2.0) -- (4.8,3.0) -- (4.8,\yp);
+  \end{scope}
+  \fill (6.4,\yn) circle (0.075);
+  \fill (4.8,\yp) circle (0.075);
+
+  % The rails and the shared loads
+  \draw (-0.8,\yn) -- (14.6,\yn);
+  \draw (0.8,\yp) -- (14.6,\yp);
+  \draw (12.8,\yn) \vresistor{$R$} \vsupply;
+  \draw (13.9,\yp) -- (13.9,\yn) \vresistor{$R$} \vsupply;
+  \fill (12.8,\yn) circle (0.075);
+  \fill (13.9,\yp) circle (0.075);
+  \scPort{14.66,\yn}{west}{\;$V_{on}$}
+  \scPort{14.66,\yp}{west}{\;$V_{op}$}
+
+  % The transfer function
+  \begin{scope}[shift={(0,-6.0)}]
+    \draw[->] (-1.0,0) -- (13.4,0) node[anchor=west] {$V_{in}$};
+    \draw[->] (-0.8,-1.5) -- (-0.8,1.7) node[anchor=south] {$V_{op}-V_{on}$};
+    \draw[very thick, red] plot[domain=-0.8:12.6, samples=140]
+      (\x, {1.1*(1.4*(\x-2.2)/sqrt(1+(1.4*(\x-2.2))^2) - 1.4*(\x-6)/sqrt(1+(1.4*(\x-6))^2) + 1.4*(\x-9.8)/sqrt(1+(1.4*(\x-9.8))^2))});
+    \foreach \x/\n/\a in {2.2/1/north west, 6.0/2/south west, 9.8/3/north west} {
+      \fill (\x,0) circle (0.075);
+      \node[anchor=\a] at (\x,0) {$V_{r\n}$};
+    }
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

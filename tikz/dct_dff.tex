@@ -1,0 +1,78 @@
+\input{tikz/fig_header.tex}
+
+% A first-order sigma-delta ADC: a ring oscillator, two flip-flops and
+% an XOR gate. After Hovin (JSSC 1997) and Wismar (ESSCIRC
+% 2006).
+%
+% The first flip-flop samples the ring, which is a one bit count of edges. The
+% second holds the previous sample. The XOR is a one bit subtraction, so the
+% output is one every time the ring has toggled since the last sample. It
+% works when the ring toggles at most once per clock period.
+%
+% The waveforms are consistent with each other: the ring toggles between the
+% dashed clock edges, q is the ring at each clock edge, and D is one where q
+% has just changed. The ring runs faster in the middle, and the ones in D are
+% denser there. That density is the input.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % Ring oscillator with the input as control
+  \draw (0,0) \cicInv{A} \cicInv{B} \cicInv{C} -- (6.0,0);
+  \fill (5.2,0) circle (0.075);
+  \draw (5.2,0) -- (5.2,-1.2) -- (-0.2,-1.2) -- (-0.2,0) -- (0,0);
+  \draw (0.55,1.2) -- (3.75,1.2);
+  \foreach \x in {0.55,2.15,3.75} { \draw (\x,1.2) -- (\x,0.37); }
+  \fill (2.15,1.2) circle (0.075);
+  \draw (2.15,1.2) -- (2.15,1.7);
+  \scPort{2.15,1.76}{south}{$V_{in}$}
+
+  % Two flip-flops
+  \newcommand{\dctFF}[1]{%
+    \draw (#1,-1.5) rectangle (#1+1.6,0.5);
+    \node[anchor=west] at (#1,0) {D};
+    \node[anchor=east] at (#1+1.6,0) {Q};
+    \draw (#1,-1.25) -- (#1+0.25,-1.1) -- (#1,-0.95);
+    \draw (#1-0.4,-1.1) -- (#1,-1.1);
+    \draw (#1-0.4,-1.1) -- (#1-0.4,-2.0);
+    \fill (#1-0.4,-2.0) circle (0.075);
+  }
+  \dctFF{6.0}
+  \draw (7.6,0) -- (9.4,0);
+  \dctFF{9.4}
+  \draw (5.2,-2.0) -- (9.0,-2.0);
+  \scPort{5.14,-2.0}{east}{$f_s$\;}
+  \fill (8.3,0) circle (0.075);
+  \node[anchor=south] at (8.0,0.02) {$q$};
+
+  % XOR: an OR body with the extra arc in front
+  \draw (8.3,0) -- (8.3,1.24) -- (12.2,1.24);
+  \draw (11.0,0) -- (11.6,0) -- (11.6,0.6) -- (12.2,0.6);
+  \draw (12.2,0.92) \cicOr{X};
+  \draw (12.27,0.32) .. controls +(0.22,0.35) and +(0.22,-0.35) .. (12.27,1.52);
+  \draw (X_out) -- ++(0.3,0) coordinate (dout);
+  \scPort{dout}{west}{\;$D$}
+
+  % Waveforms: one unit of time is 0.95 wide
+  \begin{scope}[shift={(0.8,-4.6)}]
+    \def\u{0.95}
+    \foreach \k in {1,...,13} { \draw[gray, dashed, thin] ({\k*\u},-3.1) -- ({\k*\u},1.0); }
+    \node[anchor=east] at (-0.1,0.3) {ring};
+    \draw (0,0) -- ({1.3*\u},0) -- ({1.3*\u},0.6) -- ({3.6*\u},0.6) -- ({3.6*\u},0) -- ({5.2*\u},0)
+      -- ({5.2*\u},0.6) -- ({6.5*\u},0.6) -- ({6.5*\u},0) -- ({7.6*\u},0) -- ({7.6*\u},0.6)
+      -- ({9.4*\u},0.6) -- ({9.4*\u},0) -- ({11.7*\u},0) -- ({11.7*\u},0.6) -- ({13.5*\u},0.6);
+    \node[anchor=east] at (-0.1,-1.2) {$q$};
+    \draw (0,-1.5) -- ({2*\u},-1.5) -- ({2*\u},-0.9) -- ({4*\u},-0.9) -- ({4*\u},-1.5) -- ({6*\u},-1.5)
+      -- ({6*\u},-0.9) -- ({7*\u},-0.9) -- ({7*\u},-1.5) -- ({8*\u},-1.5) -- ({8*\u},-0.9)
+      -- ({10*\u},-0.9) -- ({10*\u},-1.5) -- ({12*\u},-1.5) -- ({12*\u},-0.9) -- ({13.5*\u},-0.9);
+    \node[anchor=east] at (-0.1,-2.7) {$D$};
+    \draw[red] (0,-3.0) -- ({2*\u},-3.0) -- ({2*\u},-2.4) -- ({3*\u},-2.4) -- ({3*\u},-3.0) -- ({4*\u},-3.0)
+      -- ({4*\u},-2.4) -- ({5*\u},-2.4) -- ({5*\u},-3.0) -- ({6*\u},-3.0) -- ({6*\u},-2.4)
+      -- ({9*\u},-2.4) -- ({9*\u},-3.0) -- ({10*\u},-3.0) -- ({10*\u},-2.4) -- ({11*\u},-2.4)
+      -- ({11*\u},-3.0) -- ({12*\u},-3.0) -- ({12*\u},-2.4) -- ({13*\u},-2.4) -- ({13*\u},-3.0) -- ({13.5*\u},-3.0);
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

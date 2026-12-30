@@ -1,0 +1,80 @@
+\input{tikz/fig_header.tex}
+
+% Second order noise shaping with an oscillator, after Hovin (JSSC 1997).
+%
+% The quantization error of the edge counter is a time: from the clock edge to
+% the next oscillator edge. A current source switched on for that time puts a
+% charge on a capacitor, so the error is turned into a voltage and integrated
+% in one step. A comparator quantizes the capacitor voltage, and one period of
+% the oscillator with the opposite current is the feedback. Then the digital
+% part cancels the first error, exactly as in a cascade of two modulators.
+%
+% The waveform below shows the error time dt, red, between the rising edge of
+% f_s and the next rising edge of the oscillator.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  \draw[->] (-0.6,0) node[anchor=east] {$V_{in}$} -- (0.2,0);
+  \draw (0.2,-0.6) rectangle (1.9,0.6);
+  \node at (1.05,0) {VCO};
+  \draw[->] (1.9,0) -- (6.4,0);
+  \draw (6.4,-0.6) rectangle (8.4,0.6);
+  \node[align=center] at (7.4,0) {Count\\edges};
+  \draw[->] (8.4,0) -- (9.4,0);
+  \draw (9.4,-0.6) rectangle (11.2,0.6);
+  \node at (10.3,0) {$1-z^{-1}$};
+  \draw[->] (11.2,0) -- (12.95,0);
+  \sfgSum{13.2}{0}
+  \draw[->] (13.45,0) -- (14.4,0) node[anchor=west] {$D$};
+
+  % The leftover time
+  \sfgDot{2.6}{0}
+  \begin{scope}[red]
+    \draw[->] (2.6,0) -- (2.6,-2.9) -- (3.2,-2.9);
+    \draw (3.2,-3.7) rectangle (4.9,-2.5);
+    \node[align=center] at (4.05,-3.1) {Time\\$\Delta t$};
+    \draw[->] (4.9,-3.1) -- (5.7,-3.1);
+  \end{scope}
+  \draw[->] (2.0,-3.4) node[anchor=east] {$f_s$} -- (3.2,-3.4);
+
+  % Charge pump and comparator
+  \draw (6.1,-1.7) \vsupply;
+  \draw (6.1,-1.7) to [I] (6.1,-3.7);
+  \node[anchor=west] at (6.45,-2.2) {$I_{ref}$};
+  \draw (6.1,-3.7) -- (8.6,-3.7);
+  \draw (6.9,-5.3) \vcapacitor{$C$};
+  \draw (6.9,-5.3) \vground;
+  \fill (6.9,-3.7) circle (0.075);
+  \draw (8.6,-4.2) rectangle (10.2,-3.2);
+  \node at (9.4,-3.7) {1 bit};
+  \draw[->] (10.2,-3.7) -- (10.8,-3.7);
+  \draw (10.8,-4.3) rectangle (12.6,-3.1);
+  \node at (11.7,-3.7) {$1-z^{-1}$};
+  \draw[->] (12.6,-3.7) -- (13.2,-3.7) -- (13.2,-0.25);
+  \sfgDot{10.5}{-3.7}
+  \draw[->] (10.5,-3.7) -- (10.5,-5.9) -- (5.3,-5.9) -- (5.3,-2.7) -- (5.7,-2.7);
+  \node[anchor=south] at (8.6,-5.9) {one period of $-I_{ref}$};
+
+  % Waveforms
+  \begin{scope}[shift={(1.2,-8.3)}]
+    \node[anchor=east] at (-0.1,0.3) {VCO};
+    \draw (0,0) \foreach \k in {0,...,8} {
+      -- ({1.3*\k+0.5},0) -- ({1.3*\k+0.5},0.6) -- ({1.3*\k+1.15},0.6) -- ({1.3*\k+1.15},0) -- ({1.3*\k+1.3},0)
+    };
+    \node[anchor=east] at (-0.1,-0.9) {$f_s$};
+    \draw (0,-1.2) -- (1.2,-1.2) -- (1.2,-0.6) -- (3.6,-0.6) -- (3.6,-1.2) -- (6.0,-1.2)
+      -- (6.0,-0.6) -- (8.4,-0.6) -- (8.4,-1.2) -- (11.0,-1.2) -- (11.0,-0.6) -- (11.7,-0.6);
+    \node[red, anchor=east] at (-0.1,-2.1) {$\Delta t$};
+    \draw[red] (0,-2.4) -- (1.2,-2.4) -- (1.2,-1.8) -- (1.8,-1.8) -- (1.8,-2.4) -- (6.0,-2.4)
+      -- (6.0,-1.8) -- (7.0,-1.8) -- (7.0,-2.4) -- (11.7,-2.4);
+    \draw[gray, dashed, thin] (1.2,-2.4) -- (1.2,0.8);
+    \draw[gray, dashed, thin] (6.0,-2.4) -- (6.0,0.8);
+    \draw[gray, dashed, thin] (1.8,-2.4) -- (1.8,0.8);
+    \draw[gray, dashed, thin] (7.0,-2.4) -- (7.0,0.8);
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

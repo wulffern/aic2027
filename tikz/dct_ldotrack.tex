@@ -1,0 +1,56 @@
+\input{tikz/fig_header.tex}
+
+% The supply regulator of Lee (JSSC 2007). A PMOS transistor MP is
+% connected from the noisy supply V_DD to the supply V_A of the analog
+% circuits. An error amplifier compares V_A with the reference V_R and drives
+% the gate of MP. The amplifier has V_DD as supply.
+%
+% The error amplifier is designed with a gain of one from its supply to its
+% output. The noise on V_DD, drawn as a small sine wave at the source, then
+% appears with the same amplitude and phase on the gate. The gate-source
+% voltage of MP does not change, the current does not change, and V_A has no
+% noise.
+%
+% The path of the noise through the amplifier to the gate is red, because
+% it is what cancels the noise at the source. The other two waves are blue.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctWave}[2]{% x, y
+    \draw plot[domain=0:720, samples=60, smooth] ({#1+\x/600},{#2+0.22*sin(\x)});
+  }
+
+  % Supply rail
+  \draw (0.6,4.0) -- (8.2,4.0);
+  \scPort{0.54,4.0}{east}{$V_{DD}$\;}
+  \begin{scope}[blue] \dctWave{2.4}{4.5} \end{scope}
+
+  % Error amplifier, V_R on the inverting input
+  \draw (2.0,1.9) \cicOtaSSWP{$-$}{$+$};
+  \draw (2.0,1.9) -- (1.4,1.9);
+  \scPort{1.34,1.9}{east}{$V_{R}$\;}
+  \draw[red] (3.3,4.0) -- (3.3,1.9);
+  \fill (3.3,4.0) circle (0.075);
+
+  % Pass transistor
+  \draw (6.0,0.7) to [Tpmos, n=MP] (6.0,2.3);
+  \draw (6.0,2.3) -- (6.0,4.0);
+  \fill (6.0,4.0) circle (0.075);
+  \draw[red] (4.1,1.5) -- (5.27,1.5);
+  \node[anchor=west] at (6.15,1.5) {$M_{P}$};
+  \begin{scope}[red] \dctWave{3.95}{2.05} \end{scope}
+
+  % Output and feedback
+  \draw (6.0,0.7) -- (6.0,-0.2) -- (8.6,-0.2);
+  \fill (6.0,-0.2) circle (0.075);
+  \draw (6.0,-0.2) -- (1.4,-0.2) -- (1.4,1.1) -- (cicOtaS_inn);
+  \draw (8.6,-0.9) rectangle (10.6,0.5);
+  \node[align=center] at (9.6,-0.2) {Analog\\circuits};
+  \node[anchor=south] at (7.6,-0.15) {$V_{A}$};
+  \draw[blue] (6.9,0.65) -- (8.1,0.65);
+
+\end{circuitikz}
+\end{document}

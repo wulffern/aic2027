@@ -1,0 +1,70 @@
+\input{tikz/fig_header.tex}
+
+% A gain of two from a transformer, after Hornak (JSSC 1975).
+% The primary has one turn and the secondary two on each side of a center tap
+% that sits on the reference. The two ends are V_R + 2 V_i and V_R - 2 V_i,
+% and the sign of the input selects V_R - 2|V_i|. The gain is a number of
+% turns, which is an integer and does not drift. The subtraction is a series
+% connection, which has no error either.
+%
+% The transformer is red. Windings are drawn as rows of arcs.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % A vertical winding of three arcs: x, y bottom, direction sign
+  \newcommand{\dctWind}[3]{%
+    \foreach \k in {0,1,2} {
+      \draw (#1,{#2+0.4*\k}) arc[start angle=-90, end angle={#3*90}, x radius={0.2}, y radius=0.2];
+    }
+  }
+
+  \scPort{0,1.2}{east}{$V_i$\;}
+  \draw (0.06,1.2) -- (2.4,1.2);
+  \fill (0.8,1.2) circle (0.075);
+  \begin{scope}[red]
+    \draw (2.4,1.2) -- (2.4,0.6);
+    \foreach \k in {0,1,2} { \draw (2.4,{-0.6+0.4*\k}) arc[start angle=-90, end angle=90, radius=0.2]; }
+    \draw (2.4,-0.6) -- (2.4,-1.0);
+    \node[anchor=east] at (2.3,0.0) {1};
+    \draw (2.85,-1.5) -- (2.85,1.5);
+    \draw (3.0,-1.5) -- (3.0,1.5);
+    \foreach \k in {0,1,2} {
+      \draw (3.45,{0.2+0.4*\k}) arc[start angle=270, end angle=90, radius=0.2];
+      \draw (3.45,{-1.4+0.4*\k}) arc[start angle=270, end angle=90, radius=0.2];
+    }
+    \draw (3.45,-0.2) -- (3.45,0.2);
+    \node[anchor=west] at (3.5,0.8) {2};
+    \node[anchor=west] at (3.5,-0.8) {2};
+  \end{scope}
+  \draw (2.4,-1.0) \vground;
+
+  % Center tap on the reference, ends to the selector
+  \draw (3.45,0) -- (4.6,0);
+  \scPort{4.66,0}{west}{\;$V_R$}
+  \fill (3.45,0) circle (0.075);
+  \draw (3.45,1.4) -- (3.45,1.9) -- (6.6,1.9);
+  \draw (3.45,-1.4) -- (3.45,-1.9) -- (6.6,-1.9);
+  \node[anchor=south] at (5.2,1.9) {$V_R + 2V_i$};
+  \node[anchor=north] at (5.2,-1.9) {$V_R - 2V_i$};
+  \draw (6.6,1.9) -- (6.6,0.8);
+  \draw (6.6,-1.9) -- (6.6,-0.8);
+  \fill (6.6,0.8) circle (0.055);
+  \fill (6.6,-0.8) circle (0.055);
+  \fill (7.5,0) circle (0.055);
+  \draw (7.5,0) -- (6.68,-0.72);
+  \draw (7.5,0) -- (8.4,0);
+  \scPort{8.46,0}{west}{\;$V_{i+1} = V_R - 2|V_i|$}
+
+  % The comparator picks the end
+  \draw (0.8,1.2) -- (0.8,-3.0) -- (1.2,-3.0) \cicOtaSSWP{$+$}{$-$};
+  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \draw (cicOtaS_out) -- (8.0,-3.4);
+  \fill (7.0,-3.4) circle (0.075);
+  \draw[dashed, ->] (7.0,-3.4) -- (7.0,-0.6);
+  \scPort{8.06,-3.4}{west}{\;$D_i$}
+
+\end{circuitikz}
+\end{document}

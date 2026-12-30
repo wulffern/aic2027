@@ -1,0 +1,47 @@
+\input{tikz/fig_header.tex}
+
+% The timing of a pipeline converter with a processor on the same substrate,
+% after Mayes (JSSC 1996). The time scale is calculated from the
+% paper: the sample period is 1000 ns, the processor clock is 10 MHz, and
+% there is a zone of 100 ns around each sampling edge without operations.
+%
+% Top: the auto-zero signal of the even stages falls at 0 and 1000 ns, and the
+% signal of the odd stages falls at 500 ns. Each stage samples its input at
+% the falling edge, red. Bottom: the operations of the processor, gray
+% blocks of one clock period. Four fit between two quiet zones. The quiet
+% zones are light red.
+
+\begin{tikzpicture}[thick]
+
+  % 1 unit is 100 ns
+  \foreach \c in {0,5,10} {
+    \fill[red!18] ({\c-0.5},-3.3) rectangle ({\c+0.5},1.0);
+  }
+  \draw[red] (4.5,1.05) -- (4.5,1.35);
+  \draw[red] (5.5,1.05) -- (5.5,1.35);
+  \draw[red, <->] (4.5,1.2) -- (5.5,1.2);
+  \node[red, anchor=south] at (5,1.35) {100 ns};
+
+  \node[anchor=east] at (-1.2,0.35) {even stages};
+  \draw (-1.0,0.7) -- (0,0.7) -- (0,0) -- (5.7,0) -- (5.7,0.7) -- (10,0.7) -- (10,0) -- (11,0);
+  \node[anchor=east] at (-1.2,-0.95) {odd stages};
+  \draw (-1.0,-1.3) -- (0.7,-1.3) -- (0.7,-0.6) -- (5,-0.6) -- (5,-1.3) -- (10.7,-1.3) -- (10.7,-0.6) -- (11,-0.6);
+  \foreach \x/\y in {0/0.35,10/0.35,5/-0.95} {
+    \draw[red, very thick] (\x,{\y+0.35}) -- (\x,{\y-0.35});
+  }
+
+  \node[anchor=east] at (-1.2,-2.25) {operations};
+  \foreach \k in {0.5,1.5,2.5,3.5,5.5,6.5,7.5,8.5} {
+    \draw[fill=gray!35] (\k,-2.6) rectangle ({\k+1},-1.9);
+  }
+  \draw[fill=gray!35] (11,-1.9) -- (10.5,-1.9) -- (10.5,-2.6) -- (11,-2.6);
+  \draw[fill=gray!35] (-1,-1.9) -- (-0.5,-1.9) -- (-0.5,-2.6) -- (-1,-2.6);
+
+  \draw[->] (-1.0,-3.3) -- (11.6,-3.3) node[anchor=west] {$t$};
+  \foreach \x/\l in {0/0,5/500,10/1000} {
+    \draw (\x,-3.4) -- (\x,-3.2);
+    \node[anchor=north] at (\x,-3.45) {\l{} ns};
+  }
+
+\end{tikzpicture}
+\end{document}
