@@ -259,7 +259,7 @@ The same regulator might consume 5 mA even though the load is 1 uA, which would 
 
 <!--pan_doc:
 
-Most [product specifications](https://docs.nordicsemi.com/bundle/nRF5340_PS_v1.3.1/resource/nRF5340_PS_v1.3.1.pdf) will give you a view into what type of 
+Most [product specifications](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/keyfeatures_html5.html) will give you a view into what type of 
 regulators there are on an IC. The figure below is redrawn from the nRF5340 product specification.
 
 -->
@@ -726,7 +726,7 @@ So the whole of the inefficiency here is ripple current heating the switches, an
 
 ## Real world use
 
-DC/DC converters are used when power efficiency is important. Below is the DC/DC part of the reference schematic in the [nRF5340 Product Specification](https://docs.nordicsemi.com/bundle/nRF5340_PS_v1.3.1/resource/nRF5340_PS_v1.3.1.pdf).
+DC/DC converters are used when power efficiency is important. Below is the DC/DC part of the reference schematic in the [nRF5340 Product Specification](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/keyfeatures_html5.html).
 
 We can see three inductors: one on DCCH, which brings VDDH down to VDD, and two for DECRF and DECD. As such, we can make a good guess there are three DC/DC converters inside the nRF5340. 
 

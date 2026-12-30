@@ -361,7 +361,7 @@ IoT, the startup time of crystal oscillators, or indeed keeping the oscillator r
 
 <!--pan_doc:
 The resonance frequency of the crystal oscillator can be modified by the parasitic capacitance from XC1 and XC2 to ground. The tunability of crystals is usually in ppm/pF.
-Sometimes micro-controller vendors will include internal [load capacitances](https://infocenter.nordicsemi.com/topic/ps_nrf5340/chapters/oscillators/doc/oscillators.html?cp=4_0_0_3_11_0_0#concept_internal_caps)
+Sometimes micro-controller vendors will include internal [load capacitances](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/chapters/oscillators/doc/oscillators.html)
 to support multiple crystal vendors without changing the PCB. 
 
 
