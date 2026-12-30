@@ -145,10 +145,12 @@ def references(bib, text):
             continue
         item = bib[k]
         parts = []
-        if "author" in item:
-            parts.append(item["author"])
+        if item.get("author"):
+            parts.append(bib.authors(k))
         if "title" in item:
             parts.append('"' + item["title"] + '"')
+        if bib.venue(k):
+            parts.append(bib.venue(k))
         if "year" in item:
             parts.append(item["year"])
         if "url" in item:
