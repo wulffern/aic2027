@@ -6,11 +6,12 @@
 % reader can follow one net from the charge pump to the thing it steers.
 % The charge pump and the loop filter are drawn as circuits, not boxes,
 % because the two facts worth explaining are in them: UP sinks and DN
-% sources (the oscillator slows down as VCTRL rises), and the filter hangs
-% from VDD like the control device does. Only one of the seven stages has
-% its supply drawn: every stage has its own starved node, and one shared
-% rail would be a different circuit. The divider runs right to left under
-% everything, so the feedback is the only wire that returns.
+% sources (the oscillator slows down as VCTRL rises), with the switches at
+% the rails so that their charge stays off VCTRL, and the filter hangs
+% from VDD like the control device does. The seven stages share one starved
+% supply, VS, and the figure draws the ring's supply once. The divider runs
+% right to left under everything, so the feedback is the only wire that
+% returns.
 % The feedback wire sits low enough to clear the note under the charge pump.
 % Green is for numbers that follow from lock, as in the course figures.
 %
@@ -51,11 +52,11 @@
 % ---- charge pump: DN sources, UP sinks ----
 \draw[dashed] (4.3,-3.1) rectangle (6.3,3.1);
 \draw (5.4,2.5) \vsupply;
-\draw (5.4,2.5) to [I] (5.4,1.3);
-\scSwV{5.4}{1.3}{DN}
+\scSwV{5.4}{2.5}{DN}
+\draw (5.4,1.5) to [I] (5.4,0.3);
 \draw (5.4,0.3) -- (5.4,-0.3);
-\scSwV{5.4}{-0.3}{UP}
-\draw (5.4,-1.3) to [I] (5.4,-2.5);
+\draw (5.4,-0.3) to [I] (5.4,-1.5);
+\scSwV{5.4}{-1.5}{UP}
 \draw (5.4,-2.5) \vground;
 \fill (5.4,\yf) circle (0.075);
 \node[anchor=north,align=center] at (5.3,-3.2) {\small UP sinks, DN sources\\ \small currents mirrored from the bias};
@@ -72,7 +73,7 @@
 \draw[->] (8.4,-2.0) -- (9.1,-2.0);
 \node[anchor=east,align=right] at (8.35,-2.0) {\small PWRUP\\ \small OLH\\ \small OLL};
 
-% ---- oscillator: one starved stage of seven ----
+% ---- oscillator: seven stages on one starved supply ----
 \draw[dashed] (11.2,-3.3) rectangle (18.6,2.9);
 \draw (13.0,-0.8) \lvpmos{MC}{};
 \draw (5.4,\yf) -- (MC.gate);
@@ -84,8 +85,8 @@
 \fill (14.15,-0.8) circle (0.075);
 \draw (14.15,-0.8) -- (14.15,-1.533);
 \node[anchor=south] at (14.15,-0.75) {\small $V_S$};
-\node[anchor=east,align=right] at (12.6,1.4) {\small tuned\\ \small $I$};
-\node[anchor=east,align=right] at (14.9,1.4) {\small fixed\\ \small $2I$};
+\node[anchor=east,align=right] at (12.6,1.4) {\small tuned\\ \small $2I$};
+\node[anchor=east,align=right] at (14.9,1.4) {\small fixed\\ \small $I$};
 
 % the bias makes I from a Vgs over a trimmed resistor, so f goes as 1/(RC)
 \pllBlk{16.2}{1.3}{18.3}{2.5}{\small\shortstack{bias\\ $I = V_{GS}/R$}}
@@ -95,33 +96,40 @@
 \draw (12.0,-1.9) \cicInv{ia} \cicInv{ib} \cicInv{ic} \cicBuf{bo};
 \fill (ic_out) circle (0.075);
 \draw (ic_out) -- (16.8,-2.7) -- (12.0,-2.7) -- (12.0,-1.9);
-\node[anchor=north] at (14.4,-2.75) {\small 7 stages, each with its own $V_S$};
+\node[anchor=north] at (14.4,-2.75) {\small 7 stages, all on $V_S$};
 \node[anchor=north west,align=left] at (15.7,0.7) {\small higher $V_{CTRL}$,\\ \small less current,\\ \small slower};
 
 % ---- output ----
 \draw (bo_out) -- (19.8,-1.9);
 \node[anchor=west] at (19.8,-1.9) {CK};
-\node[anchor=north west,armygreen] at (19.8,-2.15) {128 MHz};
+\node[anchor=north west,armygreen] at (19.8,-2.15) {512 MHz};
 \fill (19.1,-1.9) circle (0.075);
 
-% ---- divider, right to left; four flops, the last one closes the loop ----
-\draw[->] (19.1,-1.9) -- (19.1,\yd) -- (18.0,\yd);
-\pllBlk{16.8}{-6.05}{18.0}{-5.15}{$\div 2$}
-\draw[->] (16.8,\yd) -- (15.0,\yd);
-\pllBlk{13.8}{-6.05}{15.0}{-5.15}{$\div 2$}
-\draw[->] (13.8,\yd) -- (12.0,\yd);
-\pllBlk{10.8}{-6.05}{12.0}{-5.15}{$\div 2$}
-\draw[->] (10.8,\yd) -- (9.0,\yd);
-\pllBlk{7.8}{-6.05}{9.0}{-5.15}{$\div 2$}
-\draw (7.8,\yd) -- (6.9,\yd);
-\pllTap{6.9}{CK/16}{8 MHz}
-\pllTap{15.9}{CK/2}{64 MHz}
-\pllTap{12.9}{CK/4}{32 MHz}
-\pllTap{9.9}{CK/8}{16 MHz}
+% ---- divider, right to left; the sixth flop closes the loop ----
+\draw[->] (19.1,-1.9) -- (19.1,\yd) -- (18.7,\yd);
+\pllBlk{17.5}{-6.05}{18.7}{-5.15}{$\div 2$}
+\draw[->] (17.5,\yd) -- (16.7,\yd);
+\pllBlk{15.5}{-6.05}{16.7}{-5.15}{$\div 2$}
+\draw[->] (15.5,\yd) -- (14.7,\yd);
+\pllBlk{13.5}{-6.05}{14.7}{-5.15}{$\div 2$}
+\draw[->] (13.5,\yd) -- (12.7,\yd);
+\pllBlk{11.5}{-6.05}{12.7}{-5.15}{$\div 2$}
+\draw[->] (11.5,\yd) -- (10.7,\yd);
+\pllBlk{9.5}{-6.05}{10.7}{-5.15}{$\div 2$}
+\draw[->] (9.5,\yd) -- (8.7,\yd);
+\pllBlk{7.5}{-6.05}{8.7}{-5.15}{$\div 2$}
+\draw (7.5,\yd) -- (7.1,\yd);
+\pllTap{19.1}{CK}{512 MHz}
+\pllTap{17.1}{CK/2}{256 MHz}
+\pllTap{15.1}{CK/4}{128 MHz}
+\pllTap{13.1}{CK/8}{64 MHz}
+\pllTap{11.1}{CK/16}{32 MHz}
+\pllTap{9.1}{CK/32}{16 MHz}
+\pllTap{7.1}{CK/64}{8 MHz}
 \node[anchor=west] at (19.4,\yd) {\textbf{DIVN}};
 
 % ---- feedback ----
-\draw[->] (6.9,\yd) -- (6.9,\yfb) -- (0.9,\yfb) -- (0.9,-0.45) -- (1.6,-0.45);
-\node[anchor=north] at (3.0,\yfb) {CK\_FB = CK/16};
+\draw[->] (7.1,\yd) -- (7.1,\yfb) -- (0.9,\yfb) -- (0.9,-0.45) -- (1.6,-0.45);
+\node[anchor=north] at (3.0,\yfb) {CK\_FB = CK/64};
 \end{circuitikz}
 \end{document}

@@ -1,0 +1,58 @@
+\input{tikz/fig_header.tex}
+% The charge pump REY_PLL_CP, from its netlist in rey_pll_sky130a.
+% The oscillator slows down when V_CTRL rises, so UP sinks current from
+% V_CTRL and DN sources it. V_BP is the bias line of the oscillator. MP and
+% MB are each one LVT_PCH_2C5F0, a quarter of the oscillator's mirror unit.
+% MB and the diode MD turn the same current around for MN.
+%
+% The switches SU and SD are at the supplies and the mirrors are at V_CTRL,
+% so a mirror stands between each switch and V_CTRL and keeps the charge of
+% the switch away from it.
+% The bias branch has the same two switches, always on, so MB and MP see the
+% same source voltage, and so do MD and MN.
+%
+% Not drawn: two transistors that park V_CTRL at VDD or ground when the loop
+% is off, and one that pulls down V_LPFZ at power up.
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+\input{tikz/ckt_lib.tex}
+
+% bias branch, a copy of the oscillator's current into a diode
+\draw (0,0) \vground;
+\draw (0,0) \lvnmos{RU}{};
+\draw (0,1.6) \lvmnmos{MD}{};
+\draw (0,3.2) \lvmpmos{MB}{};
+\draw (0,4.8) \lvpmos{RD}{};
+\draw (0,6.4) \vsupply;
+\draw (RU.gate) \portIn{$V_{DD}$};
+\draw (RD.gate) \portIn{$V_{SS}$};
+\fill (0,3.2) circle (0.075);
+
+% main branch: switch, mirror, V_CTRL, mirror, switch
+\draw (4,0) \vground;
+\draw (4,0) \lvmnmos{SU}{};
+\draw (4,1.6) \lvnmos{MN}{};
+\draw (4,3.2) \lvpmos{MP}{};
+\draw (4,4.8) \lvmpmos{SD}{};
+\draw (4,6.4) \vsupply;
+\draw (SU.gate) \portmIn{$UP$};
+\draw (SD.gate) \portmIn{$\overline{DN}$};
+
+% bias lines
+\draw (MB.gate) -- (MP.gate);
+\coordinate (bp) at (2,0 |- MB.gate);
+\fill (bp) circle (0.075);
+\draw (bp) to [short,-o] ++(0,0.9) node[anchor=south] {$V_{BP}$};
+\coordinate (bn) at (1.5,0 |- MD.gate);
+\draw (MD.gate) -- (MN.gate);
+\draw (0,3.2) -| (bn);
+\fill (bn) circle (0.075);
+\node[anchor=north] at (2.0,0 |- MD.gate) {$V_{BN}$};
+
+% output
+\fill (4,3.2) circle (0.075);
+\draw (4,3.2) \portOut{$V_{CTRL}$};
+\node[anchor=west, blue] at (4.2,4.0) {source};
+\node[anchor=west, blue] at (4.2,2.4) {sink};
+
+\end{circuitikz}
+\end{document}

@@ -1,8 +1,8 @@
 \input{tikz/fig_header.tex}
-% The divider REY_PLL_DIVN, from its netlist: four flip-flops wired as toggles,
-% each clocking the next. The last output, CK/16, is the feedback clock. CK
-% and the four outputs also go through buffers to pins, not drawn. CK and CK/2
-% are faster than the 33 MHz the Tiny Tapeout output pads are specified for.
+% The divider REY_PLL_DIVN, from its netlist: six flip-flops wired as toggles,
+% each clocking the next. The last output, CK/64, is the feedback clock. CK
+% and the six outputs also go through buffers to pins, not drawn. CK/8 and
+% faster are above the 33 MHz the Tiny Tapeout output pads are specified for.
 \begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
 \input{tikz/ckt_lib.tex}
 
@@ -14,16 +14,16 @@
   \node [anchor=east] at (#1+1.4,0.4) {\small $\overline{Q}$};
   \draw (#1+1.4,0.4) -- ++(0.2,0) -- ++(0,1.8) -| ({#1-0.25},1.35) -- (#1,1.35);
 }
-\foreach \i in {0,...,3} { \tff{2.6*\i}{} }
+\foreach \i in {0,...,5} { \tff{2.6*\i}{} }
 \draw (0,0.4) -- (-0.6,0.4) \portIn{CK};
-\foreach \i/\t in {0/2, 1/4, 2/8} {
+\foreach \i/\t in {0/2, 1/4, 2/8, 3/16, 4/32} {
   \draw ({2.6*\i+1.4},1.35) -- ({2.6*\i+1.95},1.35) -- ({2.6*\i+1.95},0.4) -- ({2.6*\i+2.6},0.4);
   \fill ({2.6*\i+1.95},0.4) circle (0.075);
   \draw ({2.6*\i+1.95},0.4) to [short,-o] ({2.6*\i+1.95},-0.8);
   \node[anchor=north] at ({2.6*\i+1.95},-0.9) {CK/\t};
 }
-\draw[red] (9.2,1.35) -- (9.75,1.35) to [short,-o] (9.75,-0.8);
-\node[anchor=north, red, align=center] at (9.75,-0.9) {CK\_FB\\= CK/16};
+\draw[red] (14.4,1.35) -- (14.95,1.35) to [short,-o] (14.95,-0.8);
+\node[anchor=north, red, align=center] at (14.95,-0.9) {CK\_FB\\= CK/64};
 
 \end{circuitikz}
 \end{document}

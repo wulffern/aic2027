@@ -1,0 +1,51 @@
+\input{tikz/fig_header.tex}
+% The ring oscillator REY_PLL_ROSC without its bias, from the netlist in
+% rey_pll_sky130a. Seven inverters share one starved supply V_S. The current
+% into V_S comes from 24 equal mirror units on the bias line V_BP. Eight of
+% them are fixed. The other sixteen go through devices with their gates on
+% V_CTRL: four units through a strong device, twelve through a weak one, which
+% is four transistors in series. The two turn off at different V_CTRL. A
+% higher V_CTRL gives less current, a slower ring and a negative K_osc.
+\begin{circuitikz}[american, thick, transform shape, circuit ee IEC]
+\input{tikz/ckt_lib.tex}
+
+% mirrors and the devices on V_CTRL
+\draw (2.0,5.2) \vsupply;
+\draw (2.0,3.6) \lvpmos{MA}{};
+\draw (MA.gate) \portIn{$V_{BP}$};
+\draw (2.0,2.0) \lvpmos{MS}{};
+\draw (MS.gate) \portIn{$V_{CTRL}$};
+\draw (5.8,5.2) \vsupply;
+\draw (5.8,3.6) \lvpmos{MB}{};
+\draw (MB.gate) \portIn{$V_{BP}$};
+\draw (5.8,2.0) \lvpmos{MW}{};
+\draw (MW.gate) \portIn{$V_{CTRL}$};
+\draw (9.6,5.2) \vsupply;
+\draw (9.6,3.6) \lvpmos{MF}{};
+\draw (MF.gate) \portIn{$V_{BP}$};
+\node[anchor=west] at (2.2,4.4) {$4\times$};
+\node[anchor=west] at (6.0,4.4) {$12\times$};
+\node[anchor=west] at (9.8,4.4) {$8\times$};
+\node[anchor=west, blue] at (2.2,2.8) {strong};
+\node[anchor=west, blue] at (6.0,2.8) {weak};
+\node[anchor=west, blue] at (9.8,2.8) {fixed};
+
+% they add on the supply of the ring
+\draw (2.0,2.0) -- (2.0,1.4);
+\draw (5.8,2.0) -- (5.8,1.4);
+\draw (9.6,3.6) -- (9.6,1.4);
+\draw[red] (0.7,1.4) -- (10.3,1.4);
+\node[anchor=west, red] at (10.35,1.4) {$V_S$};
+\foreach \x in {2.0,5.8,9.6} { \fill (\x,1.4) circle (0.075); }
+
+% the ring
+\draw (0,0) \cicInv{i0} \cicInv{i1} \cicInv{i2} \cicInv{i3} \cicInv{i4} \cicInv{i5} \cicInv{i6};
+\foreach \i in {0,...,6} { \draw[red] ({1.6*\i+0.7},1.4) -- ({1.6*\i+0.7},0.28); }
+\foreach \i in {1,...,5} { \fill[red] ({1.6*\i+0.7},1.4) circle (0.075); }
+\draw (i6_out) -- (11.2,-1.1) -- (0,-1.1) -- (0,0);
+\fill (i6_out) circle (0.075);
+\draw (i6_out) \cicBuf{bo};
+\draw (bo_out) \portOut{CK};
+
+\end{circuitikz}
+\end{document}

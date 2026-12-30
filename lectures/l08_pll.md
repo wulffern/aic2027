@@ -189,7 +189,7 @@ For a system that sleeps most of the time, and only wakes up at regular ticks to
 ## PCB antenna
 
 Since we can see the PCB antenna, we know that the IC includes a radio. From that fact we can deduce what must be inside the SoC. If we read 
-the [Product Specification](https://infocenter.nordicsemi.com/index.jsp?topic=%2Fstruct_nrf52%2Fstruct%2Fnrf52832_ps.html) we can understand more.
+the [Product Specification](https://docs.nordicsemi.com/r/bundle/ps_nrf52832/page/nrf52832_ps.html) we can understand more.
 
 ## DC/DC inductor
 
@@ -382,17 +382,19 @@ Most modern radios, however, will have a two-point modulation. The modulation si
 
 <!--pan_doc:
 
-I've made an example [PLL](https://github.com/wulffern/sun_pll_sky130nm) that you can download and play with. I make no claims that 
-it's a good PLL. Actually, I know it's a bad PLL. The ring-oscillator frequency varies too fast with the voltage control.  But it does give you a starting point.
-    
-A PLL can consist of a oscillator (SUN\_PLL\_ROSC) that generates our output frequency. A divider (SUN\_PLL\_DIVN) that generates a feedback frequency that we can compare to the reference. A Phase and Frequency Detector (SUN\_PLL\_PFD) and a charge-pump (SUN\_PLL\_CP) that model the $+$, or the comparison function in our previous picture. And a loop filter (SUN\_PLL\_LPF and SUN\_PLL\_BUF) that is our $H(s)$.
+I've made an example [PLL](https://github.com/wulffern/rey_pll_sky130a) that you can download and play with. I make no claims that 
+it's a good PLL. But it does give you a starting point.
+
+A PLL can consist of a oscillator (REY\_PLL\_ROSC) that generates our output frequency. A divider (REY\_PLL\_DIVN) that generates a feedback frequency that we can compare to the reference. A Phase and Frequency Detector (REY\_PLL\_PFD) and a charge-pump (REY\_PLL\_CP) that model the $+$, or the comparison function in our previous picture. And a loop filter (REY\_PLL\_LPF) that is our $H(s)$.
+
+Follow the loop clockwise from the reference in the figure below. The reference is 8 MHz, the divider divides by 64, so the loop settles when the output is 512 MHz. The last block, REY\_PLL\_CTRL, is not a part of the loop. It starts the PLL, and it can hold the control voltage at either supply so we can measure the oscillator alone.
 
 -->
 
-![fit](../media/l08/sunpll_top_tikz.pdf)
+![fit](../media/l08/reypll_top_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 9: Top-level schematic of the SUN\_PLL example with phase-frequency detector, charge-pump, loop filter, buffer, ring oscillator, and divide-by-32 feedback divider. Block placement follows the xschem source: signal flow left to right along the loop, feedback below, bias and start-up at the bottom</sub>
+<sub>Figure 9: The REY\_PLL example with phase-frequency detector, charge pump, loop filter, ring oscillator and divide-by-64 feedback. UP sinks current and DN sources it, since a higher control voltage gives a lower frequency</sub>
 -->
 
 ---
@@ -483,7 +485,7 @@ The gain of the oscillator is the change in output frequency as a function of th
 The control node does not need to be a voltage. Anything that changes the frequency of the oscillator can be used as a control node. There 
 exist PLLs with voltage control, current control, capacitance control, and digital control. 
 
-For the SUN\_PLL\_ROSC it is the VDD of the ring-oscillator (VDD\_ROSC) that is our control node.
+For the REY\_PLL\_ROSC the control node is the gate of two PMOS transistors, $V_{CTRL}$. In the figure below, look at how the current gets to the ring.
 
 -->
 
@@ -491,75 +493,82 @@ $$K_{osc} = 2 \pi\frac{ df}{dV_{cntl}}$$
 
 
 
-![right fit](../media/l08/sunpll_rosc_tikz.pdf)
+![right fit](../media/l08/reypll_ring_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 11: The ring oscillator SUN\_PLL\_ROSC: a NAND and eight inverters make nine inversions, so the loop oscillates whenever PWRUP\_1V8 is high. The ring runs on VDD\_ROSC — the supply is the control node — and the level shifter LS brings taps N2/N1 back to the AVDD domain to make CK</sub>
+<sub>Figure 11: The ring oscillator in REY\_PLL\_ROSC. Seven inverters share one supply, $V_S$, which is fed by 24 equal current mirror units. The numbers are the units in each branch. The weak transistor is four transistors in series</sub>
+
+An inverter charges the next one with the current it gets, so the frequency is set by the current. One third of the current is fixed, and $V_{CTRL}$ can only take away the rest. The oscillator then never stops, and the range, and with it $K_{osc}$, is limited.
+
+The strong and the weak transistor turn off at different voltages. That spreads the change over most of the control range, and keeps $K_{osc}$ between 200 MHz/V and 420 MHz/V over the corners.
+
+A high $V_{CTRL}$ turns the PMOS off. We get less current and a lower frequency, so $K_{osc}$ is negative. The loop does not care, as long as we remember to turn the charge pump around.
+
+Something else must then set the frequency, and that is the bias circuit below. Look for the transistor $MN_1$ and the resistor ladder. They share the node $V_G$, so the current is $I = V_{GS}/R$.
+-->
+
+---
+
+![fit](../media/l08/reypll_bias_tikz.pdf)
+
+<!--pan_doc:
+<sub>Figure 12: The bias of the oscillator, $I = V_{GS1}/R$. The trim bits short parts of the resistor. The dashed box is the start-up circuit</sub>
+
+The resistor changes from wafer to wafer, and so do the transistors. The three trim bits short parts of the resistor, so each chip can choose the current that puts the frequency where we want it.
+
+If there is no current in the loop, then $V_G$ is zero, and the loop is happy to stay there. The inverter in the dashed box sees the low $V_G$ and turns on a transistor that pulls current until the loop runs on its own.
 -->
 
 ---
 
 
-### [SUN\_PLL\_SKY130NM/sim/ROSC/](https://github.com/wulffern/sun_pll_sky130nm/tree/main/sim/ROSC)
+### [REY\_PLL\_SKY130A/sim/REY\_PLL\_ROSC/](https://github.com/wulffern/rey_pll_sky130a/tree/main/sim/REY_PLL_ROSC)
 
 <!--pan_doc:
 
 I simulate the ring oscillator in ngspice with a transient simulation and get the oscillator frequency as a function of voltage. 
 
-**tran.spi**
+**tran.spi**, for one trim code
 ```spice
-let start_v = 1.1
-let stop_v = 1.7
-let delta_v = 0.1
-let v_act = start_v
-* loop
-while v_act le stop_v
-alter VROSC v_act
-tran 1p 40n
-meas tran vrosc avg v(VDD_ROSC)
-meas tran tpd trig v(CK) val='0.8' rise=10 targ v(CK) val='0.8' rise=11
-let v_act = v_act + delta_v
+let v_act = 1.8
+while v_act ge -0.01
+alter VCT v_act
+tran 10p 200n
+meas tran vctrl avg v(VCTRL)
+meas tran tpd trig v(CK) val='0.9' td=100n rise=1
++ targ v(CK) val='0.9' td=100n rise=11
+let v_act = v_act - 0.6
 end
 ```
 
-I use `tran.py` to extract the time-domain signal from ngspice into a CSV file.
+The measurement counts ten periods, so the frequency is `10/tpd`. The $K_{osc}$ is the slope where the loop will operate, and not the average over the whole curve
 
-Then I use a python script to extract the $K_{osc}$
-
-**kvco.py**
 ```python
-    df = pd.read_csv(f)
-    freq = 1/df["tpd"]
-    kvco = np.mean(freq.diff()/df["vrosc"].diff())
+    df = df.sort_values("vctrl", ascending=False)
+    f = 10/df["tpd"]
+    kvco = np.interp(512e6, f, np.gradient(f, df["vctrl"]))
 ```
 
-Below I've made a plot of the oscillation frequency over corners.
+Below I've made a plot of the oscillation frequency, with a finer step in the control voltage. The typical corner is on the left, and the process corners on the right. Compare the black line to the dashed line, and look at where each curve crosses 512 MHz.
 
 -->
 
-![right fit](../media/SUN_PLL_ROSC_KVCO_tikz.pdf)
+![fit](../media/rey_pll_kvco_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 12: Ring-oscillator frequency versus control voltage VDD\_ROSC over nine process and temperature corners, simulated on the extracted layout. The slope at the typical corner is 1.01 GHz/V, which is $K_{osc}$; the spread is a factor of eleven at 1.2 V, narrowing to under three at 1.5 V</sub>
+<sub>Figure 13: Ring-oscillator frequency versus control voltage. Left: the typical corner, schematic and extracted layout. Right: the extracted layout in five process corners at 27 C, each with its own trim code</sub>
 
-Two things in that plot are worth more than the slope.
+The black line is the oscillator with the capacitance of the wires, and the dashed line is without. The wires take almost half of the speed: the fastest frequency is 680 MHz with them, and 1190 MHz without. At 512 MHz all the corners are on the steep part of the curve.
 
-The first is the spread. A ring oscillator has nothing setting its
-frequency except how fast its own inverters switch, so process and
-temperature move it by a factor of eleven at the bottom of the control
-range. Every corner does cross the 256 MHz the loop needs, but the
-slow-cold one only at about 1.44 V, near the top of what the control
-node can deliver. The usable tuning range is not the width of the
-control range, it is whatever is left above that crossing in the worst
-corner.
+**The $K_{osc}$ in the loop must come from the extracted layout.**
 
-The second is the missing point. At slow-cold and 1.1 V there is no
-measurement, because the oscillator was too slow to produce enough edges
-inside the simulated window and the measurement failed rather than
-returning a plausible wrong number. A failed measurement in the corner
-you were already worried about is information, not an inconvenience —
-and it is a good argument for reading the simulator's errors rather than
-only its plots.
+At 512 MHz the slope is about $-300$ MHz/V in the typical corner.
+
+Look at how far down the black line goes. Close to VDD only the fixed current is left, and the frequency stops at half of the maximum. In a simulation of the schematic the ring gets 53 $\mu$A when $V_{CTRL}$ is at ground, and 23 $\mu$A when it is at VDD. That is less than half the current, so why is the frequency not less than half?
+
+The answer is $V_S$. With less current $V_S$ falls from 1.39 V to 1.19 V, and an inverter with a lower swing needs less charge to switch. The frequency follows $I/V_S$, and not $I$ alone.
+
+The right plot shows why we need the trim codes. With them, all the corners cross 512 MHz with $V_{CTRL}$ between 0.82 V and 0.96 V. That is at 27 C, and temperature moves the crossing too, so there must be room on both sides. The curves are flat close to VDD, and where the curve is flat there is no $K_{osc}$, and no loop.
 -->
 
 ---
@@ -570,7 +579,7 @@ only its plots.
 
 The two blocks compare our reference clock to our feedback clock, and produce an error signal. The gain of the pair is the average current fed into the loop filter per radian of phase error, and it is worth deriving once because the $2\pi$ looks arbitrary until you do.
 
-The phase-frequency detector turns a phase error into a pulse width. If the feedback clock arrives late by a phase $\Delta\phi$, the UP output is high for the fraction $\Delta\phi/2\pi$ of the reference period, because a full period is $2\pi$ of phase. During that pulse the charge pump sources its full current $I_{cp}$, and for the rest of the period it sources nothing. The average current into the filter is therefore
+The phase-frequency detector turns a phase error into a pulse width. If the feedback clock arrives late by a phase $\Delta\phi$, the UP output is high for the fraction $\Delta\phi/2\pi$ of the reference period, because a full period is $2\pi$ of phase. During that pulse the charge pump delivers its full current $I_{cp}$, and for the rest of the period it delivers nothing. The average current into the filter is therefore
 
 $$ \overline{I} = I_{cp}\frac{\Delta\phi}{2\pi} $$
 
@@ -589,16 +598,33 @@ Two things follow that are easy to miss. The gain does not depend on the referen
 
 
 
-![left fit](../media/l08/sunpll_pfd_tikz.pdf)
-
 <!--pan_doc:
-<sub>Figure 13: The phase-frequency detector SUN\_PLL\_PFD: two flip-flops with D tied high, one set by CK\_REF, the other by CK\_FB. The moment both are set the NOR resets the pair, so the surviving pulse width is the arrival-time difference — phase error becomes pulse width</sub>
+
+In the phase-frequency detector below, follow what happens when CK\_REF comes before CK\_FB. UP goes high at the edge of CK\_REF, and DN goes high at the edge of CK\_FB. Then both are high, and both are reset.
+
 -->
 
-![right fit](../media/l08/sunpll_cp_tikz.pdf)
+![left fit](../media/l08/reypll_pfd_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 14: The charge pump SUN\_PLL\_CP, driven by the phase-frequency detector through CP\_UP\_N and CP\_DOWN. V\_BN sets I\_cp, the switch pair steers it into or out of V\_LPF, M7 parks V\_LPF at AVDD in power-down, and the KICK switch grabs the filter's zero node to start the loop. The mirror devices are stacked pairs in silicon, drawn single here</sub>
+<sub>Figure 14: The phase-frequency detector REY\_PLL\_PFD. Two flip-flops with D high, one clocked by CK\_REF and the other by CK\_FB. When both outputs are high the two are reset, and the pulse width that is left is the time between the edges</sub>
+
+The flip-flop must not leave reset while its clock is high. The boxes marked "hold" keep each flip-flop in reset until its clock is low again.
+
+The charge pump turns the pulses into charge. UP means that the oscillator is too slow, so UP must lower $V_{CTRL}$. In most text books you'll find it the other way around.
+
+-->
+
+![right fit](../media/l08/reypll_cp_tikz.pdf)
+
+<!--pan_doc:
+<sub>Figure 15: The charge pump REY\_PLL\_CP. UP sinks current from $V_{CTRL}$, DN sources it. Three small transistors that park $V_{CTRL}$ when the loop is off, and help it at power up, are not drawn</sub>
+
+The bias $V_{BP}$ comes from the oscillator, and the charge pump makes about 1.4 $\mu$A from it. A chip that needs more current in the oscillator also gets more current in the charge pump.
+
+Look at where the switches are. They are at the supplies, and the current sources are next to $V_{CTRL}$. A current source then stands between each switch and $V_{CTRL}$, and keeps most of the charge from the switch away from the filter.
+
+The two extra transistors to the left are switches that are always on. A current mirror copies best when both sides look the same, so the side with the diode has the same switches as the side that is switched.
 -->
 
 ---
@@ -614,7 +640,11 @@ before you explore on your own.
 
 If you're really interested in PLLs, you should buy [Design of CMOS Phase-Locked Loops](https://www.amazon.com/Design-CMOS-Phase-Locked-Loops-Architecture/dp/1108494544) by Behzad Razavi. 
 
-The loop filter has a unity gain buffer. My oscillator draws current, while the VLPF node is high impedance, so I can't draw current from the loop filter without changing the filter transfer function. 
+The filter connects to VDD, and not to ground. The control device is a PMOS with its source close to VDD, so when VDD moves, the gate should move with it.
+
+There are eight equal unit cells in the filter, each with four resistors under a capacitor. The resistors of six cells are in series, and make $R$. The resistors of the other two are not used, since a larger $R$ moves the crossing of the loop gain closer to the second pole. Seven of the capacitors are $C_1$, and the last one is split between $C_1$ and $C_2$.
+
+$C_2$ is 0.33 pF, and the capacitor we draw is only 0.15 pF of that. The rest is the gates of the oscillator, the wires, and the resistor. Some of $C_2$ is always there, whether you draw it or not.
 
 -->
 
@@ -625,10 +655,10 @@ $$ K_{lp}H_{lp}(s) = \frac{1}{s(C_1 + C_2)}\frac{1 + s R C_1}{1 +
 sR\frac{C_1C_2}{C_1 + C_2}}$$
 
 
-![right fit](../media/l08/sunpll_lpf_tikz.pdf)
+![right fit](../media/l08/reypll_lpf_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 15: The loop filter SUN\_PLL\_LPF on VLPF, followed by the buffer SUN\_PLL\_BUF that drives the oscillator supply VDD\_ROSC. C1 is 22 unit capacitors, C2 is 3, so the zero sits where the equations above put it</sub>
+<sub>Figure 16: The loop filter REY\_PLL\_LPF. $R$ is 24 units in series, about 360 k$\Omega$. In the layout $C_1$ is 3.9 pF and $C_2$ is 0.33 pF</sub>
 -->
 
 ---
@@ -645,10 +675,10 @@ The divider is modelled as
 $$ K_{div} = \frac{1}{N}$$
 
 
-![right fit](../media/l08/sunpll_divn_tikz.pdf)
+![right fit](../media/l08/reypll_divn_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 16: The feedback divider SUN\_PLL\_DIVN: five flip-flops wired as toggles, each clocking the next, dividing CK by 32 to make CK\_FB</sub>
+<sub>Figure 17: The feedback divider REY\_PLL\_DIVN: six flip-flops wired as toggles, each clocking the next, dividing CK by 64 to make CK\_FB</sub>
 -->
 
 
@@ -675,15 +705,15 @@ $$ L(s) = \frac{ K_{osc} K_{pd} K_{lp} H_{lp}(s) }{N s} $$
 
 I've made a python model of the loop, you can find it at
 -->
-[sun\_pll\_sky130nm/jupyter/pll](https://github.com/wulffern/sun_pll_sky130nm/blob/main/jupyter/pll.ipynb) - [interactive](https://wulffern.github.io/aic2027/assets/examples/pll.html)
+[aic2027/ex/rey\_pll\_loop.py](https://github.com/wulffern/aic2027/blob/main/ex/rey_pll_loop.py)
 
 <!--pan_doc:
 
-In the jupyter notebook below you can find some more information on the phase/frequency detector, and charge pump.
+There is also a model of another PLL, SUN\_PLL, that you can play with in the browser, and a jupyter notebook with more on the phase/frequency detector and the charge pump.
 
 -->
 
-[sun\_pll\_sky130nm/jupyter/pfd](https://github.com/wulffern/sun_pll_sky130nm/blob/main/jupyter/pfd.ipynb)
+[SUN\_PLL interactive](https://wulffern.github.io/aic2027/assets/examples/pll.html) - [sun\_pll\_sky130nm/jupyter/pfd](https://github.com/wulffern/sun_pll_sky130nm/blob/main/jupyter/pfd.ipynb)
 
 
 ---
@@ -696,84 +726,68 @@ We can see that the loop gain at low frequency is large, and proportional to $1/
 
 The closed loop transfer function $\phi_{div}/\phi_{in}$ shows us that the divided phase at low frequency is the same as the input phase. Since the phase is the same, and the frequency must be the same, then we know that the output clock will be N times reference frequency.
 
-Which $K_{osc}$ went into that plot matters more than it looks. The schematic simulation gave 1.6 GHz/V; the extracted layout gives 1.01 GHz/V, and the difference is parasitic capacitance in the ring that simply does not exist until the oscillator is laid out. A third of the gain disappears, and since the loop gain is proportional to $K_{osc}$, the crossover moves from 0.53 MHz down to 0.39 MHz and the phase margin from 45 degrees to 39.
+The loop gain crosses 0 dB at 0.31 MHz with 58 degrees of phase margin. In the worst corner it is 48 degrees.
 
-Six degrees is not a catastrophe, and that is rather the point: it is the sort of erosion that is easy to spend twice over without noticing. Extract early, and design the loop with the number the silicon will actually have rather than the one the schematic promised.
+Look at where the phase has its maximum. It is between the zero of the filter at 0.11 MHz, and the second pole at 1.4 MHz, and the loop gain crosses 0 dB close to it. The loop gain is proportional to $I_{cp}$, so it is the small pump current that keeps the crossing there. More current moves the crossing up in frequency, past the maximum, and the phase margin gets smaller.
 
-It is also worth checking this plot against the assumption we made when we drew the linear model at all. The loop gain crosses 0 dB at 0.39 MHz, and the reference frequency is $256\ \text{MHz}/32 = 8$ MHz, so the loop bandwidth is about a twentieth of the reference. That clears the "one tenth of the reference" rule, which means the model is entitled to be believed. If it had not cleared it, the phase margin the plot reports would be a number about a model that does not describe the circuit — and that is a far worse situation than a poor phase margin, because it looks fine.
+The $I_{cp}$ in the loop gain is 1.2 $\mu$A, although the charge pump gives 1.4 $\mu$A when it is on. Close to lock the pulses are short, and each pulse must first charge the nodes between the transistors before any current gets to the filter.
+
+Check the plot against the assumption we made for the linear model. The reference frequency is 8 MHz, and the loop gain crosses 0 dB at less than a twentieth of that.
+
+A PLL with a poor phase margin can still lock in a transient simulation. **A PLL that locks is not the same as a PLL that is stable enough.** That is what the calculation is for.
 
 -->
 
-![fit](../media/pll_tikz.pdf)
+![fit](../media/rey_pll_loop_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 17: Magnitude and phase of the loop gain and the closed-loop transfer function from input phase to divider phase, using the oscillator gain measured on the extracted layout. The loop crosses 0 dB at 0.39 MHz with 39 degrees of phase margin</sub>
+<sub>Figure 18: Magnitude and phase of the loop gain, with the values from the extracted layout. The dashed line marks where the loop gain crosses 0 dB</sub>
 -->
 
 ---
 
 <!--pan_doc:
 
-The top testbench for the PLL is [tran.spi](https://github.com/wulffern/sun_pll_sky130nm/blob/main/sim/SUN_PLL/tran.spi).
+The top testbench for the PLL is [tran.spi](https://github.com/wulffern/rey_pll_sky130a/blob/main/sim/REY_PLL/tran.spi).
 
-I power up the PLL and wait for the output clock to settle. The frequency is measured the way a counter would measure it: find every rising edge of CK and take the reciprocal of the interval between consecutive edges. See [freq.py](https://github.com/wulffern/sun_pll_sky130nm/blob/main/sim/SUN_PLL/freq.py).
-
+I power up the PLL and wait for the output clock to settle. In the plot below, compare the first 3 microseconds to what comes after.
 
 -->
 
-![fit](../media/sun_pll_lay_typ_tikz.pdf)
+![fit](../media/rey_pll_lock_tikz.pdf)
 
 <!--pan_doc:
-<sub>Figure 18: Simulated PLL output frequency from power-up, on the extracted layout at the typical corner. The grey trace is the frequency of each individual cycle and the black one a 200 cycle average; the loop overshoots to about 500 MHz, undershoots past the target, and settles at 256.1 MHz around 12 microseconds</sub>
+<sub>Figure 19: Simulated control voltage and output frequency from power-up, on the extracted layout at the typical corner. It is within 0.5 % of 512 MHz after 6 microseconds</sub>
 
-Three things in that plot are worth pausing on.
+The control voltage starts at VDD, where the oscillator is slowest. The phase detector sees that the oscillator is too slow, and the charge pump pulls $V_{CTRL}$ down with a pulse every reference period. The steps are large, since 1.4 $\mu$A in 360 k$\Omega$ is 0.5 V.
 
-The loop starts at the top of the oscillator's range and has to be
-dragged down, so the first microsecond is not feedback at all, it is the
-control node charging. Then the loop takes over, overshoots past the
-target, and rings once before settling. That single undershoot is the
-second order response the phase margin describes; 39 degrees is what one
-visible ring looks like.
+For the first 3 microseconds the frequency goes up and down. The frequency is wrong, so the phase error grows, and the pulses get longer. When the phase error passes a full period the phase detector starts from zero again, and the pulses are short. That is a cycle slip, and you can count four of them in the plot.
 
-The grey band does not narrow as the loop settles. That is not the
-simulation failing to converge, and it is not an error the loop could
-correct: the charge pump delivers its correction as a pulse once per
-reference period, so the oscillator is kicked 8 million times a second
-whatever the loop is doing. In a real chip this is the reference spur,
-and it is the reason a PLL's output is never as clean as its reference.
+Then the frequency passes 512 MHz, goes up to 541 MHz, and comes back.
 
-Settling takes about 12 microseconds here, against roughly 8 in earlier
-versions of this design. The loop got slower because the oscillator got
-slower: the extracted layout has a third less gain than the schematic,
-and loop bandwidth is proportional to that gain. Nothing was designed
-differently; the parasitics simply arrived.
--->
+The phase margin tells us something about the end of the plot, but nothing about the cycle slips. The linear model is only valid close to lock.
 
+The control voltage never gets completely quiet. The charge pump delivers a short pulse every reference period, so the oscillator gets a kick 8 million times a second. In the spectrum of the clock you'll find it as a spur 8 MHz away from the carrier. Here it moves $V_{CTRL}$ by 4 mV peak to peak.
 
-<!--pan_doc:
+The PLL locks in all five process corners, at -40 C and 125 C, and at 1.7 V and 1.9 V. The slowest takes 7.3 microseconds, and the largest ripple is 5.2 mV.
 
-You can find the schematics, layout, testbenches, python script etc at [SUN\_PLL\_SKY130NM](https://github.com/wulffern/sun_pll_sky130nm)
+You can find the schematics, layout, testbenches, python script etc at [REY\_PLL\_SKY130A](https://github.com/wulffern/rey_pll_sky130a).
 
-Below are a couple layout images of the finished PLL
+Below is the layout of the PLL. The oscillator is to the left, with the bias at the top, the current mirrors below, and the ring next to them. The loop filter fills the right side, even with a $C_1$ of only 3.9 pF. Look for the eight unit cells, and the one that is split in two. The red lines under the capacitors are the poly resistors.
+
+The ring is small, and it stands alone. The wires between the inverters decide how fast it is, so the inverters are in one column, in an order where no wire is longer than two inverters.
+
+The current mirrors are 32 equal transistors. The ones that belong to the same current are spread out, so that all the currents have the same centre. If the threshold voltage changes from the left side to the right side, then it changes the same for all of them. The transistors at the ends of the columns are dummies, so the ones we use all have the same neighbours.
 
 -->
 
 ---
 
-
-![left fit](../media/sun_pll_layout0.png)
-
-<!--pan_doc:
-<sub>Figure 19: Floorplan of the SUN\_PLL layout; the loop filter capacitor SUN\_PLL\_LPF dominates the area above the PLL blocks</sub>
--->
-
-![right fit](../media/sun_pll_layout1.png)
+![fit](../media/rey_pll_layout.png)
 
 <!--pan_doc:
-<sub>Figure 20: Finished SUN\_PLL layout showing the loop filter capacitor array and the PLL blocks along the bottom</sub>
+<sub>Figure 20: Layout of REY\_PLL, 130 $\mu$m by 96 $\mu$m. Poly is red, diffusion is under it, and the other colours are metal</sub>
 -->
-
-
 
 ---
 
@@ -789,7 +803,8 @@ The one-page version of this chapter:
 - PFD turns phase error into pulse width, the charge pump into charge, the loop filter into a control voltage, the oscillator into frequency, and the divider closes the loop
 - The type-II loop needs its zero: C1 sets the zero with R, C2 cleans the ripple, and the loop bandwidth balances reference noise against VCO noise
 - Inside the bandwidth the PLL follows the reference; outside, the oscillator is on its own - phase noise plots read exactly that way
-- SUN_PLL is the whole story in five schematics: ROSC, PFD, charge pump, loop filter, divider
+- REY_PLL is the whole story in five schematics: ROSC, PFD, charge pump, loop filter, divider
+- The wires take almost half of the speed of the oscillator, so $K_{osc}$ must come from the extracted layout
 
 ---
 
@@ -809,6 +824,8 @@ All-digital PLL and transmitter for mobile phones [@staszewski05]
 
 A 2.9–4.0-GHz Fractional-N Digital PLL With Bang-Bang Phase Detector and 560-fsrms Integrated Jitter at 4.5-mW Power [@tasca11]
 
+Pictures by Carsten, Written by model, Approved by Carsten
+
 -->
 
 
@@ -816,7 +833,7 @@ A 2.9–4.0-GHz Fractional-N Digital PLL With Bang-Bang Phase Detector and 560-f
 
 <!--pan_skip: -->
 
-## [SUN\_PLL\_SKY130NM](https://github.com/wulffern/sun_pll_sky130nm)
+## [REY\_PLL\_SKY130A](https://github.com/wulffern/rey_pll_sky130a)
 
 
 ---
