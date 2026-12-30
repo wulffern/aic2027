@@ -1,0 +1,60 @@
+\input{tikz/fig_header.tex}
+
+% Pipelined oversampling, after Paul (JSSC 1999).
+%
+% (a) A sigma-delta converter. The modulator, SD, is used N times for each
+% output, with the state of its integrators going from one cycle to the
+% next through the loop. The output rate is the clock rate divided by N.
+%
+% (b) The loop is unrolled into a pipeline. N stages do the N cycles. Each
+% stage gets the input sample and the state of the integrators from the
+% stage before, red, and gives a digital value to the decimator, DEC, which is
+% also a pipeline. Each stage works on a new sample in every clock cycle, and
+% the output rate is the clock rate.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctBox}[4]{% x, y, text, colour
+    \draw[#4] (#1,{#2-0.45}) rectangle ({#1+1.3},{#2+0.45});
+    \node[#4] at ({#1+0.65},#2) {#3};
+  }
+
+  % ---- (a) ----
+  \node[anchor=east] at (0,0) {$x$};
+  \draw[->] (0,0) -- (0.7,0);
+  \dctBox{0.7}{0}{SD}{black}
+  \draw[red, ->] (2.0,0) -- (2.4,0) -- (2.4,0.95) -- (0.35,0.95) -- (0.35,0.25) -- (0.7,0.25);
+  \draw[->] (1.35,-0.45) -- (1.35,-1.35);
+  \dctBox{0.7}{-1.8}{DEC}{black}
+  \draw[red, ->] (2.0,-1.8) -- (2.4,-1.8) -- (2.4,-0.95) -- (0.35,-0.95) -- (0.35,-1.6) -- (0.7,-1.6);
+  \draw[->] (1.35,-2.25) -- (1.35,-2.9);
+  \node[anchor=north] at (1.35,-2.9) {$D$ at $f_{clk}/N$};
+  \node[anchor=north] at (1.35,-3.6) {(a) in time};
+
+  % ---- (b) ----
+  \begin{scope}[shift={(4.6,0)}]
+    \node[anchor=east] at (0,0) {$x$};
+    \draw[->] (0,0) -- (0.6,0);
+    \dctBox{0.6}{0}{SD 1}{black}
+    \dctBox{3.0}{0}{SD 2}{black}
+    \dctBox{7.0}{0}{SD $N$}{black}
+    \dctBox{0.6}{-1.8}{DEC 1}{black}
+    \dctBox{3.0}{-1.8}{DEC 2}{black}
+    \dctBox{7.0}{-1.8}{DEC $N$}{black}
+    \foreach \y in {0,-1.8} {
+      \draw[red, ->] (1.9,\y) -- (3.0,\y);
+      \draw[red, ->] (4.3,\y) -- (5.2,\y);
+      \node at (5.65,\y) {$\cdots$};
+      \draw[red, ->] (6.1,\y) -- (7.0,\y);
+    }
+    \foreach \x in {1.25,3.65,7.65} { \draw[->] (\x,-0.45) -- (\x,-1.35); }
+    \draw[->] (7.65,-2.25) -- (7.65,-2.9);
+    \node[anchor=north] at (7.65,-2.9) {$D$ at $f_{clk}$};
+    \node[anchor=north] at (4.4,-3.6) {(b) in a pipeline};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

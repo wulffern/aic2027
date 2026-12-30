@@ -1,0 +1,51 @@
+\input{tikz/fig_header.tex}
+
+% Segmentation, after Schoeff (JSSC 1979). The upper bits select among equal
+% segment currents. All segments below the selected one go to the output,
+% the selected one is divided by a small binary DAC, and the rest go to the
+% dump rail.
+%
+% Drawn for segment 3 selected, red. When the code passes the end of the
+% segment, I_3 moves whole to the output and I_4 takes its place on the
+% divider. The output can only go up, because the current that was being
+% divided is kept and the new one starts from zero.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \draw (-0.8,3.4) -- (12.6,3.4);
+  \draw (12.66,3.4) circle (0.06);
+  \node[anchor=west] at (12.8,3.4) {$I_{out}$};
+  \draw (-0.8,2.7) -- (12.6,2.7);
+  \draw (12.66,2.7) circle (0.06);
+  \node[anchor=west] at (12.8,2.7) {dump};
+  \draw[red] (-0.8,2.0) -- (9.0,2.0);
+
+  \foreach \k in {1,...,5} {
+    \pgfmathsetmacro{\x}{1.7*(\k-1)}
+    \draw (\x,-1.8) to [I] (\x,-0.2);
+    \draw (\x,-1.8) \vground;
+    \node[anchor=west] at (\x+0.35,-1.0) {$I_\k$};
+    \draw (\x,-0.2) -- (\x,1.0);
+  }
+  % 1 and 2 to the output, 3 to the divider, 4 and 5 to the dump rail
+  \foreach \x in {0,1.7} { \draw (\x,1.0) -- (\x,3.4); \fill (\x,3.4) circle (0.075); }
+  \draw[red] (3.4,1.0) -- (3.4,2.0);
+  \fill[red] (3.4,2.0) circle (0.075);
+  \foreach \x in {5.1,6.8} { \draw (\x,1.0) -- (\x,2.7); \fill (\x,2.7) circle (0.075); }
+
+  % The divider
+  \draw[red] (9.0,2.0) -- (9.0,-1.0) -- (9.6,-1.0);
+  \draw (9.6,-1.8) rectangle (11.8,-0.2);
+  \node[align=center] at (10.7,-1.0) {Binary\\divider};
+  \draw[->] (10.7,-2.6) node[anchor=north] {lower bits} -- (10.7,-1.8);
+  \draw (10.2,-0.2) -- (10.2,3.4);
+  \fill (10.2,3.4) circle (0.075);
+  \draw (11.2,-0.2) -- (11.2,2.7);
+  \fill (11.2,2.7) circle (0.075);
+  \node[anchor=north] at (3.4,-2.4) {equal segment currents, selected by the upper bits};
+
+\end{circuitikz}
+\end{document}

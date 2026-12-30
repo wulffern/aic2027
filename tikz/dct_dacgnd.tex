@@ -1,0 +1,61 @@
+\input{tikz/fig_header.tex}
+
+% Cancellation of the ground current of an R-2R ladder, after Guy (JSSC 1982), drawn with one of N equal cell currents I.
+%
+% Each bit directs its cell current to a node of the ladder that gives I_out (left), or to
+% the same node of a second, complementary ladder (right). The two ladders have the same
+% ground node G. The sum of all currents into the cells is N times I, and the sum of the
+% two outputs is one I, so the current from G into the two ladders is (N-1) I for all
+% codes.
+%
+% The bond wire and the board between G and the external ground have the
+% resistance r. A current source of (N-1) I (red) supplies the constant ground
+% current. No current flows through r, and G is at the external ground potential.
+
+\begin{circuitikz}[american, thick, transform shape, scale=0.85]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- the two ladders ----
+  \draw (0,2.4) rectangle (3.4,3.8);
+  \node at (1.7,3.1) {R-2R ladder};
+  \draw (5.8,2.4) rectangle (9.2,3.8);
+  \node[align=center] at (7.5,3.1) {complementary\\R-2R ladder};
+  \draw (0,3.1) -- (-0.8,3.1);
+  \scPort{-0.86,3.1}{east}{$I_{out}$\;}
+  \draw (9.2,3.1) -- (10.0,3.1);
+  \scPort{10.06,3.1}{west}{\;$\overline{I}_{out}$}
+
+  % ---- one of N bit cells ----
+  \draw (4.6,-1.0) \vground;
+  \draw (4.6,0.6) to [I] (4.6,-1.0);
+  \fill (4.6,0.6) circle (0.055);
+  \draw (4.6,0.6) -- (4.15,1.22);
+  \fill (4.1,1.3) circle (0.055);
+  \fill (5.1,1.3) circle (0.055);
+  \draw (4.1,1.3) -- (1.7,1.3);
+  \draw (1.7,1.3) -- (1.7,2.4);
+  \draw (5.1,1.3) -- (7.5,1.3);
+  \draw (7.5,1.3) -- (7.5,2.4);
+  \node[anchor=west] at (5.0,-0.2) {$I$, one of $N$ cells};
+  \node[anchor=east] at (4.0,0.75) {bit};
+
+  % ---- the common ground ----
+  \draw (3.4,3.1) -- (5.8,3.1);
+  \fill (4.6,3.1) circle (0.075);
+  \node[anchor=north] at (4.6,3.0) {G};
+  \draw (4.6,3.1) -- (4.6,4.6);
+  \fill (4.6,4.6) circle (0.075);
+  \draw (4.6,4.6) -- (5.2,4.6) \hresistor{$r$};
+  \draw (6.8,4.6) -- (7.4,4.6) -- (7.4,4.4);
+  \draw (7.4,4.4) \vground;
+  \begin{scope}[red]
+    \draw (4.6,6.4) \vsupply;
+    \draw (4.6,6.4) to [I] (4.6,4.8);
+    \draw (4.6,4.8) -- (4.6,4.6);
+    \node[anchor=east] at (4.2,5.6) {$(N-1)I$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

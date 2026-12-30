@@ -1,0 +1,77 @@
+\input{tikz/fig_header.tex}
+
+% Noise coupling between two sigma-delta modulators, after Lee (JSSC
+% 2008). Both modulators convert the same input U, and the two outputs are
+% averaged. In each modulator the quantizer input is subtracted from the
+% quantizer output, which gives the quantization error Q_1 or Q_2.
+%
+% Each error is delayed by one clock cycle and subtracted at the quantizer
+% input of the other modulator (red). The outputs are
+%   V_1 = U + NTF (Q_1 - z^-1 Q_2)
+%   V_2 = U + NTF (Q_2 - z^-1 Q_1)
+% and the average is U + NTF (1 - z^-1)(Q_1 + Q_2)/2, which is one more order
+% of noise shaping with no additional integrator.
+%
+% The input feedforward path of the paper is not drawn. The red lines cross
+% without a connection.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  \def\yb{-5.6}
+
+  \draw (-1.0,{\yb/2}) node[anchor=east] {$U$} -- (0,{\yb/2});
+  \sfgDot{0}{\yb/2}
+  \draw[->] (0,{\yb/2}) -- (0,0) -- (0.75,0);
+  \draw[->] (0,{\yb/2}) -- (0,\yb) -- (0.75,\yb);
+
+  \foreach \y/\s/\k in {0/1/1, \yb/-1/2} {
+    \sfgSum{1.0}{\y}
+    \draw[->] (1.25,\y) -- (2.0,\y);
+    \draw (2.0,{\y-0.65}) rectangle (3.8,{\y+0.65});
+    \node at (2.9,\y) {$H(z)$};
+    \draw[->] (3.8,\y) -- (4.95,\y);
+    \sfgSum{5.2}{\y}
+    \draw[->] (5.45,\y) -- (6.8,\y);
+    \sfgDot{6.1}{\y}
+    \draw (6.8,{\y-0.65}) rectangle (8.4,{\y+0.65});
+    \node at (7.6,\y) {ADC};
+    \sfgDot{9.2}{\y}
+    \draw[->] (9.2,\y) -- (9.2,{\y+1.3*\s}) -- (1.0,{\y+1.3*\s}) -- (1.0,{\y+0.25*\s});
+    \node[anchor=east] at (0.95,{\y+0.5*\s}) {$-$};
+    \node[anchor=south] at (4.7,{\y+1.3*\s-0.5*(1-\s)*0.05}) {DAC};
+    \node[anchor=south] at (9.9,\y) {$V_\k$};
+    % quantization error
+    \sfgSum{7.6}{\y-1.5*\s}
+    \draw[->] (6.1,\y) -- (6.1,{\y-1.5*\s}) -- (7.35,{\y-1.5*\s});
+    \node[anchor=south] at (7.1,{\y-1.5*\s}) {$-$};
+    \draw[->] (9.2,\y) -- (9.2,{\y-1.5*\s}) -- (7.85,{\y-1.5*\s});
+  }
+
+  % Coupling
+  \begin{scope}[red]
+    \draw[->] (7.6,-1.75) -- (7.6,-2.15) -- (5.2,-3.45) -- (5.2,{\yb+1.8});
+    \draw[->] (7.6,{\yb+1.75}) -- (7.6,{\yb+2.15}) -- (5.2,{\yb+3.45}) -- (5.2,-1.8);
+    \draw (4.6,-1.8) rectangle (5.8,-1.0);
+    \node at (5.2,-1.4) {$z^{-1}$};
+    \draw (4.6,{\yb+1.0}) rectangle (5.8,{\yb+1.8});
+    \node at (5.2,{\yb+1.4}) {$z^{-1}$};
+    \draw[->] (5.2,-1.0) -- (5.2,-0.25);
+    \draw[->] (5.2,{\yb+1.0}) -- (5.2,{\yb+0.25});
+    \node[anchor=east] at (5.15,-0.5) {$-$};
+    \node[anchor=east] at (5.15,{\yb+0.5}) {$-$};
+    \node[anchor=west] at (7.65,-2.1) {$Q_1$};
+    \node[anchor=west] at (7.65,{\yb+2.1}) {$Q_2$};
+  \end{scope}
+
+  \draw[->] (8.4,0) -- (10.8,0) -- (10.8,{\yb/2+0.25});
+  \draw[->] (8.4,\yb) -- (10.8,\yb) -- (10.8,{\yb/2-0.25});
+  \sfgSum{10.8}{\yb/2}
+  \draw[->] (11.05,{\yb/2}) -- (11.6,{\yb/2});
+  \draw (11.6,{\yb/2-0.45}) rectangle (12.5,{\yb/2+0.45});
+  \node at (12.05,{\yb/2}) {$\frac{1}{2}$};
+  \draw[->] (12.5,{\yb/2}) -- (13.2,{\yb/2}) node[anchor=west] {$V$};
+
+\end{tikzpicture}
+\end{document}

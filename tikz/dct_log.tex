@@ -1,0 +1,63 @@
+\input{tikz/fig_header.tex}
+
+% The input of a logarithmic dual slope converter, after Sit (JSSC
+% 2004). The voltage over a diode is the logarithm of its current. In the
+% first phase the reference current runs in the diode and the voltage is
+% stored on C_z. In the second phase the input current runs in the diode, and
+% the transconductor sees the difference, (kT/q) ln(I_in/I_ref). The
+% saturation current of the diode is gone. The transconductor works below
+% threshold, so its linear range is also proportional to temperature, and kT/q goes
+% as well. The output current charges C_int, and from there it is an ordinary dual slope.
+%
+% The diode is red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \draw (0,2.4) \vsupply;
+  \draw[red] (0,2.4) to [D] (0,0.8);
+  \draw (0,0.8) -- (0,-0.4);
+  \fill (0,0.4) circle (0.075);
+  \draw (-1.0,-0.4) -- (1.0,-0.4);
+  \fill (0,-0.4) circle (0.075);
+  \draw (-1.0,-0.4) -- (-1.0,-0.5);
+  \draw (1.0,-0.4) -- (1.0,-0.5);
+  \scSwV{-1.0}{-0.5}{2}
+  \scSwV{1.0}{-0.5}{1}
+  \draw (-1.0,-1.5) to [I] (-1.0,-3.0);
+  \draw (1.0,-1.5) to [I] (1.0,-3.0);
+  \draw (-1.0,-3.0) \vground;
+  \draw (1.0,-3.0) \vground;
+  \node[anchor=east] at (-1.4,-2.25) {$I_{in}$};
+  \node[anchor=west] at (1.4,-2.25) {$I_{ref}$};
+
+  \draw (0,0.4) -- (5.0,0.4) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- (4.0,-0.4);
+  \fill (4.0,-0.4) circle (0.075);
+  \draw (4.0,-0.4) -- (3.4,-0.4) -- (3.4,-0.3);
+  \draw (3.4,0.4) -- (3.4,0.3);
+  \fill (3.4,0.4) circle (0.075);
+  \draw (3.4,0.3) -- (3.4,0.15);
+  \fill (3.4,0.15) circle (0.055);
+  \draw (3.4,0.15) -- (2.95,-0.2);
+  \fill (3.4,-0.25) circle (0.055);
+  \node[anchor=east] at (2.95,-0.1) {\small 1};
+  \draw (4.0,-0.4) -- (4.0,-0.8);
+  \draw (4.0,-2.4) \vcapacitor{};
+  \node[anchor=west] at (4.3,-1.6) {$C_z$};
+  \draw (4.0,-2.4) \vground;
+  \draw[->] (cicOtaS_out) -- (8.6,0);
+  \node[anchor=south] at (7.4,0.05) {$I_{out}$};
+  \fill (8.0,0) circle (0.075);
+  \draw (8.0,0) -- (8.0,-0.8);
+  \draw (8.0,-2.4) \vcapacitor{};
+  \node[anchor=west] at (8.3,-1.6) {$C_{int}$};
+  \draw (8.0,-2.4) \vground;
+  \draw (8.6,-0.65) rectangle (10.9,0.65);
+  \node[align=center] at (9.75,0) {Dual\\slope};
+  \draw[->] (10.9,0) -- (11.7,0) node[anchor=west] {$\ln\dfrac{I_{in}}{I_{ref}}$};
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,74 @@
+\input{tikz/fig_header.tex}
+
+% The step after a rejected MSB in a two bit capacitor array, after Ginsburg (JSSC 2007). To the left is the first decision, with half of
+% the capacitance at V_R. The input was below V_R/2, so the DAC must go down
+% to V_R/4.
+%
+% In the conventional array (top) the MSB capacitor of 2C goes from V_R to ground,
+% and C goes from ground to V_R. The charge on 2C is lost, and C takes new
+% charge from the reference. The energy from the reference is (5/4) C V_R^2.
+% In the split array (bottom) the MSB capacitor is made of two C. One of them
+% goes to ground, and the other stays at V_R. Only one capacitor moves, and the
+% energy is (1/4) C V_R^2. The voltage on the common plate is the same in both.
+% It is written without the sampled input voltage, which is subtracted from it.
+% The capacitors that move are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctToR}[3]{% x, label, colour
+    \draw[#3] (#1,0) \vcapacitor{#2};
+    \draw[#3] (#1,0) -- (#1,-0.35);
+    \draw[#3] (#1,-0.41) circle (0.06);
+    \node[anchor=north, #3] at (#1,-0.42) {$V_R$};
+  }
+  \newcommand{\dctToG}[3]{%
+    \draw[#3] (#1,0) \vcapacitor{#2};
+    \draw[#3] (#1,0) -- (#1,-0.35) \vground;
+  }
+  \newcommand{\dctTop}[3]{% xmin, xmax, value
+    \draw (#1,1.6) -- (#2+0.5,1.6);
+    \fill (#2,1.6) circle (0.075);
+    \scPort{#2+0.56,1.6}{west}{\;#3}
+  }
+
+  % Conventional
+  \begin{scope}[shift={(0,3.8)}]
+    \node[anchor=east] at (-0.6,0.8) {conventional};
+    \dctToR{0}{$2C$}{black}
+    \dctToG{1.3}{$C$}{black}
+    \dctToG{2.6}{$C$}{black}
+    \dctTop{0}{2.6}{$\frac{V_R}{2}$}
+    \fill (1.3,1.6) circle (0.075);
+    \draw[->] (4.6,0.8) -- (7.4,0.8);
+    \node[anchor=south] at (6.0,0.85) {$\frac{5}{4}CV_R^2$};
+    \dctToG{8.6}{$2C$}{red}
+    \dctToR{9.9}{$C$}{red}
+    \dctToG{11.2}{$C$}{black}
+    \dctTop{8.6}{11.2}{$\frac{V_R}{4}$}
+    \fill (9.9,1.6) circle (0.075);
+  \end{scope}
+
+  % Split
+  \node[anchor=east] at (-0.6,0.8) {split};
+  \dctToR{0}{$C$}{black}
+  \dctToR{0.9}{$C$}{black}
+  \dctToG{1.8}{$C$}{black}
+  \dctToG{2.7}{$C$}{black}
+  \dctTop{0}{2.7}{$\frac{V_R}{2}$}
+  \fill (0.9,1.6) circle (0.075);
+  \fill (1.8,1.6) circle (0.075);
+  \draw[->] (4.6,0.8) -- (7.4,0.8);
+  \node[anchor=south] at (6.0,0.85) {$\frac{1}{4}CV_R^2$};
+  \dctToG{8.5}{$C$}{red}
+  \dctToR{9.4}{$C$}{black}
+  \dctToG{10.3}{$C$}{black}
+  \dctToG{11.2}{$C$}{black}
+  \dctTop{8.5}{11.2}{$\frac{V_R}{4}$}
+  \fill (9.4,1.6) circle (0.075);
+  \fill (10.3,1.6) circle (0.075);
+
+\end{circuitikz}
+\end{document}

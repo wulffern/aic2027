@@ -1,0 +1,74 @@
+\input{tikz/fig_header.tex}
+
+% A double-delay resonator with one amplifier, after Salo (JSSC 2002),
+% drawn single ended. The input is sampled on C_s in phase 1, and the charge
+% is integrated in phase 2 on one of two capacitors, C_A or C_B. The two
+% capacitors are used in alternate clock periods. The sample stored on a
+% capacitor is therefore two periods old when the capacitor is used again.
+%
+% Each time a capacitor is used again, its polarity is reversed (red). In the
+% differential circuit this is done by connecting it to the opposite side of the
+% amplifier. The reversal gives the factor -1 in the feedback, and the output is
+%   V_o = -(C_s/C_i) z^-1 / (1 + z^-2) V_i
+% which is a resonator at a quarter of the sample rate.
+%
+% Below: the capacitor and the polarity in four successive clock periods. The
+% resonance frequency is set by the sequence, and not by a ratio of capacitors.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{-0.3,0}{east}{$V_{i}$\;}
+  \draw (-0.24,0) -- (0,0);
+  \scSwH{0}{0}{$\phi_1$}
+  \draw (1.0,0) -- (1.5,0) \hcapacitor{$C_s$};
+  \fill (1.3,0) circle (0.075);
+  \draw (1.3,0) -- (1.3,-0.2);
+  \scSwV{1.3}{-0.2}{$\phi_2$}
+  \draw (1.3,-1.2) -- (1.3,-1.4) \vground;
+  \fill (3.3,0) circle (0.075);
+  \draw (3.1,0) -- (3.6,0);
+  \draw (3.3,0) -- (3.3,-0.2);
+  \scSwV{3.3}{-0.2}{$\phi_1$}
+  \draw (3.3,-1.2) -- (3.3,-1.4) \vground;
+  \scSwH{3.6}{0}{$\phi_2$}
+  \draw (4.6,0) -- (6.8,0) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- ++(0,-0.6) \vground;
+
+  % Two integration capacitors, each with a polarity switch
+  \fill (5.2,0) circle (0.075);
+  \draw (5.2,0) -- (5.2,2.9);
+  \fill (5.2,1.5) circle (0.075);
+  \foreach \y/\l in {1.5/A,2.9/B} {
+    \draw (5.2,\y) -- (5.4,\y);
+    \scSwH{5.4}{\y}{\l}
+    \draw (6.4,\y) -- (6.7,\y);
+    \draw[red] (6.7,{\y-0.4}) rectangle (7.7,{\y+0.4});
+    \node[red] at (7.2,\y) {$\pm 1$};
+    \draw (7.7,\y) \hcapacitor{$C_\l$} -- (10.0,\y);
+  }
+  \draw (10.0,2.9) -- (10.0,-0.4);
+  \fill (10.0,1.5) circle (0.075);
+  \fill (10.0,-0.4) circle (0.075);
+  \draw (cicOtaS_out) -- (10.6,-0.4);
+  \scPort{10.66,-0.4}{west}{\;$V_{o}$}
+
+  % Sequence
+  \begin{scope}[shift={(2.6,-3.4)}]
+    \foreach \k/\l/\s in {0/A/+,1/B/+,2/A/-,3/B/-} {
+      \draw ({1.7*\k},-0.4) rectangle ({1.7*\k+1.7},0.4);
+      \node at ({1.7*\k+0.6},0) {$C_\l$};
+      \node[red] at ({1.7*\k+1.15},0) {$\s$};
+    }
+    \node[anchor=north] at (0.85,-0.45) {$n\vphantom{+1}$};
+    \node[anchor=north] at (2.55,-0.45) {$n+1$};
+    \node[anchor=north] at (4.25,-0.45) {$n+2$};
+    \node[anchor=north] at (5.95,-0.45) {$n+3$};
+    \draw[->] (6.8,0) -- (7.6,0);
+    \node[anchor=west] at (7.6,0) {repeat};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

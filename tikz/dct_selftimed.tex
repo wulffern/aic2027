@@ -1,0 +1,51 @@
+\input{tikz/fig_header.tex}
+
+% Timing of four decisions in a SAR converter, clocked and self timed. Each
+% decision is a block: grey is the DAC settling, blue the comparator deciding.
+% The third decision has a small comparator input and takes long, red.
+%
+% The clocked version gives every decision the time of the slowest one, so most
+% of the cycle is spent waiting. The self timed version starts the next
+% decision as soon as the comparator has decided. The DAC time also shrinks
+% with the bit weight, because the capacitor gets smaller. The durations are
+% drawn to illustrate, they are not from a simulation.
+
+\begin{tikzpicture}[thick]
+
+  \def\h{0.7}
+  \newcommand{\dctBlk}[6]{% x, y, dac time, comparator time, colour, label
+    \fill[gray!35] (#1,#2) rectangle ({#1+#3},{#2+\h});
+    \fill[#5] ({#1+#3},#2) rectangle ({#1+#3+#4},{#2+\h});
+    \draw (#1,#2) rectangle ({#1+#3},{#2+\h});
+    \draw ({#1+#3},#2) rectangle ({#1+#3+#4},{#2+\h});
+    \node[anchor=south] at ({#1+0.5*(#3+#4)},{#2+\h}) {\small #6};
+  }
+
+  % ---- Clocked: every slot is 2.9 wide ----
+  \node[anchor=east] at (-0.2,0.35) {clocked};
+  \dctBlk{0}{0}{1.4}{0.35}{blue!60}{bit 3}
+  \dctBlk{2.9}{0}{1.0}{0.4}{blue!60}{bit 2}
+  \dctBlk{5.8}{0}{0.7}{1.5}{red!80}{bit 1}
+  \dctBlk{8.7}{0}{0.45}{0.4}{blue!60}{bit 0}
+  \foreach \k in {0,...,4} { \draw[dashed, thin] ({2.9*\k},-0.25) -- ({2.9*\k},1.35); }
+  \draw[<->] (0,-0.45) -- (2.9,-0.45) node[midway, below] {worst case};
+
+  % ---- Self timed ----
+  \node[anchor=east] at (-0.2,-2.05) {self-timed};
+  \dctBlk{0}{-2.4}{1.4}{0.35}{blue!60}{bit 3}
+  \dctBlk{1.75}{-2.4}{1.0}{0.4}{blue!60}{bit 2}
+  \dctBlk{3.15}{-2.4}{0.7}{1.5}{red!80}{bit 1}
+  \dctBlk{5.35}{-2.4}{0.45}{0.4}{blue!60}{bit 0}
+  \draw[armygreen, <->] (6.2,-2.05) -- (11.6,-2.05) node[midway, below] {time saved};
+  \draw[dashed, thin] (11.6,-0.25) -- (11.6,-2.4);
+
+  \draw[->] (0,-3.0) -- (12.2,-3.0) node[anchor=west] {$t$};
+
+  % Key, drawn as one more block
+  \fill[gray!35] (2.0,-4.0) rectangle (2.5,-3.6);
+  \node[anchor=west] at (2.55,-3.8) {DAC settles};
+  \fill[blue!60] (5.4,-4.0) rectangle (5.9,-3.6);
+  \node[anchor=west] at (5.95,-3.8) {comparator decides};
+
+\end{tikzpicture}
+\end{document}

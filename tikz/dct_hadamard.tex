@@ -1,0 +1,47 @@
+\input{tikz/fig_header.tex}
+
+% Two sigma-delta modulators in parallel with Hadamard modulation, after King (JSSC 1998). Both channels get the same input x[n] at the full rate.
+% The first multiplies it with the sequence 1, 1, and the second with 1, -1.
+% Each product is converted by a sigma-delta modulator, and lowpass filtered.
+%
+% The filtered output is multiplied with the same sequence, delayed by k
+% samples to match the delay of the filter. When the channels are added, the
+% input samples weighted by the center tap of the filter add up, and the other
+% samples cancel. The input is only delayed, and the quantization noise, which
+% did not pass the first multiplier, is filtered.
+%
+% The multipliers with +1 and -1 are red.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  \draw (-0.6,-1.4) node[anchor=east] {$x[n]$} -- (0.2,-1.4);
+  \sfgDot{0.2}{-1.4}
+  \draw[->] (0.2,-1.4) -- (0.2,0) -- (1.15,0);
+  \draw[->] (0.2,-1.4) -- (0.2,-2.8) -- (1.15,-2.8);
+
+  \foreach \y/\a/\b in {0/{1,\,1}/{1,\,1}, -2.8/{1,\,$-1$}/{1,\,$-1$}} {
+    \begin{scope}[red]
+      \sfgMix{1.4}{\y}
+      \sfgMix{9.6}{\y}
+      \draw[->] (1.4,{\y-0.95}) -- (1.4,{\y-0.25});
+      \draw[->] (9.6,{\y-0.95}) -- (9.6,{\y-0.25});
+      \node[anchor=north] at (1.4,{\y-0.9}) {\a};
+      \node[anchor=north] at (9.6,{\y-0.9}) {\b};
+    \end{scope}
+    \draw[->] (1.65,\y) -- (2.8,\y);
+    \draw (2.8,{\y-0.65}) rectangle (5.0,{\y+0.65});
+    \node[align=center] at (3.9,\y) {$\Sigma\Delta$\\modulator};
+    \draw[->] (5.0,\y) -- (6.2,\y);
+    \draw (6.2,{\y-0.65}) rectangle (8.4,{\y+0.65});
+    \node[align=center] at (7.3,\y) {Lowpass\\filter};
+    \draw[->] (8.4,\y) -- (9.35,\y);
+  }
+  \draw[->] (9.85,0) -- (11.2,0) -- (11.2,-1.15);
+  \draw[->] (9.85,-2.8) -- (11.2,-2.8) -- (11.2,-1.65);
+  \sfgSum{11.2}{-1.4}
+  \draw[->] (11.45,-1.4) -- (12.3,-1.4) node[anchor=west] {$y[n]$};
+
+\end{tikzpicture}
+\end{document}

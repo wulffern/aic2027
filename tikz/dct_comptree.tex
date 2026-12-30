@@ -1,0 +1,70 @@
+\input{tikz/fig_header.tex}
+
+% A binary search made of comparators, after Van der Plas (JSSC
+% 2008), drawn for three bits. There are seven comparators, as in a flash
+% converter, and all are connected to the sampled input. Each has a threshold
+% built in, written in the box. Only the first one gets the clock. When a
+% comparator has decided, its output triggers one of the two comparators to its
+% right: the upper one if the input is above the threshold, the lower one if it
+% is below.
+%
+% The input is 0.3, on a range from -1 to 1. It is above 0, below 1/2 and above
+% 1/4, so the output is 101. The three comparators that are triggered are red.
+% The four gray ones do not switch.
+
+\begin{tikzpicture}[thick]
+
+  \newcommand{\dctCmp}[4]{% x, y, threshold, colour
+    \draw[#4, fill=white] (#1-0.75,#2-0.55) rectangle (#1+0.75,#2+0.55);
+    \node[#4] at (#1,#2) {$> #3$};
+    \draw[gray] (#1-1.25,#2-0.33) -- (#1-0.75,#2-0.33);
+    \fill[gray] (#1-1.25,#2-0.33) circle (0.06);
+  }
+  % Input buses
+  \draw[gray] (-1.25,-0.33) -- (-1.25,4.1);
+  \draw[gray] (2.95,-2.33) -- (2.95,4.1);
+  \draw[gray] (7.15,-3.33) -- (7.15,4.1);
+  \draw[gray] (-2.0,4.1) -- (7.15,4.1);
+  \fill[gray] (-1.25,4.1) circle (0.06);
+  \fill[gray] (2.95,4.1) circle (0.06);
+  \draw[gray] (-2.06,4.1) circle (0.06);
+  \node[anchor=east] at (-2.1,4.1) {$V_{in} = 0.3$};
+
+  % Triggers that are not used
+  \begin{scope}[gray]
+    \draw[->] (0.75,-0.28) -- (1.9,-0.28) -- (1.9,-1.8) -- (3.45,-1.8);
+    \draw[->] (4.95,2.28) -- (6.1,2.28) -- (6.1,3.2) -- (7.65,3.2);
+    \draw[->] (4.95,-1.72) -- (6.1,-1.72) -- (6.1,-0.8) -- (7.65,-0.8);
+    \draw[->] (4.95,-2.28) -- (6.1,-2.28) -- (6.1,-2.8) -- (7.65,-2.8);
+    \foreach \y in {3,-1,-3} {
+      \draw[->] (9.15,\y+0.28) -- (9.9,\y+0.28);
+      \draw[->] (9.15,\y-0.28) -- (9.9,\y-0.28);
+    }
+    \draw[->] (9.15,0.72) -- (9.9,0.72);
+  \end{scope}
+
+  % The active path
+  \begin{scope}[red]
+    \draw[->] (-2.0,0.2) -- (-0.75,0.2);
+    \draw (-2.06,0.2) circle (0.06);
+    \draw[->] (0.75,0.28) -- (1.9,0.28) -- (1.9,2.2) -- (3.45,2.2);
+    \node[anchor=south] at (1.3,0.28) {1};
+    \draw[->] (4.95,1.72) -- (6.1,1.72) -- (6.1,1.2) -- (7.65,1.2);
+    \node[anchor=north] at (5.5,1.72) {0};
+    \draw[->] (9.15,1.28) -- (9.9,1.28);
+    \node[anchor=south] at (9.5,1.28) {1};
+  \end{scope}
+  \node[anchor=east] at (-2.1,0.2) {clock};
+
+  \dctCmp{0}{0}{0}{red}
+  \dctCmp{4.2}{2}{\frac{1}{2}}{red}
+  \dctCmp{4.2}{-2}{-\frac{1}{2}}{gray}
+  \dctCmp{8.4}{3}{\frac{3}{4}}{gray}
+  \dctCmp{8.4}{1}{\frac{1}{4}}{red}
+  \dctCmp{8.4}{-1}{-\frac{1}{4}}{gray}
+  \dctCmp{8.4}{-3}{-\frac{3}{4}}{gray}
+
+  \node[anchor=west] at (10.2,1.0) {$D = 101$};
+
+\end{tikzpicture}
+\end{document}

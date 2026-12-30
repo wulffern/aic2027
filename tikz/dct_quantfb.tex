@@ -1,0 +1,68 @@
+\input{tikz/fig_header.tex}
+
+% Charge balancing, also called quantized feedback, after Landsburg (JSSC
+% 1977). The input is connected to an integrator during the whole
+% measurement. In each clock period a comparator looks at the integrator
+% output, and connects +V_R or -V_R through a second resistor for one period,
+% so that the output moves back towards zero. A counter counts the periods up
+% or down.
+%
+% The waveform is calculated for V_in = 0.3 V_R and equal resistors. The output
+% falls by 1.3 in a period with +V_R, and rises by 0.7 in a period with -V_R.
+% After ten periods there are six up and four down, so the count is 2. The
+% output is then -1.0, which is the charge of one more count. The sum is 3
+% counts in 10 periods, which is 0.3. The original uses a mix of both
+% reference polarities in each group of eight clocks.
+%
+% The reference feedback is red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) -- (1.6,0) \hresistor{$R$} -- (4.4,0) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \draw (3.9,0) -- (3.9,1.6) -- (4.6,1.6) \hcapacitor{$C$} -- (7.0,1.6) -- (7.0,-0.4);
+  \fill (7.0,-0.4) circle (0.075);
+  \draw (cicOtaS_out) -- (7.8,-0.4) \cicOtaSSWP{$+$}{$-$};
+  \node[anchor=south] at (7.35,-0.4) {$V_o$};
+  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \draw[->] (cicOtaS_out) -- (11.0,-0.8);
+  \draw (11.0,-1.5) rectangle (13.2,-0.1);
+  \node[align=center] at (12.1,-0.8) {Up/down\\counter};
+  \draw[->] (12.1,0.6) node[anchor=south] {clock} -- (12.1,-0.1);
+  \draw[->] (13.2,-0.8) -- (13.8,-0.8);
+
+  \begin{scope}[red]
+    \scPort{0,-2.0}{east}{$V_{R}$\;}
+    \draw (0.06,-2.0) -- (0.3,-2.0);
+    \scSwH{0.3}{-2.0}{}
+    \scPort{0,-3.0}{east}{$-V_{R}$\;}
+    \draw (0.06,-3.0) -- (0.3,-3.0);
+    \scSwH{0.3}{-3.0}{}
+    \draw (1.3,-3.0) -- (1.6,-3.0) -- (1.6,-2.0);
+    \draw (1.3,-2.0) -- (1.6,-2.0) \hresistor{$R$} -- (3.9,-2.0) -- (3.9,0);
+    \fill (1.6,-2.0) circle (0.075);
+    \draw[dashed, ->] (10.5,-0.8) -- (10.5,-3.7) -- (0.8,-3.7) -- (0.8,-3.2);
+    \fill (10.5,-0.8) circle (0.075);
+  \end{scope}
+  \fill (3.9,0) circle (0.075);
+
+  % ---- calculated waveform: 1 clock = 1.1, 1 unit = 0.8 ----
+  \begin{scope}[shift={(1.0,-5.2)}, x=1.1cm, y=0.8cm]
+    \draw[->] (0,0) -- (10.7,0) node[anchor=west] {$t$};
+    \draw[->] (0,-1.7) -- (0,0.8) node[anchor=east] {$V_o$};
+    \draw[very thick] (0,0) -- (1,-1.3) -- (2,-0.6) -- (3,0.1) -- (4,-1.2) -- (5,-0.5) -- (6,0.2)
+      -- (7,-1.1) -- (8,-0.4) -- (9,0.3) -- (10,-1.0);
+    \foreach \k in {1,...,10} \draw[thin, gray] (\k,-1.55) -- (\k,0.45);
+    \draw[thin, dashed] (10,-1.0) -- (10.6,-1.0);
+    \draw[<->] (10.45,-1.0) -- (10.45,0);
+    \node[anchor=west] at (10.5,-0.55) {rest};
+    \foreach \k/\s in {1/-1,2/+1,3/+1,4/-1,5/+1,6/+1,7/-1,8/+1,9/+1,10/-1}
+      \node[red] at (\k-0.5,-2.0) {$\s$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

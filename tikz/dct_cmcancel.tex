@@ -1,0 +1,54 @@
+\input{tikz/fig_header.tex}
+
+% A sampling network that removes the common mode of the input, after Cao (JSSC 2007). One of the two summing nodes of the differential integrator is
+% drawn. The other one has the two inputs exchanged. In the sigma-delta modulator the
+% left plates go to the feedback DAC in phi_2, and here they go to ground.
+%
+% Upper branch, black. In phi_1 the capacitor C is connected between V_i+ and the
+% summing node, so the charge C V_i+ goes into the node. In phi_2 the capacitor is
+% discharged.
+% Lower branch, red. In phi_1 the capacitor C samples V_i-, with the right plate at
+% ground. In phi_2 the left plate goes to ground and the right plate to the summing
+% node, so the charge -C V_i- goes into the node.
+%
+% The sum for one period is C (V_i+ - V_i-). A voltage common to the two inputs
+% cancels. The branch with opposite sign is red because it is what removes the common
+% mode.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctCmBranch}[4]{% input name, right plate to ground, right plate to node, y
+    \begin{scope}[shift={(0,#4)}]
+      \scPort{0,0}{east}{#1\;}
+      \draw (0.06,0) -- (0.3,0);
+      \scSwH{0.3}{0}{$\phi_1$}
+      \draw (1.3,0) -- (2.8,0) \hcapacitor{$C$} -- (5.7,0);
+      \fill (2.0,0) circle (0.075);
+      \scSwV{2.0}{0}{$\phi_2$}
+      \draw (2.0,-1.0) \vground;
+      \fill (4.9,0) circle (0.075);
+      \scSwV{4.9}{0}{#2}
+      \draw (4.9,-1.0) \vground;
+      \scSwH{5.7}{0}{#3}
+      \draw (6.7,0) -- (7.3,0);
+    \end{scope}
+  }
+  \dctCmBranch{$V_{i+}$}{$\phi_2$}{$\phi_1$}{0}
+  \begin{scope}[red]
+    \dctCmBranch{$V_{i-}$}{$\phi_1$}{$\phi_2$}{-2.4}
+    \draw (7.3,-2.4) -- (7.3,0);
+  \end{scope}
+  \draw (7.3,0) -- (8.6,0) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \fill (7.3,0) circle (0.075);
+  \draw (8.1,0) -- (8.1,1.5) -- (8.8,1.5) \hcapacitor{$C_F$} -- (11.2,1.5) -- (11.2,-0.4);
+  \fill (8.1,0) circle (0.075);
+  \draw (cicOtaS_out) -- (11.7,-0.4);
+  \fill (11.2,-0.4) circle (0.075);
+  \scPort{11.76,-0.4}{west}{\;$V_{o}$}
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,69 @@
+\input{tikz/fig_header.tex}
+
+% Using every phase of the ring, after the pointer modulator of Hovin
+% (JSSC 1997) and the quantizer of Straayer (JSSC 2008).
+%
+% Each node of the ring gets its own pair of registers and an XOR, which is the
+% one flip-flop converter five times over. The XOR is one for each stage the
+% edge has passed since the last sample, so the sum of the XOR outputs is the
+% number of stage delays in a clock period. The resolution is one inverter
+% delay instead of one period.
+%
+% The pattern to the right shows which XOR outputs are one, sample by sample,
+% for a constant input of three. The edge starts where it stopped last time, so
+% the active elements rotate. Connected directly to the elements of a
+% feedback DAC that is data weighted averaging, with no extra logic.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  % The ring
+  \draw (0,0) \cicInv{A} \cicInv{B} \cicInv{C} \cicInv{D} \cicInv{E};
+  \draw (8.0,0) -- (8.3,0) -- (8.3,1.3) -- (-0.3,1.3) -- (-0.3,0) -- (0,0);
+  \node[anchor=south] at (4.0,1.35) {ring oscillator, speed set by $V_{in}$};
+
+  % A register and XOR column on every node
+  \foreach \k in {1,...,5} {
+    \pgfmathsetmacro{\x}{1.6*\k}
+    \fill (\x,0) circle (0.075);
+    \draw[->] (\x,0) -- (\x,-1.4);
+    \draw[->] (\x,-2.2) -- (\x,-3.2);
+    \fill (\x,-2.6) circle (0.075);
+    \draw[->] (\x,-2.6) -- (\x-0.55,-2.6) -- (\x-0.55,-4.9);
+    \draw[->] (\x,-4.0) -- (\x,-4.9);
+    \draw (\x-0.75,-5.7) rectangle (\x+0.3,-4.9);
+    \node at (\x-0.22,-5.3) {\small XOR};
+    \draw[->] (\x-0.22,-5.7) -- (\x-0.22,-6.5);
+  }
+  \draw (0.7,-2.2) rectangle (8.4,-1.4);
+  \node[anchor=east] at (0.6,-1.8) {Register};
+  \draw (0.7,-4.0) rectangle (8.4,-3.2);
+  \node[anchor=east] at (0.6,-3.6) {Register};
+  \draw[->] (9.2,-1.8) node[anchor=west] {$f_s$} -- (8.4,-1.8);
+  \draw[->] (9.2,-3.6) node[anchor=west] {$f_s$} -- (8.4,-3.6);
+  \draw (0.85,-7.3) rectangle (8.4,-6.5);
+  \node at (4.6,-6.9) {Sum};
+  \draw[->] (8.4,-6.9) -- (9.2,-6.9) node[anchor=west] {$D$};
+
+  % Rotation of the active elements, constant code 3
+  \begin{scope}[shift={(11.4,-1.6)}]
+    \def\s{0.62}
+    \foreach \st [count=\n] in {1,4,2,5,3,1,4} {
+      \foreach \k in {0,1,2} {
+        \pgfmathtruncatemacro{\e}{mod(\st+\k-1,5)}
+        \fill[blue!55] ({\e*\s},{-(\n-1)*\s}) rectangle ({(\e+1)*\s},{-\n*\s});
+      }
+      \pgfmathtruncatemacro{\e}{\st-1}
+      \fill[red!80] ({\e*\s},{-(\n-1)*\s}) rectangle ({(\e+1)*\s},{-\n*\s});
+    }
+    \draw[step=\s, thin] (0,{-7*\s}) grid ({5*\s},0);
+    \draw (0,{-7*\s}) rectangle ({5*\s},0);
+    \node[anchor=south] at ({2.5*\s},0.05) {XOR output};
+    \node[rotate=90, anchor=south] at (-0.1,{-3.5*\s}) {sample};
+    \node[anchor=north] at ({2.5*\s},{-7*\s-0.1}) {$D=3$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

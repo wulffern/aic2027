@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import re
+import unicodedata
 import os
 import click
 from sys import platform
@@ -57,52 +58,78 @@ class Bibtex(dict):
 
 
     def _parse(self,buffer):
+        """One entry: @type{name, key = "value", key = {value}, key = value}
 
-        buffer = buffer.strip("}").strip()
-        key = ""
-        ignore = False
-        collect = False
-        token = ""
-        name = ""
-        for c in buffer:
-            #if(c == '}' and not ignore):
-            #    collect = False
-            if(collect):
-                if(c == "=" and not ignore):
-                    key = token.strip()
-                    token = ""
-                    continue
-                elif(c == "\"" or c == "{" or c == "}"):
-                    ignore = not ignore
-                elif(c == "," and not ignore):
-                    if(key == ""):
-                        name = token.strip()
-                        self[name] = dict()
-                    else:
-                        self[name][key] = token.replace("\"","").replace("{","").replace("}","").strip()
-                        pass
-                    token = ""
-                    key = ""
-                    continue
+        A comma or an = only ends a token outside quotes and braces, so a
+        title can have both.
+        """
+        m = re.search(r'^\s*@[^\s{]+\{',buffer)
+        if(not m):
+            if(buffer.strip()):
+                print(buffer)
+            return
 
-            if(re.search(r'^\s*\@[^{]+{',token) and not ignore):
-                collect = True
-                token = ""
-                name = ""
-                key = ""
+        tokens = [""]
+        depth = 0
+        quote = False
+        escaped = False
+        for c in buffer[m.end():]:
+            if(escaped):
+                escaped = False
+            elif(c == "\\"):
+                escaped = True
+            elif(c == "{"):
+                depth += 1
+            elif(c == "}"):
+                if(depth == 0):
+                    break
+                depth -= 1
+            elif(c == "\"" and depth == 0):
+                quote = not quote
+            elif(c == "," and depth == 0 and not quote):
+                tokens.append("")
+                continue
+            tokens[-1] += c
 
-            token += c
+        name = tokens[0].strip()
+        self[name] = dict()
+        for t in tokens[1:]:
+            key,eq,value = t.partition("=")
+            if(eq):
+                key = key.strip().lower()
+                if(key in ("url","doi")):
+                    self[name][key] = re.sub(r'[{}"\\\\\s]',"",value)
+                else:
+                    self[name][key] = self._clean(value)
 
+    ACCENTS = {"'":"\u0301","`":"\u0300","^":"\u0302","\"":"\u0308","~":"\u0303",
+               "=":"\u0304",".":"\u0307","u":"\u0306","v":"\u030c","H":"\u030b",
+               "c":"\u0327","k":"\u0328","r":"\u030a"}
+    LETTERS = {"o":"ø","O":"Ø","l":"ł","L":"Ł","ss":"ß","ae":"æ","AE":"Æ","aa":"å","AA":"Å","i":"ı"}
 
+    def _clean(self,value):
+        """Remove the delimiters and the case braces, and turn TeX accents
+        into letters. Maths between dollar signs is left as it is, without
+        the braces around it.
+        """
+        value = value.strip()
+        if(len(value) > 1 and value[0] + value[-1] in ("\"\"","{}")):
+            value = value[1:-1]
 
-        if(name == ""):
-            print(buffer)
-        else:
-            self[name][key] = token.replace("\"","").replace("{","").replace("}","").strip()
+        def accent(m):
+            letter = {"\\i":"i","\\j":"j"}.get(m.group(2),m.group(2))
+            return unicodedata.normalize("NFC",letter + self.ACCENTS[m.group(1)])
 
-        #print("\ndata = ",name, data, "\n\n")
-
-
+        parts = re.split(r'(?<!\\)(\$[^$]*\$)',value)
+        for i in range(0,len(parts),2):
+            p = parts[i]
+            p = re.sub(r'\\([\'`^"~=.])\s*\{?(\\[ij]|[A-Za-z])\}?',accent,p)
+            p = re.sub(r'\\([uvHckr])(?:\s+|\{)([A-Za-z])\}?',accent,p)
+            p = re.sub(r'\\(ss|ae|AE|aa|AA|o|O|l|L|i)(?![A-Za-z])\s*(?:\{\})?',lambda m: self.LETTERS[m.group(1)],p)
+            p = re.sub(r'\\([&%#_$])',r'\1',p)
+            p = p.replace("\\LaTeX","LaTeX")
+            parts[i] = p.replace("{","").replace("}","").replace("~"," ")
+        return re.sub(r'\s+'," ","".join(parts)).strip()
 
     def _read(self):
 
@@ -163,24 +190,60 @@ class Bibtex(dict):
         return f"[^{nr}]"
 
 
+    def authors(self,key):
+        """All the authors, First Last, with commas and one and."""
+        names = list()
+        for n in re.split(r'\s+and\s+',self[key].get("author","")):
+            #- "First Last", "Last, First" or "Last, Jr., First"
+            p = [x.strip() for x in n.split(",")]
+            if(len(p) == 3):
+                p = [p[0] + ", " + p[1],p[2]]
+            names.append(" ".join(reversed(p[:2])))
+        names = [n for n in names if n]
+        if(len(names) > 1):
+            return ", ".join(names[:-1]) + " and " + names[-1]
+        return "".join(names)
+
+    def venue(self,key):
+        """Journal or conference, with volume and number."""
+        item = self[key]
+        name = ""
+        for field in ("journal","booktitle","school","publisher","howpublished"):
+            if(item.get(field)):
+                name = item[field]
+                break
+        #- IEEE Xplore writes "Solid-State Circuits, IEEE Journal of"
+        m = re.search(r'^(.*), (IEEE (?:Journal|Transactions|J\.)(?: of| on)?)$',name)
+        if(m):
+            name = m.group(2) + " " + m.group(1)
+        if(name and "journal" in item):
+            if(item.get("volume")):
+                name += ", vol. " + item["volume"]
+            if(item.get("number")):
+                name += ", no. " + item["number"]
+        return name
+
     def toMarkdownRef(self):
 
         ss = ""
         for key in self.referenced:
             item = self[key]
 
-            ss += "[^" + str(item["cite_nr"]) + "]: "
+            parts = list()
+            if(item.get("author")):
+                parts.append(self.authors(key))
+            if(item.get("title")):
+                parts.append("_" + item["title"] + "_")
+            if(self.venue(key)):
+                parts.append(self.venue(key))
+            if(item.get("year")):
+                parts.append(item["year"])
 
-            if("author" in item):
-                ss += item["author"] + ","
-            if("title" in item):
-                ss += " _" + item["title"] + "_ "
-            if("year" in item):
-                ss += " " + item["year"] + " "
+            ss += "[^" + str(item["cite_nr"]) + "]: " + ", ".join(parts)
             if("url" in item):
-                ss += "<" + item["url"] + ">"
+                ss += " <" + item["url"] + ">"
             if("doi" in item):
-                ss += "<https://doi.org/" + item["doi"] + ">"
+                ss += " <https://doi.org/" + item["doi"] + ">"
 
             ss += "\n"
 
@@ -869,9 +932,17 @@ def latex(filename,root,no_append):
         ai_written = "Claude" in (re.search(
             r"<!--pan_author:\s*(.+?)\s*-->", fi.read()) or ["", ""])[1]
 
+    #- The contents in the margin has to fit on one page. A chapter with many
+    #  headings lists the sections only, in a smaller size.
+    with open(filename) as fi:
+        long_toc = len(re.findall(r"^##? |^#\[fit\]", fi.read(), re.M)) > 60
+
     chapter_text = (r"\setchapterstyle{kao}" + "\n"
-        + r"\setchapterpreamble[u]{\margintoc}" + "\n"
+        + (r"\setchapterpreamble[u]{{\def\small{\footnotesize\mdseries}\margintoc}}"
+           if long_toc else r"\setchapterpreamble[u]{\margintoc}") + "\n"
+        + (r"\setcounter{margintocdepth}{\sectiontocdepth}" + "\n" if long_toc else "")
         + r"\chapter{" + title + "}" + kw_index + "\n"
+        + (r"\setcounter{margintocdepth}{\subsectiontocdepth}" + "\n" if long_toc else "")
         + r"\input{" + foname_fixed + "}" + "\n\n")
     if ai_written:
         chapter_text = ("\\begin{aicontent}\n" + chapter_text

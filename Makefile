@@ -41,6 +41,7 @@ FILES = l00_jayn \
 	l10_lpradio \
 	lx_energysrc \
 	l11_aver \
+	lx_converter_techniques \
 	lp_project_report \
 	lr0_layout \
 	l13_thoughts \

@@ -1,0 +1,54 @@
+\input{tikz/fig_header.tex}
+
+% The converter in each pixel of the image sensor of Kleinfelder (JSSC
+% 2001), with two of the 352 x 288 pixels. One voltage ramp and one Gray code
+% counter, red, are shared by all pixels.
+%
+% Each pixel, a dashed frame, has a comparator and a memory of eight bits. The
+% ramp goes to the inverting input of the comparator, and the pixel voltage
+% V_1 or V_2 to the other input. The counter value is on the data lines of all
+% memories. When the ramp passes the voltage of a pixel, the output of that
+% comparator changes, and the memory keeps the counter value of that moment.
+% All pixels are converted with one ramp.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctPix}[2]{% x shift, index
+    \begin{scope}[shift={(#1,0)}]
+      \draw[gray, dashed, thin] (-0.9,-1.4) rectangle (3.9,1.2);
+      \draw (0.3,-0.8) -- (0.3,0.8) -- (1.6,0) -- cycle;
+      \node[anchor=west] at (0.28,0.4) {$-$};
+      \node[anchor=west] at (0.28,-0.4) {$+$};
+      \draw[red] (-0.4,2.0) -- (-0.4,0.4) -- (0.3,0.4);
+      \fill[red] (-0.4,2.0) circle (0.075);
+      \draw (0.0,-0.4) -- (0.3,-0.4);
+      \node[anchor=east] at (0.0,-0.4) {$V_{#2}$};
+      \draw (1.6,0) -- (2.2,0);
+      \draw (2.2,-0.6) rectangle (3.6,0.6);
+      \node[align=center] at (2.9,0) {8-bit\\memory};
+      \draw[red] (2.9,-0.6) -- (2.9,-2.2);
+      \fill[red] (2.9,-2.2) circle (0.075);
+      \draw (2.8,-1.85) -- (3.0,-1.65);
+      \node[anchor=west] at (3.0,-1.75) {\small 8};
+    \end{scope}
+  }
+  \dctPix{0}{1}
+  \dctPix{5.4}{2}
+  \node at (9.9,0) {$\cdots$};
+
+  % Shared ramp and counter
+  \begin{scope}[red]
+    \draw (-3.4,1.4) rectangle (-1.8,2.6);
+    \draw (-3.1,1.7) -- (-2.2,2.3) -- (-2.2,1.7);
+    \draw (-1.8,2.0) -- (10.3,2.0);
+    \draw (-3.4,-2.8) rectangle (-1.8,-1.6);
+    \node[align=center] at (-2.6,-2.2) {Gray\\counter};
+    \draw (-1.8,-2.2) -- (10.3,-2.2);
+  \end{scope}
+  \node[anchor=south, red] at (-2.6,2.6) {ramp};
+
+\end{circuitikz}
+\end{document}

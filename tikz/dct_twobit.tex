@@ -1,0 +1,56 @@
+\input{tikz/fig_header.tex}
+
+% A search that finds two bits in each step, after Cao (JSSC 2009),
+% drawn for six bits. Three capacitor arrays and three comparators test three
+% levels at the same time. The input is 39.4 LSB, blue. The three tested
+% levels in each step are red, with the decision of each comparator to the
+% right of the level.
+%
+% In the first step the range is 0 to 64 and the levels are 16, 32 and 48. Two
+% comparators answer one, so the input is between 32 and 48. The next panel is
+% that range, enlarged by four, with levels at 36, 40 and 44. The last is 36 to
+% 40, with levels at 37, 38 and 39. The bits are 10, 01 and 11, so the code is
+% 39 after three steps. A binary search needs six.
+
+\begin{tikzpicture}[thick]
+
+  \def\H{4.8}
+  % x, bottom of the range, distance between levels, input (0..1), title
+  \newcommand{\dctPan}[5]{%
+    \draw (#1,0) rectangle (#1+2.4,\H);
+    \draw[blue, very thick] (#1,{#4*\H}) -- (#1+2.4,{#4*\H});
+    \foreach \j in {1,2,3} {
+      \pgfmathtruncatemacro{\v}{#2+\j*#3}
+      \draw[red] (#1,{\j*\H/4}) -- (#1+2.4,{\j*\H/4});
+      \node[anchor=east, red] at (#1-0.05,{\j*\H/4}) {\v};
+    }
+    \pgfmathtruncatemacro{\v}{#2+4*#3}
+    \node[anchor=north east] at (#1-0.02,0.05) {#2};
+    \node[anchor=south east] at (#1-0.02,\H-0.05) {\v};
+    \node[anchor=south] at (#1+1.2,\H+0.05) {#5};
+  }
+  % The chosen interval grows into the next panel
+  \fill[gray!25] (0,\H/2) rectangle (2.4,3*\H/4);
+  \fill[gray!25] (5.4,\H/4) rectangle (7.8,\H/2);
+  \fill[gray!25] (10.8,3*\H/4) rectangle (13.2,\H);
+  \draw[gray, dashed] (2.4,\H/2) -- (5.4,0);
+  \draw[gray, dashed] (2.4,3*\H/4) -- (5.4,\H);
+  \draw[gray, dashed] (7.8,\H/4) -- (10.8,0);
+  \draw[gray, dashed] (7.8,\H/2) -- (10.8,\H);
+
+  \dctPan{0}{0}{16}{0.615625}{step 1}
+  \dctPan{5.4}{32}{4}{0.4625}{step 2}
+  \dctPan{10.8}{36}{1}{0.85}{step 3}
+
+  % Decisions, bottom level first
+  \foreach \x/\a/\b/\c/\t in {0/1/1/0/10,5.4/1/0/0/01,10.8/1/1/1/11} {
+    \node[anchor=south east, red] at (\x+2.4,\H/4) {\small \a};
+    \node[anchor=south east, red] at (\x+2.4,\H/2) {\small \b};
+    \node[anchor=south east, red] at (\x+2.4,3*\H/4) {\small \c};
+    \node[anchor=north] at (\x+1.2,-0.1) {bits \t};
+  }
+  \node[anchor=west, blue] at (13.3,{0.85*\H}) {$V_{in}$};
+  \node[anchor=west] at (13.3,-0.38) {$D = 39$};
+
+\end{tikzpicture}
+\end{document}

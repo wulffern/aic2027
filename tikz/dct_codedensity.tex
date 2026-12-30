@@ -1,0 +1,98 @@
+\input{tikz/fig_header.tex}
+
+% The code density test, as in Doernberg (JSSC 1984), calculated for an
+% ADC with five bits.
+%
+% Top: the number of times each code is seen, when a sine wave with an
+% amplitude 2 % above full-scale is sampled 262144 times at random phases. The
+% blue line is the expected number for an ideal ADC. It is highest at the ends,
+% because a sine wave is slow at the peaks. The gray bars are the simulated
+% ADC. It has random errors with a standard deviation of 0.06 LSB, code 11 is
+% 0.5 LSB too wide and code 12 is 0.5 LSB too narrow. The two are red.
+%
+% Bottom: the count divided by the expected count, minus one. This is the
+% differential nonlinearity in LSB. The end codes are not used.
+%
+% The data was calculated in python with a fixed random seed.
+
+\begin{tikzpicture}[thick]
+
+\begin{groupplot}[
+  group style={group size=1 by 2, vertical sep=0.6cm},
+  scale only axis,
+  grid=both,
+  grid style={gray!22, very thin},
+  tick align=outside,
+  tick label style={font=\small},
+  label style={font=\small},
+  xmin=-1, xmax=32
+]
+\nextgroupplot[width=10.5cm, height=2.9cm, ylabel={Count / 1000}, ymin=0, ymax=40, ytick={0,20,40}, xticklabels={}, clip=true]
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(-0.5,0) (-0.5,34.017) (0.5,34.017) (0.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(0.5,0) (0.5,9.649) (1.5,9.649) (1.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(1.5,0) (1.5,9.740) (2.5,9.740) (2.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(2.5,0) (2.5,7.638) (3.5,7.638) (3.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(3.5,0) (3.5,7.091) (4.5,7.091) (4.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(4.5,0) (4.5,6.555) (5.5,6.555) (5.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(5.5,0) (5.5,5.657) (6.5,5.657) (6.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(6.5,0) (6.5,5.970) (7.5,5.970) (7.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(7.5,0) (7.5,5.610) (8.5,5.610) (8.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(8.5,0) (8.5,6.825) (9.5,6.825) (9.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(9.5,0) (9.5,5.524) (10.5,5.524) (10.5,0)} \closedcycle;
+\addplot[draw=red, fill=red!60, thin] coordinates {(10.5,0) (10.5,8.077) (11.5,8.077) (11.5,0)} \closedcycle;
+\addplot[draw=red, fill=red!60, thin] coordinates {(11.5,0) (11.5,2.616) (12.5,2.616) (12.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(12.5,0) (12.5,4.944) (13.5,4.944) (13.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(13.5,0) (13.5,4.878) (14.5,4.878) (14.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(14.5,0) (14.5,5.003) (15.5,5.003) (15.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(15.5,0) (15.5,5.222) (16.5,5.222) (16.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(16.5,0) (16.5,4.878) (17.5,4.878) (17.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(17.5,0) (17.5,5.490) (18.5,5.490) (18.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(18.5,0) (18.5,5.118) (19.5,5.118) (19.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(19.5,0) (19.5,5.449) (20.5,5.449) (20.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(20.5,0) (20.5,5.945) (21.5,5.945) (21.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(21.5,0) (21.5,5.825) (22.5,5.825) (22.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(22.5,0) (22.5,5.727) (23.5,5.727) (23.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(23.5,0) (23.5,5.767) (24.5,5.767) (24.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(24.5,0) (24.5,6.363) (25.5,6.363) (25.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(25.5,0) (25.5,7.399) (26.5,7.399) (26.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(26.5,0) (26.5,7.176) (27.5,7.176) (27.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(27.5,0) (27.5,8.025) (28.5,8.025) (28.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(28.5,0) (28.5,9.668) (29.5,9.668) (29.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(29.5,0) (29.5,10.584) (30.5,10.584) (30.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(30.5,0) (30.5,33.714) (31.5,33.714) (31.5,0)} \closedcycle;
+\addplot[blue, very thick, mark=none] coordinates {(-0.5,33.791) (0.5,33.791) (0.5,11.246) (1.5,11.246) (1.5,9.134) (2.5,9.134) (2.5,7.969) (3.5,7.969) (3.5,7.215) (4.5,7.215) (4.5,6.684) (5.5,6.684) (5.5,6.292) (6.5,6.292) (6.5,5.992) (7.5,5.992) (7.5,5.759) (8.5,5.759) (8.5,5.576) (9.5,5.576) (9.5,5.432) (10.5,5.432) (10.5,5.320) (11.5,5.320) (11.5,5.236) (12.5,5.236) (12.5,5.175) (13.5,5.175) (13.5,5.135) (14.5,5.135) (14.5,5.116) (15.5,5.116) (15.5,5.116) (16.5,5.116) (16.5,5.135) (17.5,5.135) (17.5,5.175) (18.5,5.175) (18.5,5.236) (19.5,5.236) (19.5,5.320) (20.5,5.320) (20.5,5.432) (21.5,5.432) (21.5,5.576) (22.5,5.576) (22.5,5.759) (23.5,5.759) (23.5,5.992) (24.5,5.992) (24.5,6.292) (25.5,6.292) (25.5,6.684) (26.5,6.684) (26.5,7.215) (27.5,7.215) (27.5,7.969) (28.5,7.969) (28.5,9.134) (29.5,9.134) (29.5,11.246) (30.5,11.246) (30.5,33.791) (31.5,33.791)};
+\nextgroupplot[width=10.5cm, height=1.9cm, ylabel={DNL [LSB]}, xlabel={Output code}, ymin=-0.75, ymax=0.75, ytick={-0.5,0,0.5}]
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(0.5,0) (0.5,-0.142) (1.5,-0.142) (1.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(1.5,0) (1.5,0.066) (2.5,0.066) (2.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(2.5,0) (2.5,-0.041) (3.5,-0.041) (3.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(3.5,0) (3.5,-0.017) (4.5,-0.017) (4.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(4.5,0) (4.5,-0.019) (5.5,-0.019) (5.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(5.5,0) (5.5,-0.101) (6.5,-0.101) (6.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(6.5,0) (6.5,-0.004) (7.5,-0.004) (7.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(7.5,0) (7.5,-0.026) (8.5,-0.026) (8.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(8.5,0) (8.5,0.224) (9.5,0.224) (9.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(9.5,0) (9.5,0.017) (10.5,0.017) (10.5,0)} \closedcycle;
+\addplot[draw=red, fill=red!60, thin] coordinates {(10.5,0) (10.5,0.518) (11.5,0.518) (11.5,0)} \closedcycle;
+\addplot[draw=red, fill=red!60, thin] coordinates {(11.5,0) (11.5,-0.500) (12.5,-0.500) (12.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(12.5,0) (12.5,-0.045) (13.5,-0.045) (13.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(13.5,0) (13.5,-0.050) (14.5,-0.050) (14.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(14.5,0) (14.5,-0.022) (15.5,-0.022) (15.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(15.5,0) (15.5,0.021) (16.5,0.021) (16.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(16.5,0) (16.5,-0.050) (17.5,-0.050) (17.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(17.5,0) (17.5,0.061) (18.5,0.061) (18.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(18.5,0) (18.5,-0.022) (19.5,-0.022) (19.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(19.5,0) (19.5,0.024) (20.5,0.024) (20.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(20.5,0) (20.5,0.094) (21.5,0.094) (21.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(21.5,0) (21.5,0.045) (22.5,0.045) (22.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(22.5,0) (22.5,-0.006) (23.5,-0.006) (23.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(23.5,0) (23.5,-0.038) (24.5,-0.038) (24.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(24.5,0) (24.5,0.011) (25.5,0.011) (25.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(25.5,0) (25.5,0.107) (26.5,0.107) (26.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(26.5,0) (26.5,-0.005) (27.5,-0.005) (27.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(27.5,0) (27.5,0.007) (28.5,0.007) (28.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(28.5,0) (28.5,0.059) (29.5,0.059) (29.5,0)} \closedcycle;
+\addplot[draw=gray, fill=gray!30, thin] coordinates {(29.5,0) (29.5,-0.059) (30.5,-0.059) (30.5,0)} \closedcycle;
+\end{groupplot}
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,43 @@
+\input{tikz/fig_header.tex}
+
+% The ring amplifier of Hershberg (JSSC 2012), reduced to its idea.
+% Three inverters in a row, which would oscillate in feedback. The second
+% stage is split in two, and an offset is stored in each path, up in one and
+% down in the other. Near the settled value the PMOS gate is therefore held
+% high and the NMOS gate held low, both output devices drop out of strong
+% inversion, and the output pole moves down until the loop is stable.
+%
+% The two offsets are red. The feedback capacitors and the auto-zero of the
+% first inverter are left out.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) -- (0.4,0) \cicInv{I1} -- (2.6,0);
+  \fill (2.6,0) circle (0.075);
+
+  % Upper path, to the PMOS
+  \draw (2.6,0) -- (2.6,1.6) -- (3.0,1.6);
+  \draw[red] (3.0,1.6) \hcapacitor{$-V_{OS}$};
+  \draw (4.6,1.6) -- (4.9,1.6) \cicInv{I2} -- (6.9,1.6);
+  % Lower path, to the NMOS
+  \draw (2.6,0) -- (2.6,-1.6) -- (3.0,-1.6);
+  \draw[red] (3.0,-1.6) \hcapacitor{$+V_{OS}$};
+  \draw (4.6,-1.6) -- (4.9,-1.6) \cicInv{I3} -- (6.9,-1.6);
+
+  % Output stage
+  \draw (8.2,-2.4) \vground to [Tnmos, n=MN] (8.2,-0.8);
+  \draw (8.2,-0.8) -- (8.2,0.8);
+  \draw (8.2,0.8) to [Tpmos, n=MP] (8.2,2.4);
+  \draw (8.2,2.4) \vsupply;
+  \draw (6.9,1.6) -- (MP.gate);
+  \draw (6.9,-1.6) -- (MN.gate);
+  \fill (8.2,0) circle (0.075);
+  \draw (8.2,0) -- (9.2,0);
+  \scPort{9.26,0}{west}{\;$V_{o}$}
+
+\end{circuitikz}
+\end{document}

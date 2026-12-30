@@ -1,0 +1,41 @@
+\input{tikz/fig_header.tex}
+
+% Input feedforward in a second order sigma-delta modulator. The input also
+% goes straight to the quantizer. If the output already contains the input,
+% then the difference at the first summing node contains only
+% quantization noise, and the integrators do not process the signal. Their swing gets small, and
+% their distortion acts on noise. The multi-bit ADC must now add the input itself.
+%
+% The extra path is red.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  \draw[->] (-1.4,0) node[anchor=east] {$V_{in}$} -- (0.75,0);
+  \sfgDot{-0.4}{0}
+  \sfgSum{1.0}{0}
+  \draw[->] (1.25,0) -- (2.4,0) node[midway, above] {noise};
+  \draw (2.4,-0.65) rectangle (4.4,0.65);
+  \node at (3.4,0) {$\dfrac{z^{-1}}{1-z^{-1}}$};
+  \draw[->] (4.4,0) -- (5.6,0);
+  \sfgDot{5.0}{0}
+  \draw (5.6,-0.65) rectangle (7.6,0.65);
+  \node at (6.6,0) {$\dfrac{z^{-1}}{1-z^{-1}}$};
+  \draw[->] (7.6,0) -- (8.75,0);
+  \sfgSum{9.0}{0}
+  \draw[->] (9.25,0) -- (10.2,0);
+  \draw (10.2,-0.65) rectangle (11.8,0.65);
+  \node at (11.0,0) {ADC};
+  \draw[->] (11.8,0) -- (13.6,0) node[anchor=west] {$D$};
+  \sfgDot{12.7}{0}
+  \draw[->] (5.0,0) -- (5.0,1.2) -- (8.7,1.2) node[midway, above] {2} -- (8.85,0.22);
+  \draw[red, ->] (-0.4,0) -- (-0.4,2.4) -- (9.0,2.4) node[midway, above] {input feedforward} -- (9.0,0.25);
+  \draw[->] (12.7,0) -- (12.7,-1.8) -- (7.6,-1.8);
+  \draw (5.6,-2.4) rectangle (7.6,-1.2);
+  \node at (6.6,-1.8) {DAC};
+  \draw[->] (5.6,-1.8) -- (1.0,-1.8) -- (1.0,-0.25);
+  \node[anchor=west] at (1.05,-0.5) {$-$};
+
+\end{tikzpicture}
+\end{document}

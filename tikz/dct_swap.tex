@@ -1,0 +1,57 @@
+\input{tikz/fig_header.tex}
+
+% The original dynamic element matching stage of van de Plassche (JSSC 1976).
+% A current 2I is split in two halves that are not quite equal, I + dI and
+% I - dI. The switches exchange them between the two outputs every half clock
+% period. Each output then carries I on average with a ripple of dI, and the
+% ripple is at the clock frequency, where it can be filtered.
+%
+% What is left is the product of two errors, the mismatch dI/I and the error
+% dt/t in the duty cycle of the clock.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  \draw (2.5,-1.0) to [I] (2.5,-2.6);
+  \draw (2.5,-2.6) \vground;
+  \node[anchor=west] at (2.9,-1.8) {$2I$};
+  \draw (1.2,-1.0) rectangle (3.8,0.0);
+  \node at (2.5,-0.5) {divide by 2};
+  \draw (1.7,0.0) -- (1.7,1.2);
+  \draw (3.3,0.0) -- (3.3,1.2);
+  \node[anchor=east] at (1.6,0.6) {$I + \Delta I$};
+  \node[anchor=west] at (3.4,0.6) {$I - \Delta I$};
+  \draw[red] (1.2,1.2) rectangle (3.8,2.6);
+  \draw[red] (1.7,1.2) -- (1.7,2.6);
+  \draw[red] (3.3,1.2) -- (3.3,2.6);
+  \draw[red, dashed] (1.7,1.2) -- (3.3,2.6);
+  \draw[red, dashed] (3.3,1.2) -- (1.7,2.6);
+  \draw[red, ->] (0.2,1.9) node[anchor=east] {clock} -- (1.2,1.9);
+  \draw (1.7,2.6) -- (1.7,3.4);
+  \draw (3.3,2.6) -- (3.3,3.4);
+  \draw (1.7,3.46) circle (0.06);
+  \draw (3.3,3.46) circle (0.06);
+  \node[anchor=south] at (1.7,3.5) {$I_1$};
+  \node[anchor=south] at (3.3,3.5) {$I_2$};
+
+  % Waveforms
+  \begin{scope}[shift={(8.0,0)}]
+    \draw[->] (0,2.0) -- (6.0,2.0) node[anchor=west] {$t$};
+    \node[anchor=east] at (-0.1,2.9) {$I_1$};
+    \draw[very thick] (0,3.2) \foreach \k in {0,1,2} {
+      -- ({1.8*\k+0.9},3.2) -- ({1.8*\k+0.9},2.6) -- ({1.8*\k+1.8},2.6) -- ({1.8*\k+1.8},3.2)
+    };
+    \draw[dashed, thin] (0,2.9) -- (5.8,2.9);
+    \draw[->] (0,-0.6) -- (6.0,-0.6) node[anchor=west] {$t$};
+    \node[anchor=east] at (-0.1,0.3) {$I_2$};
+    \draw[very thick] (0,0.0) \foreach \k in {0,1,2} {
+      -- ({1.8*\k+0.9},0.0) -- ({1.8*\k+0.9},0.6) -- ({1.8*\k+1.8},0.6) -- ({1.8*\k+1.8},0.0)
+    };
+    \draw[dashed, thin] (0,0.3) -- (5.8,0.3);
+    \node[anchor=north] at (3.0,-1.1) {the average is $I$ in both};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

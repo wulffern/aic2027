@@ -1,0 +1,43 @@
+\input{tikz/fig_header.tex}
+
+% Switched-RC sampling into an integrator, after Ahn (JSSC 2005).
+%
+% In phase 1 the resistor R charges C_1 to the input, with the right plate at
+% ground. In phase 2 the NMOS pulls the node between R and C_1 to ground, and
+% the charge on C_1 moves to C_2. No switch in the circuit has to pass the
+% input signal: the resistor took the place of the floating one. The price is
+% that R never disconnects, so a fraction of the input leaks through in phase
+% 2.
+%
+% The resistor is red, it is the technique.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) -- (0.4,0);
+  \draw[red] (0.4,0) \hresistor{$R$};
+  \draw (2.0,0) -- (2.8,0) \hcapacitor{$C_1$} -- (5.0,0);
+
+  \draw (2.4,0) -- (2.4,-0.4);
+  \fill (2.4,0) circle (0.075);
+  \draw (2.4,-2.0) \vground to [Tnmos, n=MS] (2.4,-0.4);
+  \draw (MS.gate) \portIn{$\phi_2$};
+
+  \fill (4.8,0) circle (0.075);
+  \draw (4.8,0) -- (4.8,-0.4);
+  \scSwV{4.8}{-0.4}{$\phi_1$}
+  \draw (4.8,-1.4) \vground;
+  \scSwH{5.0}{0}{$\phi_2$}
+  \draw (6.0,0) -- (7.0,0) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \draw (6.5,0) -- (6.5,1.6) -- (7.1,1.6) \hcapacitor{$C_2$} -- (9.6,1.6) -- (9.6,-0.4);
+  \fill (6.5,0) circle (0.075);
+  \draw (cicOtaS_out) -- (10.1,-0.4);
+  \fill (9.6,-0.4) circle (0.075);
+  \scPort{10.16,-0.4}{west}{\;$V_o$}
+
+\end{circuitikz}
+\end{document}

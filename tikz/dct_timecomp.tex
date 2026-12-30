@@ -1,0 +1,88 @@
+\input{tikz/fig_header.tex}
+
+% A comparator that compares two times, after Agnes (ISSCC 2008). Each
+% side has a capacitor that is charged to the supply while phi is low. When phi
+% goes high, a transistor with a source resistor discharges it with a current set
+% by the gate voltage. An inverter follows, and its output changes when the
+% capacitor voltage passes the inverter threshold. The higher input voltage
+% gives the larger current and the earlier edge. A flip-flop clocked by the
+% reference side stores which edge came first. The switch that stops the
+% discharge current while the capacitor is charged is not drawn.
+%
+% To the right are the two capacitor voltages and the two inverter outputs. The
+% input side is red and the reference side is black. The slopes are calculated
+% for resistor voltages of 0.20 V and 0.15 V, so the times T_1 and T_2 have the
+% ratio 3 to 4.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % The input side
+  \begin{scope}[red]
+    \draw (0,0) \vground;
+    \draw (0,0) \vresistor{$R$};
+    \draw (0,1.6) to [Tnmos, n=MA] (0,3.2);
+    \draw (0,3.2) -- (0,3.9);
+    \draw (MA.gate) -- (-1.2,2.4);
+    \draw (-1.26,2.4) circle (0.06);
+    \node[anchor=east] at (-1.3,2.4) {$V_{in}$};
+    \scSwV{0}{4.9}{$\overline{\phi}$}
+    \draw (0,4.9) \vsupply;
+    \draw (0,3.5) -- (-2.0,3.5);
+    \fill (0,3.5) circle (0.075);
+    \draw (-3.0,3.5) -- (-2.0,3.5);
+    \draw (-3.0,1.9) \vcapacitor{$C$};
+    \draw (-3.0,1.9) \vground;
+    \draw (0,3.5) -- (0.5,3.5) \cicInv{IA};
+  \end{scope}
+  % The reference side
+  \draw (6.6,0) \vground;
+  \draw (6.6,0) \vresistor{$R$};
+  \draw (6.6,1.6) to [Tnmos, n=MB, mirror] (6.6,3.2);
+  \draw (6.6,3.2) -- (6.6,3.9);
+  \draw (MB.gate) -- (7.8,2.4);
+  \draw (7.86,2.4) circle (0.06);
+  \node[anchor=west] at (7.9,2.4) {$V_{B}$};
+  \scSwV{6.6}{4.9}{$\overline{\phi}$}
+  \draw (6.6,4.9) \vsupply;
+  \draw (6.6,3.5) -- (9.4,3.5);
+  \fill (6.6,3.5) circle (0.075);
+  \draw (9.4,1.9) \vcapacitor{$C$};
+  \draw (9.4,1.9) \vground;
+  \draw (6.6,3.5) -- (6.1,3.5) \cicInvM{IB};
+
+  % The flip-flop
+  \draw (2.5,2.2) rectangle (4.1,4.0);
+  \node[anchor=west] at (2.5,3.5) {D};
+  \draw (4.1,3.68) -- (3.85,3.5) -- (4.1,3.32);
+  \draw (IA_out) -- (2.5,3.5);
+  \draw (IB_out) -- (4.1,3.5);
+  \node[anchor=south] at (3.3,2.2) {Q};
+  \draw (3.3,2.2) -- (3.3,1.5);
+  \draw (3.3,1.44) circle (0.06);
+  \node[anchor=north] at (3.3,1.4) {$V_{in} > V_B$};
+
+  % Waveforms
+  \begin{scope}[shift={(12.2,0)}]
+    \draw[->] (0,2.6) -- (4.9,2.6) node[anchor=west] {$t$};
+    \draw (0,2.6) -- (0,5.2);
+    \node[anchor=east] at (0,4.9) {$V_{DD}$};
+    \draw[gray, dashed] (0,3.7) -- (4.6,3.7);
+    \node[anchor=east] at (0,3.7) {$V_{th}$};
+    \draw[red] (0,4.9) -- (0.4,4.9) -- (3.85,2.6);
+    \draw (0.4,4.9) -- (4.6,2.8);
+    \draw[gray, dotted] (0.4,4.9) -- (0.4,-0.2);
+    \draw[gray, dotted] (2.2,3.7) -- (2.2,1.2);
+    \draw[gray, dotted] (2.8,3.7) -- (2.8,0);
+    \draw[red] (0,1.2) -- (2.2,1.2) -- (2.2,1.9) -- (4.6,1.9);
+    \draw (0,0.1) -- (2.8,0.1) -- (2.8,0.8) -- (4.6,0.8);
+    \node[anchor=east, red] at (0,1.5) {in};
+    \node[anchor=east] at (0,0.4) {ref};
+    \draw[<->, red] (0.4,1.45) -- (2.2,1.45) node[midway, above=-1pt] {$T_1$};
+    \draw[<->] (0.4,0.35) -- (2.8,0.35) node[midway, above=-1pt] {$T_2$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

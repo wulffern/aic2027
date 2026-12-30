@@ -1,0 +1,74 @@
+\input{tikz/fig_header.tex}
+
+% Why counting oscillator edges is sigma-delta modulation, in three steps.
+% After Hovin (JSSC 1997).
+%
+% (a) The first order modulator: integrate the difference between input and
+% output, then quantize.
+% (b) The same input-output behaviour with no feedback. Integrate the input,
+% quantize, and take the difference between this sample and the last. The
+% output was already quantized, so it can be moved through the quantizer.
+% The integrator in (b) saturates, because nothing pulls it back.
+% (c) The phase of an oscillator is the integral of its frequency, and phase
+% wraps instead of saturating. Replace the integrator with a VCO and count
+% its edges.
+%
+% The integrator is red in all three.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  % ---- (a) ----
+  \node[anchor=east] at (-1.6,0) {(a)};
+  \draw[->] (-0.6,0) node[anchor=east] {$x$} -- (0.75,0);
+  \sfgSum{1.0}{0}
+  \draw[->] (1.25,0) -- (2.4,0);
+  \begin{scope}[red] \sfgBox{3.4}{0}{$\dfrac{z^{-1}}{1-z^{-1}}$} \end{scope}
+  \draw[->] (4.4,0) -- (5.8,0);
+  \sfgBox{6.8}{0}{Quantize}
+  \draw[->] (7.8,0) -- (12.4,0) node[anchor=west] {$y$};
+  \sfgDot{8.6}{0}
+  \draw[->] (8.6,0) -- (8.6,-1.2) -- (1.0,-1.2) -- (1.0,-0.25);
+  \node[anchor=west] at (1.05,-0.5) {$-$};
+
+  % ---- (b) ----
+  \begin{scope}[shift={(0,-2.9)}]
+    \node[anchor=east] at (-1.6,0) {(b)};
+    \draw[->] (-0.6,0) node[anchor=east] {$x$} -- (2.4,0);
+    \begin{scope}[red] \sfgBox{3.4}{0}{$\dfrac{z^{-1}}{1-z^{-1}}$} \end{scope}
+    \draw[->] (4.4,0) -- (5.8,0);
+    \sfgBox{6.8}{0}{Quantize}
+    \draw[->] (7.8,0) -- (11.05,0);
+    \sfgDot{8.6}{0}
+    \draw[->] (8.6,0) -- (8.6,-1.2) -- (9.2,-1.2);
+    \draw (9.2,-1.65) rectangle (10.4,-0.75);
+    \node at (9.8,-1.2) {$z^{-1}$};
+    \draw[->] (10.4,-1.2) -- (11.3,-1.2) -- (11.3,-0.25);
+    \sfgSum{11.3}{0}
+    \node[anchor=west] at (11.35,-0.5) {$-$};
+    \draw[->] (11.55,0) -- (12.4,0) node[anchor=west] {$y$};
+  \end{scope}
+
+  % ---- (c) ----
+  \begin{scope}[shift={(0,-5.9)}]
+    \node[anchor=east] at (-1.6,0) {(c)};
+    \draw[->] (-0.6,0) node[anchor=east] {$V_{in}$} -- (2.4,0);
+    \begin{scope}[red] \sfgBox{3.4}{0}{VCO} \end{scope}
+    \draw[->] (4.4,0) -- (5.8,0);
+    \node[align=center] at (6.8,0) {Count\\edges};
+    \draw (5.8,-0.65) rectangle (7.8,0.65);
+    \draw[->] (6.8,1.15) node[anchor=west] {$f_s$} -- (6.8,0.65);
+    \draw[->] (7.8,0) -- (11.05,0);
+    \sfgDot{8.6}{0}
+    \draw[->] (8.6,0) -- (8.6,-1.2) -- (9.2,-1.2);
+    \draw (9.2,-1.65) rectangle (10.4,-0.75);
+    \node at (9.8,-1.2) {$z^{-1}$};
+    \draw[->] (10.4,-1.2) -- (11.3,-1.2) -- (11.3,-0.25);
+    \sfgSum{11.3}{0}
+    \node[anchor=west] at (11.35,-0.5) {$-$};
+    \draw[->] (11.55,0) -- (12.4,0) node[anchor=west] {$y$};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

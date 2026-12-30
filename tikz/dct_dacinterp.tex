@@ -1,0 +1,64 @@
+\input{tikz/fig_header.tex}
+
+% The interpolating DAC of Pelgrom (JSSC 1988) for seven bits, with the
+% code 1011010, which is 90. The upper three bits are 5 and the lower four are 10.
+%
+% Top: two switched capacitor integrators in cascade. Each clock pulse to A adds
+% V_ref (scaled) to V_A. Each clock pulse to B adds V_A/16 to V_o.
+%
+% Bottom: V_A (blue) and V_o (red) against the clock cycle, in LSB, calculated from
+% the number of pulses. A gets 5 pulses, and V_A is 80. B gets 16 - 10 = 6 pulses,
+% each adds 80/16 = 5. A gets one more pulse, and V_A is 96. B gets 10 pulses, each
+% adds 96/16 = 6. The result is 6 x 5 + 10 x 6 = 90. The number of pulses to B is
+% 16 for all codes, so the offset of B adds the same error to all codes. The dashed
+% lines are the two voltages that V_o is interpolated between.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  % ---- block diagram ----
+  \draw (0.6,4.5) circle (0.06);
+  \node[anchor=east] at (0.5,4.5) {$V_{ref}$};
+  \draw (0.66,4.5) -- (2.4,4.5);
+  \draw (2.4,4.05) rectangle (4.8,4.95);
+  \node at (3.6,4.5) {integrator A};
+  \draw (4.8,4.5) -- (7.0,4.5);
+  \node[anchor=south, blue] at (5.9,4.5) {$V_A$};
+  \draw (7.0,4.05) rectangle (9.4,4.95);
+  \node at (8.2,4.5) {integrator B};
+  \draw (9.4,4.5) -- (10.9,4.5);
+  \draw (10.96,4.5) circle (0.06);
+  \node[anchor=west, red] at (11.05,4.5) {$V_o$};
+
+  % ---- waveforms: 0.5 cm per clock, 0.03 cm per LSB ----
+  \draw[->] (0,0) -- (0,3.4) node[anchor=west] {LSB};
+  \draw[->] (0,0) -- (11.7,0) node[anchor=west] {$t$};
+  \foreach \v in {80,96} {
+    \draw[gray, thin, dashed] (0,{0.03*\v}) -- (11.4,{0.03*\v});
+    \node[anchor=east] at (-0.05,{0.03*\v}) {\small \v};
+  }
+  \node[anchor=west, red] at (11.45,2.7) {\small 90};
+  \draw[blue] (0,0)
+    \foreach \n in {1,...,5} { -- ({0.5*\n-0.25},{0.48*(\n-1)}) -- ({0.5*\n-0.25},{0.48*\n}) }
+    -- ({0.5*11.5},2.4) -- ({0.5*11.5},2.88) -- (11.4,2.88);
+  \draw[red, very thick] (0,0) -- ({0.5*5.5},0)
+    \foreach \n in {1,...,6} { -- ({0.5*(4.5+\n)},{0.15*(\n-1)}) -- ({0.5*(4.5+\n)},{0.15*\n}) }
+    \foreach \n in {1,...,10} { -- ({0.5*(11.5+\n)},{0.9+0.18*(\n-1)}) -- ({0.5*(11.5+\n)},{0.9+0.18*\n}) }
+    -- (11.4,2.7);
+
+  % ---- pulses ----
+  \newcommand{\dctP}[2]{\fill ({0.5*(#1)-0.12},#2) rectangle ({0.5*(#1)+0.02},{#2+0.35});}
+  \foreach \n in {1,...,5,12} { \dctP{\n-0.3}{-0.95} }
+  \foreach \n in {6,...,11,13,14,15,16,17,18,19,20,21,22} { \dctP{\n-0.3}{-1.65} }
+  \draw (0,-0.95) -- (11.4,-0.95);
+  \draw (0,-1.65) -- (11.4,-1.65);
+  \node[anchor=east] at (-0.1,-0.8) {A};
+  \node[anchor=east] at (-0.1,-1.5) {B};
+  \node[anchor=north] at (1.25,-0.95) {\small 5};
+  \node[anchor=north] at (5.75,-0.95) {\small 1};
+  \node[anchor=north] at (4.1,-1.7) {\small $16-10$};
+  \node[anchor=north] at (8.6,-1.7) {\small 10};
+
+\end{tikzpicture}
+\end{document}

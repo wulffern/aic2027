@@ -1,0 +1,54 @@
+\input{tikz/fig_header.tex}
+
+% Truncation error shaping and cancellation, after Yu (JSSC
+% 2005), drawn for a loop with one integrator. The ADC has many levels and the
+% feedback DAC has few. A digital sigma-delta modulator with noise transfer
+% function (1-z^-1) and no signal delay reduces the word length in front of
+% the DAC. It adds the truncation error (1-z^-1) E_T to the feedback.
+%
+% The analog integrator turns this into -z^-1 E_T at the input of the ADC.
+% E_T is the result of a logic operation, so its digital value is known. It
+% goes through the digital copy of the same transfer function, z^-1, and is
+% added to the output of the ADC. The output is
+%   Y = z^-1 X + (1-z^-1) E_Q
+% where E_Q is the quantization error of the ADC with many levels.
+%
+% The path of the truncation error in digital is red.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  \draw[->] (0,0) node[anchor=east] {$X$} -- (0.75,0);
+  \sfgSum{1.0}{0}
+  \draw[->] (1.25,0) -- (2.2,0);
+  \draw (2.2,-0.65) rectangle (4.4,0.65);
+  \node at (3.3,0) {$\dfrac{z^{-1}}{1-z^{-1}}$};
+  \draw[->] (4.4,0) -- (5.4,0);
+  \draw (5.4,-0.65) rectangle (7.0,0.65);
+  \node at (6.2,0) {ADC};
+  \draw[->] (7.0,0) -- (8.75,0) node[midway, above] {\small many levels};
+  \sfgSum{9.0}{0}
+  \draw[->] (9.25,0) -- (12.0,0) node[anchor=west] {$Y$};
+  \sfgDot{11.2}{0}
+
+  % Feedback with few levels
+  \draw[->] (11.2,0) -- (11.2,-3.2) -- (10.2,-3.2);
+  \draw (7.8,-3.85) rectangle (10.2,-2.55);
+  \node[align=center] at (9.0,-3.2) {Digital $\Sigma\Delta$\\$1-z^{-1}$};
+  \draw[->] (7.8,-3.2) -- (5.0,-3.2) node[midway, above] {\small few levels};
+  \draw (3.4,-3.85) rectangle (5.0,-2.55);
+  \node at (4.2,-3.2) {DAC};
+  \draw[->] (3.4,-3.2) -- (1.0,-3.2) -- (1.0,-0.25);
+  \node[anchor=west] at (1.05,-0.5) {$-$};
+
+  % Cancellation
+  \begin{scope}[red]
+    \draw[->] (9.0,-2.55) -- (9.0,-1.8) node[midway, right] {$E_T$};
+    \draw (8.3,-1.8) rectangle (9.7,-0.9);
+    \node at (9.0,-1.35) {$z^{-1}$};
+    \draw[->] (9.0,-0.9) -- (9.0,-0.25);
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,50 @@
+\input{tikz/fig_header.tex}
+
+% Correlated level shifting, after Gregoire (JSSC 2008). The input was
+% sampled on C_1 and C_2 in an earlier phase that is not drawn.
+%
+% (a) Estimate. The amplifier drives the load the ordinary way, and C_CLS is
+% connected from the output to ground, so it stores the estimate. With a poor
+% amplifier the estimate is wrong by about 1/T, where T is the loop gain.
+% (b) Level shift. C_CLS moves into series with the amplifier output. The
+% stored estimate now supplies the output voltage, and the amplifier only
+% supplies what was missing. Its own output returns close to mid supply, where
+% the gain is highest, and the remaining error is about 1/T^2.
+%
+% C_CLS is red, it is the only addition to the circuit.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctAmp}{%
+    \draw (0,0) -- (0,-0.4) \vground;
+    \draw (0,0) -- (0.4,0) \hcapacitor{$C_1$} -- (3.0,0) \cicOtaSSWP{$-$}{$+$};
+    \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+    \draw (2.5,0) -- (2.5,1.6) -- (3.6,1.6) \hcapacitor{$C_2$} -- (8.0,1.6) -- (8.0,-0.4);
+    \fill (2.5,0) circle (0.075);
+    \fill (8.0,-0.4) circle (0.075);
+    \draw (8.0,-0.4) -- (8.7,-0.4);
+    \draw (8.0,-2.0) \vcapacitor{$C_L$};
+    \draw (8.0,-2.0) \vground;
+  }
+  \dctAmp
+  \draw (cicOtaS_out) -- (8.0,-0.4);
+  \draw[red] (6.5,-2.0) \vcapacitor{};
+  \node[red, anchor=east] at (6.3,-1.2) {$C_{CLS}$};
+  \draw[red] (6.5,-2.0) \vground;
+  \fill (6.5,-0.4) circle (0.075);
+  \scPort{8.76,-0.4}{west}{\;$\hat{V}_o$}
+  \node[anchor=north] at (4.4,-2.6) {(a) estimate};
+
+  \begin{scope}[shift={(11.4,0)}]
+    \dctAmp
+    \draw[red] (cicOtaS_out) -- (5.8,-0.4) \hcapacitor{$C_{CLS}$} -- (8.0,-0.4);
+    \fill (8.0,-0.4) circle (0.075);
+    \scPort{8.76,-0.4}{west}{\;$V_o$}
+    \node[anchor=north] at (4.4,-2.6) {(b) level shift};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

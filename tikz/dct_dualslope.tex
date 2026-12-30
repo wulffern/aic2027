@@ -1,0 +1,54 @@
+\input{tikz/fig_header.tex}
+
+% The dual slope converter. The integrator first runs from the input for a
+% fixed number of clock periods N_1, then from the reference of opposite sign
+% until the comparator sees zero, which takes N_2 periods. Both slopes use the
+% same R, the same C and the same clock, so all three cancel and
+% N_2/N_1 = V_in/V_R.
+%
+% The waveform shows two inputs. The first slope depends on the input and its
+% length does not. The second slope is always the same and its length is the
+% answer, red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) -- (0.4,0);
+  \scSwH{0.4}{0}{1}
+  \scPort{0,-1.5}{east}{$-V_{R}$\;}
+  \draw (0.06,-1.5) -- (0.4,-1.5);
+  \scSwH{0.4}{-1.5}{2}
+  \draw (1.4,-1.5) -- (1.8,-1.5) -- (1.8,0);
+  \fill (1.8,0) circle (0.075);
+  \draw (1.4,0) -- (1.8,0) \hresistor{$R$} -- (4.4,0) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \draw (3.9,0) -- (3.9,1.6) -- (4.6,1.6) \hcapacitor{$C$} -- (7.0,1.6) -- (7.0,-0.4);
+  \fill (3.9,0) circle (0.075);
+  \fill (7.0,-0.4) circle (0.075);
+  \draw (cicOtaS_out) -- (7.8,-0.4) \cicOtaSSWP{$-$}{$+$};
+  \node[anchor=south] at (7.3,-0.4) {$V_o$};
+  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \draw[->] (cicOtaS_out) -- (11.0,-0.8);
+  \draw (11.0,-1.4) rectangle (13.0,-0.2);
+  \node at (12.0,-0.8) {Counter};
+  \draw[->] (12.0,0.5) node[anchor=south] {clock} -- (12.0,-0.2);
+  \draw[->] (13.0,-0.8) -- (13.6,-0.8) node[anchor=west] {$N_2$};
+
+  % Waveforms: integrator output, inverting, so it goes down first
+  \begin{scope}[shift={(1.0,-3.6)}]
+    \draw[->] (0,0) -- (12.0,0) node[anchor=west] {$t$};
+    \draw[->] (0,-3.0) -- (0,0.6) node[anchor=east] {$V_o$};
+    \draw[very thick] (0,0) -- (5.0,-1.2) -- (7.4,0);
+    \draw[very thick, dashed] (0,0) -- (5.0,-2.5) -- (10.0,0);
+    \draw[thin, dashed] (5.0,0.5) -- (5.0,-3.0);
+    \draw[<->] (0,-3.0) -- (5.0,-3.0) node[midway, below] {$N_1$, fixed};
+    \draw[red, <->] (5.0,0.35) -- (7.4,0.35) node[midway, above] {$N_2$};
+    \draw[red, dashed, <->] (5.0,-3.0) -- (10.0,-3.0) node[midway, below] {$N_2$ for a larger input};
+    \draw[thin, dashed] (10.0,0) -- (10.0,-3.0);
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,52 @@
+\input{tikz/fig_header.tex}
+
+% Transfer curves of a 1.5 bit pipeline stage with and without dynamic range
+% doubling, after Stroeble (ISSCC 2004). The horizontal axis is
+% the input and the vertical axis is the output of the residue amplifier, both
+% relative to V_R.
+%
+% The black dashed curve is the stage with two comparators at +-1/4. The output is
+% 2 V_in + V_R, 2 V_in or 2 V_in - V_R. At the ends of the input range the output
+% goes to +-V_R.
+%
+% The red curve has two more comparators at +-3/4. Outside them the output is
+% 2 V_in + 2 V_R or 2 V_in - 2 V_R. The gain is still two, and the output stays
+% within +-V_R/2, which are the thin horizontal lines. Between -3/4 and 3/4 the two
+% curves are the same.
+%
+% The curves are calculated from these expressions.
+
+\begin{tikzpicture}[thick, x=4.6cm, y=2.2cm]
+
+  \draw[gray, thin, dashed] (-1.05,0.5) -- (1.05,0.5);
+  \draw[gray, thin, dashed] (-1.05,-0.5) -- (1.05,-0.5);
+  \draw[->] (-1.12,0) -- (1.18,0) node[anchor=west] {$V_{in}/V_R$};
+  \draw[->] (0,-1.15) -- (0,1.2) node[anchor=south] {$V_{res}/V_R$};
+  \foreach \x in {-1, -0.75, -0.25, 0.25, 0.75, 1} {
+    \draw (\x,0.03) -- (\x,-0.03);
+  }
+  \node[anchor=north] at (1,-0.05) {$1$};
+  \node[anchor=north] at (-1,-0.05) {$-1$};
+  \foreach \x/\l in {-0.75/{-\frac{3}{4}}, -0.25/{-\frac{1}{4}}, 0.25/{\frac{1}{4}}, 0.75/{\frac{3}{4}}} {
+    \node[anchor=south west] at (\x,0.02) {\small $\l$};
+  }
+  \foreach \y/\l in {1/{1}, 0.5/{\frac{1}{2}}} {
+    \draw (-0.015,\y) -- (0.015,\y);
+    \node[anchor=east, fill=white, inner sep=1pt] at (-0.03,\y) {\small $\l$};
+    \draw (-0.015,-\y) -- (0.015,-\y);
+    \node[anchor=west, fill=white, inner sep=1pt] at (0.03,-\y) {\small $-\l$};
+  }
+
+  % Two comparators: the parts that the red curve does not cover
+  \draw[dashed] (-1,-1) -- (-0.75,-0.5);
+  \draw[dashed] (0.75,0.5) -- (1,1);
+
+  % Four comparators
+  \draw[red, very thick] (-1,0) -- (-0.75,0.5) -- (-0.75,-0.5) -- (-0.25,0.5) -- (-0.25,-0.5)
+    -- (0.25,0.5) -- (0.25,-0.5) -- (0.75,0.5) -- (0.75,-0.5) -- (1,0);
+
+  \node[anchor=west] at (1.02,0.95) {2 comparators};
+  \node[red, anchor=west] at (1.02,-0.4) {4 comparators};
+
+\end{tikzpicture}
+\end{document}

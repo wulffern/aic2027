@@ -1,0 +1,57 @@
+\input{tikz/fig_header.tex}
+
+% The self calibrating current source of Groeneveld (JSSC 1989).
+%
+% (a) Calibrate. The gate switch is closed and the reference current flows
+% into the drain, so M1 is diode connected and its gate settles at whatever
+% voltage carries I_ref.
+% (b) Operate. The gate switch is open, C_gs holds the voltage, and M1 sinks
+% I_ref from the output. The reference is free to calibrate the next cell.
+%
+% The gate loop is red: it is the memory. C_gs is the transistor's own gate
+% capacitance, drawn out so the charge has somewhere to sit.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctCellBody}{%
+    \draw (0,0) \vground to [Tnmos, n=M1] (0,1.6);
+    \node[anchor=west] at (0.15,0.8) {$M_1$};
+    \draw (0,1.6) -- (0,2.4);
+    \draw (M1.gate) -- (-2.0,0.8);
+    \draw (-2.0,-0.8) \vcapacitor{};
+    \node[anchor=east] at (-2.3,0) {$C_{gs}$};
+    \draw (-2.0,-0.8) \vground;
+    \fill (-2.0,0.8) circle (0.075);
+  }
+
+  % ---- (a) calibrate ----
+  \dctCellBody
+  \draw[red] (-2.0,0.8) -- (-2.0,2.0) -- (-1.5,2.0) -- (-0.5,2.0) -- (0,2.0);
+  \begin{scope}[red]
+    \fill (-1.35,2.0) circle (0.055);
+    \fill (-0.65,2.0) circle (0.055);
+  \end{scope}
+  \fill (0,2.0) circle (0.075);
+  \draw (0,4.4) to [I] (0,2.4);
+  \draw (0,4.4) \vsupply;
+  \node[anchor=west] at (0.45,3.4) {$I_{ref}$};
+  \node[anchor=north] at (-0.8,-1.5) {(a) calibrate};
+
+  % ---- (b) operate ----
+  \begin{scope}[shift={(6.4,0)}]
+    \dctCellBody
+    \draw[red] (-2.0,0.8) -- (-2.0,2.0) -- (-1.5,2.0);
+    \begin{scope}[red] \scSwH{-1.5}{2.0}{} \end{scope}
+    \draw[red] (-0.5,2.0) -- (0,2.0);
+    \fill (0,2.0) circle (0.075);
+    \draw (0,2.4) -- (0,3.4);
+    \draw[->] (0,3.3) -- (0,2.6);
+    \scPort{0,3.46}{south}{$I_{out} = I_{ref}$}
+    \node[anchor=north] at (-0.8,-1.5) {(b) operate};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

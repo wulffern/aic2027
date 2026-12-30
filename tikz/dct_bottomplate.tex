@@ -1,0 +1,41 @@
+\input{tikz/fig_header.tex}
+
+% Bottom plate sampling. The switch to ground, red, opens first. Its source
+% and drain are at ground whatever the input is, so the charge it leaves
+% behind is the same every time, which is an offset. After that the top plate
+% floats, and no charge can get in or out of the capacitor. The input switch
+% opens a moment later and its signal dependent charge has nowhere to go.
+%
+% The order of the two falling edges is the whole technique.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) -- (0.4,0) to [Tnmos, n=MI] (2.0,0);
+  \draw (MI.gate) -- ++(0,0.3) coordinate (gi);
+  \scPort{gi}{south}{$\phi_{1}$}
+  \draw (2.0,0) -- (2.4,0) \hcapacitor{$C$} -- (4.8,0);
+  \fill (4.4,0) circle (0.075);
+  \draw[red] (4.4,0) -- (4.4,-0.3);
+  \draw[red] (4.4,-1.9) to [Tnmos, n=MG] (4.4,-0.3);
+  \draw[red] (4.4,-1.9) \vground;
+  \draw[red] (MG.gate) \portIn{$\phi_{1a}$};
+  \draw (4.8,0) -- (5.4,0);
+  \node[anchor=west] at (5.4,0) {to the amplifier};
+
+  % Clocks
+  \begin{scope}[shift={(9.6,-0.6)}]
+    \node[anchor=east] at (-0.1,0.9) {$\phi_1$};
+    \draw (0,0.6) -- (0.5,0.6) -- (0.5,1.2) -- (3.6,1.2) -- (3.6,0.6) -- (5.0,0.6);
+    \node[red, anchor=east] at (-0.1,-0.5) {$\phi_{1a}$};
+    \draw[red] (0,-0.8) -- (0.5,-0.8) -- (0.5,-0.2) -- (3.0,-0.2) -- (3.0,-0.8) -- (5.0,-0.8);
+    \draw[red, dashed, thin] (3.0,-1.1) -- (3.0,1.5);
+    \draw[dashed, thin] (3.6,-1.1) -- (3.6,1.5);
+    \node[anchor=north] at (3.0,-1.1) {sampling instant};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

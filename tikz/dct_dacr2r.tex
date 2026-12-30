@@ -1,0 +1,77 @@
+\input{tikz/fig_header.tex}
+
+% A current mode R-2R ladder made of MOS transistors only, after Hammerschmied (JSSC 1998), drawn for two bits. All transistors have the same size, and
+% all gates are at V_G or at ground.
+%
+% Each slice has four transistors. T_1 in series with T_3 or T_4 takes the place
+% of the resistor 2R, and T_2 takes the place of R. T_3 and T_4 are also the bit
+% switches: b at V_G directs the current to I_out, and b at ground directs it to
+% the dump rail. The last transistor is the termination.
+%
+% The current (red) is divided in two equal parts at each node of the ladder,
+% because the two paths from the node have the same equivalent W/L. The transistors
+% are in the linear region, and are nonlinear resistors. The division depends on
+% the matching of the transistors, and not on the linearity of each of them.
+
+\begin{circuitikz}[american, thick, transform shape, scale=0.85]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \draw (-1.6,3.4) -- (0,3.4);
+  \scPort{-1.66,3.4}{east}{$I_{in}$\;}
+  \foreach \k/\b in {0/1,1/0} {
+    \begin{scope}[shift={({5.6*\k},0)}]
+      \fill (0,3.4) circle (0.075);
+      \draw (0,1.8) to [Tnmos, n=T1\k] (0,3.4);
+      \draw (0,1.8) -- (0,1.6);
+      \draw (-0.9,1.6) -- (0.9,1.6);
+      \fill (0,1.6) circle (0.075);
+      \draw (-0.9,0) to [Tnmos, n=T3\k] (-0.9,1.6);
+      \draw (0.9,0) to [Tnmos, n=T4\k, mirror] (0.9,1.6);
+      \node[anchor=east] at (T3\k.gate) {$b_{\b}$};
+      \node[anchor=west] at (T4\k.gate) {$\overline{b}_{\b}$};
+      \draw (-0.9,0) -- (-0.9,-0.5);
+      \fill (-0.9,-0.5) circle (0.075);
+      \draw (0.9,0) -- (0.9,-1.2);
+      \fill (0.9,-1.2) circle (0.075);
+      \draw (5.6,3.4) -- (3.2,3.4) to [Tnmos, n=T2\k, mirror] (1.6,3.4) -- (0,3.4);
+      \draw (T1\k.gate) -- (T1\k.gate |- 0,5.0);
+      \draw (T2\k.gate) -- (T2\k.gate |- 0,5.0);
+      \fill (T2\k.gate |- 0,5.0) circle (0.075);
+      \node[anchor=west] at (0.1,2.6) {$T_1$};
+      \node[anchor=west] at (-0.85,0.8) {$T_3$};
+      \node[anchor=east] at (0.85,0.8) {$T_4$};
+      \node[anchor=north] at (2.4,3.3) {$T_2$};
+    \end{scope}
+  }
+  \fill (T11.gate |- 0,5.0) circle (0.075);
+  % Termination
+  \draw (11.2,1.8) to [Tnmos, n=TT] (11.2,3.4);
+  \draw (11.2,1.8) -- (11.2,-1.2);
+  \draw (TT.gate) -- (TT.gate |- 0,5.0);
+
+  % Rails
+  \draw (T10.gate |- 0,5.0) -- (TT.gate |- 0,5.0);
+  \draw (T10.gate |- 0,5.0) -- ++(-0.62,0) coordinate (vg);
+  \scPort{vg}{east}{$V_{G}$\;}
+  \draw (-0.9,-0.5) -- (12.0,-0.5);
+  \scPort{12.06,-0.5}{west}{\;$I_{out}$}
+  \draw (0.9,-1.2) -- (12.0,-1.2);
+  \fill (11.2,-1.2) circle (0.075);
+  \scPort{12.06,-1.2}{west}{\;$I_{dump}$}
+
+  % Currents
+  \begin{scope}[red]
+    \draw[->] (0.95,3.1) -- (0.95,2.1);
+    \node[anchor=west] at (1.0,2.55) {$I/2$};
+    \draw[->] (3.4,3.65) -- (4.4,3.65);
+    \node[anchor=south] at (3.9,3.65) {$I/2$};
+    \draw[->] (6.55,3.1) -- (6.55,2.1);
+    \node[anchor=west] at (6.6,2.55) {$I/4$};
+    \draw[->] (9.0,3.65) -- (10.0,3.65);
+    \node[anchor=south] at (9.5,3.65) {$I/4$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

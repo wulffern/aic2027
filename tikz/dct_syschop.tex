@@ -1,0 +1,51 @@
+\input{tikz/fig_header.tex}
+
+% Chopping of a complete converter, after McCartney (JSSC 1997). The input wires
+% are swapped at a slow rate, before anything else on the chip. The bit stream
+% is inverted at the same rate, which takes one XOR gate. Everything in between
+% can have offset and drift, and it all averages to zero in the digital
+% filter, as long as the filter covers whole periods of the swap.
+%
+% The swap and the XOR are red.
+
+\begin{tikzpicture}[thick]
+
+  \input{tikz/sfg_lib.tex}
+
+  \draw (-0.6,0.4) node[anchor=east] {$V_{i+}$} -- (0.6,0.4);
+  \draw (-0.6,-0.4) node[anchor=east] {$V_{i-}$} -- (0.6,-0.4);
+  \begin{scope}[red]
+    \draw (0.6,-0.8) rectangle (2.2,0.8);
+    \draw (0.6,0.4) -- (2.2,0.4);
+    \draw (0.6,-0.4) -- (2.2,-0.4);
+    \draw[dashed] (0.6,0.4) -- (2.2,-0.4);
+    \draw[dashed] (0.6,-0.4) -- (2.2,0.4);
+  \end{scope}
+  \draw[->] (2.2,0.4) -- (3.2,0.4);
+  \draw[->] (2.2,-0.4) -- (3.2,-0.4);
+  \draw (3.2,-0.8) rectangle (4.9,0.8);
+  \node at (4.05,0) {Buffer};
+  \draw[->] (4.9,0) -- (5.5,0);
+  \draw (5.5,-0.8) rectangle (7.2,0.8);
+  \node at (6.35,0) {Gain};
+  \draw[->] (7.2,0) -- (7.8,0);
+  \draw (7.8,-0.8) rectangle (9.5,0.8);
+  \node at (8.65,0) {$\Sigma\Delta$};
+  \draw[->] (9.5,0) -- (10.6,0);
+  \begin{scope}[red]
+    \draw (10.6,-0.8) rectangle (11.9,0.8);
+    \node at (11.25,0) {XOR};
+    \draw (1.4,-0.8) -- (1.4,-1.8) -- (11.25,-1.8);
+    \draw[->] (11.25,-1.8) -- (11.25,-0.8);
+    \draw (6.3,-2.5) node[anchor=north] {slow clock} -- (6.3,-1.8);
+    \sfgDot{6.3}{-1.8}
+  \end{scope}
+  \draw[->] (11.9,0) -- (12.7,0);
+  \draw (12.7,-0.8) rectangle (14.6,0.8);
+  \node[align=center] at (13.65,0) {Digital\\filter};
+  \draw[->] (14.6,0) -- (15.4,0) node[anchor=west] {$D$};
+  \draw[dashed, thin] (2.9,1.1) rectangle (9.8,-1.2);
+  \node[anchor=south] at (6.35,1.1) {offset from these circuits is cancelled};
+
+\end{tikzpicture}
+\end{document}

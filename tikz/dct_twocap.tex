@@ -1,0 +1,48 @@
+\input{tikz/fig_header.tex}
+
+% The serial charge redistribution DAC of Suarez (JSSC 1975).
+% Two equal capacitors. For every bit, least significant first, C_1 is charged
+% to V_R or to ground, and then the red switch shares its charge with C_2. The
+% voltage halves each time, so earlier bits count for less.
+%
+% The waveform is the voltage on C_2 for the code 1101, sent from the right:
+% 1/2, 1/4, 5/8, 13/16 of V_R.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0.9}{east}{$V_R$\;}
+  \draw (0.06,0.9) -- (0.4,0.9);
+  \scSwH{0.4}{0.9}{$d_i$}
+  \draw (0.2,-0.6) -- (0.4,-0.6);
+  \draw (0.2,-0.6) \vground;
+  \scSwH{0.4}{-0.6}{$\overline{d_i}$}
+  \draw (1.4,0.9) -- (1.9,0.9) -- (1.9,-0.6) -- (1.4,-0.6);
+  \draw (1.9,0) -- (3.0,0);
+  \fill (1.9,0) circle (0.075);
+  \draw (2.6,-1.6) \vcapacitor{$C_1$};
+  \draw (2.6,-1.6) \vground;
+  \fill (2.6,0) circle (0.075);
+  \begin{scope}[red] \scSwH{3.0}{0}{share} \end{scope}
+  \draw (4.0,0) -- (5.6,0);
+  \draw (4.4,-1.6) \vcapacitor{$C_2$};
+  \draw (4.4,-1.6) \vground;
+  \fill (4.4,0) circle (0.075);
+  \scPort{5.66,0}{west}{\;$V_o$}
+
+  \begin{scope}[shift={(9.4,-1.6)}]
+    \draw[->] (0,0) -- (5.6,0) node[anchor=west] {bit};
+    \draw[->] (0,0) -- (0,2.9) node[anchor=south] {$V_o/V_R$};
+    \draw[very thick] (0,0) -- (0.6,0) -- (0.6,1.25) -- (1.8,1.25) -- (1.8,0.625) -- (3.0,0.625)
+      -- (3.0,1.5625) -- (4.2,1.5625) -- (4.2,2.031) -- (5.4,2.031);
+    \foreach \x/\b in {1.2/1, 2.4/0, 3.6/1, 4.8/1} { \node[anchor=north] at (\x,-0.05) {\b}; }
+    \node[anchor=south] at (1.2,1.25) {\small $\frac{1}{2}$};
+    \node[anchor=south] at (2.4,0.625) {\small $\frac{1}{4}$};
+    \node[anchor=south] at (3.6,1.5625) {\small $\frac{5}{8}$};
+    \node[anchor=south] at (4.8,2.031) {\small $\frac{13}{16}$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

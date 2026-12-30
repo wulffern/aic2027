@@ -1,0 +1,42 @@
+\input{tikz/fig_header.tex}
+
+% Capacitor error averaging, after Song (JSSC
+% 1988). The multiply by two stage amplifies twice. The first time C_1 is in
+% the feedback path, the second time C_2 is. If the two differ by a small
+% fraction, one output is slightly above 2 V_in and the other is the same
+% amount below, to first order. The mean of the two has no first order error
+% left, and no capacitor was measured or trimmed.
+%
+% The red capacitor is the same physical C_1 in both panels.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctHold}[5]{% x shift, input cap, its colour, feedback cap, its colour
+    \begin{scope}[shift={(#1,0)}]
+      \draw (0,0) -- (0,-0.4) \vground;
+      \draw (0,0) -- (0.4,0);
+      \draw[#3] (0.4,0) \hcapacitor{#2};
+      \draw (2.0,0) -- (3.0,0) \cicOtaSSWP{$-$}{$+$};
+      \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+      \draw (2.5,0) -- (2.5,1.6) -- (3.1,1.6);
+      \draw[#5] (3.1,1.6) \hcapacitor{#4};
+      \draw (4.7,1.6) -- (5.6,1.6) -- (5.6,-0.4);
+      \fill (2.5,0) circle (0.075);
+      \draw (cicOtaS_out) -- (6.0,-0.4);
+      \fill (5.6,-0.4) circle (0.075);
+    \end{scope}
+  }
+  \dctHold{0}{$C_2$}{black}{$C_1$}{red}
+  \scPort{6.06,-0.4}{west}{\;$V_{a}$}
+  \node[anchor=north] at (3.0,-1.9) {(a) $C_1$ in feedback};
+  \dctHold{8.6}{$C_1$}{red}{$C_2$}{black}
+  \scPort{14.66,-0.4}{west}{\;$V_{b}$}
+  \node[anchor=north] at (11.6,-1.9) {(b) $C_2$ in feedback};
+
+  \node at (7.3,-3.4) {$\dfrac{V_a + V_b}{2} \approx 2V_{in}$};
+
+\end{circuitikz}
+\end{document}

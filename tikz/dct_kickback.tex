@@ -1,0 +1,54 @@
+\input{tikz/fig_header.tex}
+
+% Cancelling the kickback of a comparator input pair, as in Lin (JSSC
+% 2002). When the latch decides, the drains of the input pair jump in opposite directions. The gate-drain
+% capacitance C_gd of each transistor passes the jump on to its own gate, and the
+% input is disturbed. Two extra capacitors of the same size go
+% from the opposite drain. That drain jumps the other way, so the charges
+% cancel.
+%
+% The extra capacitors are red. In practice they are MOS transistors with
+% source and drain tied together, so they follow C_gd over corners.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \draw (0,0) to [I] (0,-1.6);
+  \draw (0,-1.6) \vground;
+  \draw (-2.4,0) -- (2.4,0);
+  \fill (0,0) circle (0.075);
+  \draw (-2.4,0) to [Tnmos, n=MA] (-2.4,1.6);
+  \draw (2.4,0) to [Tnmos, n=MB, mirror] (2.4,1.6);
+  \draw (-2.4,1.6) -- (-2.4,5.2);
+  \draw (2.4,1.6) -- (2.4,5.2);
+  \draw (-3.2,5.2) rectangle (3.2,6.4);
+  \node at (0,5.8) {Loads and latch};
+  \draw (MA.gate) -- (-5.4,0.8);
+  \draw (MB.gate) -- (5.4,0.8);
+  \scPort{-5.46,0.8}{east}{$V_{i+}$\;}
+  \scPort{5.46,0.8}{west}{\;$V_{i-}$}
+  % the transistors' own capacitance
+  \fill (-4.0,0.8) circle (0.075);
+  \fill (4.0,0.8) circle (0.075);
+  \draw (-4.0,0.8) -- (-4.0,2.4) \hcapacitor{$C_{gd}$};
+  \draw (4.0,0.8) -- (4.0,2.4);
+  \draw (2.4,2.4) \hcapacitor{$C_{gd}$};
+  \fill (-2.4,2.4) circle (0.075);
+  \fill (2.4,2.4) circle (0.075);
+  % the cancelling ones
+  \begin{scope}[red]
+    \fill (-4.7,0.8) circle (0.075);
+    \fill (4.7,0.8) circle (0.075);
+    \draw (-4.7,0.8) -- (-4.7,3.7) -- (-4.4,3.7) \hcapacitor{} -- (-2.6,3.7);
+    \draw (4.7,0.8) -- (4.7,3.7) -- (4.4,3.7);
+    \draw (2.8,3.7) \hcapacitor{} -- (4.4,3.7);
+    \draw (-2.8,3.7) -- (-2.55,3.7) arc (180:0:0.15) -- (-1.4,3.7) -- (1.4,4.6) -- (2.4,4.6);
+    \draw (2.8,3.7) -- (2.55,3.7) arc (0:180:0.15) -- (1.4,3.7) -- (-1.4,4.6) -- (-2.4,4.6);
+    \fill (-2.4,4.6) circle (0.075);
+    \fill (2.4,4.6) circle (0.075);
+  \end{scope}
+
+\end{circuitikz}
+\end{document}
