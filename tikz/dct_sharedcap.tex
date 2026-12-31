@@ -1,0 +1,75 @@
+\input{tikz/fig_header.tex}
+
+% The first integrator of a sigma-delta modulator with one capacitor for the
+% input and the feedback DAC, after Maulik (JSSC 2000). Single-ended, the
+% original is differential.
+%
+% Top: in phase 1 the capacitor C is connected between the input and ground,
+% and samples the input. In phase 2 the left side of C is connected to the
+% positive reference if the feedback bit b is one, or to the negative
+% reference if b is zero. The right side is connected to the integrator. The charge that
+% goes to C_i is C (V_in - V_ref) or C (V_in + V_ref).
+%
+% Bottom: the voltage V_A on the left side of C for six clock periods. It is calculated
+% for a sinusoidal input with an amplitude of 0.6 V_ref and a first order loop,
+% with bits 1, 0, 1, 1, 0, 1. The step from phase 1 to phase 2 is
+% proportional to the charge. The size of the step, and the current from the
+% reference, depend on the input.
+%
+% The shared capacitor and the steps are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- input side ----
+  \foreach \y/\p/\l in {2.6/$V_{in}$/$\phi_1$,1.4/$V_{ref}$/$\phi_2 b$,0.2/$-V_{ref}$/$\phi_2 \overline{b}$} {
+    \scPort{0,\y}{east}{\p\;}
+    \draw (0.06,\y) -- (0.5,\y);
+    \scSwH{0.5}{\y}{\l}
+    \draw (1.5,\y) -- (1.9,\y);
+  }
+  \draw (1.9,0.2) -- (1.9,2.6);
+  \fill (1.9,1.4) circle (0.075);
+  \fill (1.9,2.6) circle (0.075);
+  \node[anchor=south] at (1.95,2.65) {$V_A$};
+  \draw[red] (1.9,2.6) -- (2.2,2.6) \hcapacitor{$C$};
+
+  % ---- integrator ----
+  \draw (3.8,2.6) -- (4.9,2.6);
+  \fill (4.1,2.6) circle (0.075);
+  \scSwV{4.1}{2.6}{$\phi_1$}
+  \draw (4.1,1.6) \vground;
+  \scSwH{4.9}{2.6}{$\phi_2$}
+  \draw (5.9,2.6) -- (6.6,2.6) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- (6.6,1.4) \vground;
+  \fill (6.3,2.6) circle (0.075);
+  \draw (6.3,2.6) -- (6.3,3.6) -- (6.9,3.6) \hcapacitor{$C_i$} -- (9.0,3.6) -- (9.0,2.2);
+  \fill (9.0,2.2) circle (0.075);
+  \draw (cicOtaS_out) -- (9.5,2.2);
+  \scPort{9.56,2.2}{west}{\;$V_{o}$}
+
+  % ---- calculated waveform: one period = 1.45 cm, V_ref = 1.25 cm ----
+  \begin{scope}[shift={(0.6,-2.35)}, x=1.45cm, y=1.25cm]
+    \draw[->] (0,-1.2) -- (0,1.4) node[anchor=west] {$V_A$};
+    \draw[->] (0,0) -- (6.25,0) node[anchor=west] {$t$};
+    \draw[gray, dashed] (0,1) -- (6,1);
+    \draw[gray, dashed] (0,-1) -- (6,-1);
+    \node[anchor=east] at (0,1) {$V_{ref}$};
+    \node[anchor=east] at (0,-1) {$-V_{ref}$};
+    \draw[gray] plot[domain=0:6, samples=50] (\x,{0.6*sin(deg(2*pi*\x/14+0.25))});
+    \foreach \k/\v/\b in {0/0.27/1,1/0.48/-1,2/0.59/1,3/0.58/1,4/0.46/-1,5/0.25/1} {
+      \draw[very thick] plot[domain=0:0.5, samples=8] ({\k+\x},{0.6*sin(deg(2*pi*(\k+\x)/14+0.25))});
+      \draw[red, very thick, ->] ({\k+0.5},\v) -- ({\k+0.5},\b);
+      \draw[very thick] ({\k+0.5},\b) -- ({\k+1},\b);
+    }
+    \foreach \k in {0,...,5} {
+      \node[anchor=north] at ({\k+0.25},-1.1) {$\phi_1$};
+      \node[anchor=north] at ({\k+0.75},-1.1) {$\phi_2$};
+    }
+    \node[anchor=west] at (4.35,0.75) {$V_{in}$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

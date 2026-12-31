@@ -1,0 +1,61 @@
+\input{tikz/fig_header.tex}
+
+% A data converter with feedback, and the groups of problems in the chapter
+% Converter Techniques, placed at the part of the converter where they occur.
+%
+% The signal goes from the input through the sampling circuit, an adder, the
+% amplifier or loop filter, and the quantizer to the digital circuit. A DAC feeds
+% the output back to the adder. The names of the groups are red. Above the
+% blocks: sampling, amplifier, quantizer and digital. Inside the loop: the
+% problems of the feedback. Below the DAC: the problems of the elements. The
+% bottom row lists the problems of the converter as a whole.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \newcommand{\dctBlock}[4]{\draw (#1-#3,#2-0.65) rectangle (#1+#3,#2+0.65); \node[align=center] at (#1,#2) {#4};}
+  \newcommand{\dctProb}[4]{\node[red, anchor=#1, align=center] at (#2,#3) {#4};}
+
+  % ---- signal path ----
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw[->] (0.06,0) -- (1.2,0);
+  \dctBlock{2.5}{0}{1.3}{Sampling}
+  \draw[->] (3.8,0) -- (4.75,0);
+  \draw (5.0,0) circle (0.25);
+  \draw (4.85,0) -- (5.15,0);
+  \draw (5.0,-0.15) -- (5.0,0.15);
+  \draw[->] (5.25,0) -- (6.1,0);
+  \draw (6.1,-0.85) -- (6.1,0.85) -- (7.7,0) -- cycle;
+  \draw[->] (7.7,0) -- (9.0,0);
+  \dctBlock{10.4}{0}{1.4}{Quantizer}
+  \draw[->] (11.8,0) -- (13.2,0);
+  \dctBlock{14.5}{0}{1.3}{Digital}
+  \draw[->] (15.8,0) -- (16.8,0);
+  \scPort{16.86,0}{west}{\;$D$}
+
+  % ---- feedback ----
+  \fill (12.5,0) circle (0.075);
+  \draw[->] (12.5,0) -- (12.5,-3.3) -- (9.9,-3.3);
+  \dctBlock{8.6}{-3.3}{1.3}{DAC}
+  \draw[->] (7.3,-3.3) -- (5.0,-3.3) -- (5.0,-0.25);
+  \node[anchor=north east] at (5.0,-0.25) {$-$};
+
+  % ---- the groups ----
+  \dctProb{south}{2.5}{0.85}{Switches\\Capacitors\\Sampling front end\\Loading of the input}
+  \dctProb{south}{6.7}{0.95}{Amplifier power\\Gain of two}
+  \dctProb{south}{10.4}{0.85}{Number of comparators\\Comparator errors\\Time-domain conversion}
+  \dctProb{south}{14.5}{0.85}{Calibration\\Digital noise\\Testing}
+  \dctProb{center}{10.4}{-1.6}{Quantization noise\\Stability and tones}
+  \dctProb{north}{8.6}{-4.05}{Element mismatch\\Switching errors\\Supply and ground}
+  \dctProb{north}{2.5}{-0.85}{Front-end functions\\Equalization}
+  \dctProb{north}{6.7}{-0.95}{Drift and\\flicker noise}
+
+  % ---- the whole converter ----
+  \draw[gray, dashed] (-0.3,-6.0) -- (17.2,-6.0);
+  \node[red, anchor=north, align=center] at (8.5,-6.1)
+    {Conversion rate \quad Dynamic range \quad Power scaling \quad Many channels \quad Temperature, leakage, radiation};
+
+\end{circuitikz}
+\end{document}

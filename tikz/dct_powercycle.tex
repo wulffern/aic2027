@@ -1,0 +1,56 @@
+\input{tikz/fig_header.tex}
+
+% Power cycling of a converter, after Ahmed (JSSC 2005).
+%
+% Top: the power as a function of time at two sample rates. The converter is on for the
+% same time in each conversion, with the same bias current, and is off until the
+% next conversion. When the sample rate is four times lower, the average power
+% (dashed) is four times lower, from 0.60 to 0.15 of the power when it is on.
+%
+% Bottom: the average power as a function of the sample rate, relative to the
+% power and the sample rate when the converter is always on. Both axes are
+% logarithmic. Black is a converter with fixed bias current that is always on. Red
+% is with power cycling, P = P_on t_on f_s + P_fixed. It is calculated with a
+% fixed power of 0.0005 P_on, for the circuits that control the cycling. The
+% fixed power sets the lowest average power.
+%
+% The average power with cycling is red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- power against time: one period at high rate = 1.0 cm ----
+  \foreach \y/\n/\s/\av/\fn in {0/7/1/0.6/$f_{s}$,-1.9/1/4/0.15/{$f_{s}/4$}} {
+    \begin{scope}[shift={(0.6,\y)}, y=1.1cm]
+      \draw[->] (0,0) -- (8.7,0) node[anchor=west] {$t$};
+      \draw[->] (0,0) -- (0,1.35) node[anchor=west] {$P$};
+      \draw (0,1) -- (-0.1,1) node[anchor=east] {$P_{on}$};
+      \foreach \k in {0,...,\n} {
+        \fill[gray, opacity=0.25] ({\k*\s+0.1},0) rectangle ({\k*\s+0.7},1);
+        \draw ({\k*\s+0.1},0) -- ({\k*\s+0.1},1) -- ({\k*\s+0.7},1) -- ({\k*\s+0.7},0);
+      }
+      \draw[red, very thick, dashed] (0,\av) -- (8.4,\av);
+      \node[anchor=west] at (8.4,1.0) {\fn};
+    \end{scope}
+  }
+
+  % ---- average power: one decade fs = 2.0 cm, one decade P = 0.72 cm ----
+  \begin{scope}[shift={(8.6,-3.0)}, x=2.0cm, y=0.72cm]
+    \draw[->] (-4,-3.8) -- (0.25,-3.8) node[anchor=west] {$f_{s}/f_{max}$};
+    \draw[->] (-4,-3.8) -- (-4,0.55) node[anchor=west] {average $P/P_{on}$};
+    \foreach \v/\l in {0/$1$,-1/$10^{-1}$,-2/$10^{-2}$,-3/$10^{-3}$} {
+      \draw (-4,\v) -- (-4.05,\v) node[anchor=east] {\l};
+    }
+    \foreach \v/\l in {-4/$10^{-4}$,-3/$10^{-3}$,-2/$10^{-2}$,-1/$10^{-1}$,0/$1$} {
+      \draw (\v,-3.8) -- (\v,-3.95) node[anchor=north] {\l};
+    }
+    \draw[very thick] (-4,0) -- (0,0);
+    \draw[red, very thick] plot[smooth] coordinates {(-4.00,-3.222) (-3.80,-3.181) (-3.60,-3.124) (-3.40,-3.047) (-3.20,-2.947) (-3.00,-2.824) (-2.80,-2.681) (-2.60,-2.521) (-2.40,-2.349) (-2.20,-2.167) (-2.00,-1.979) (-1.80,-1.787) (-1.60,-1.591) (-1.40,-1.395) (-1.20,-1.197) (-1.00,-0.998) (-0.80,-0.799) (-0.60,-0.599) (-0.40,-0.399) (-0.20,-0.200) (0.00,0.000)};
+    \node[anchor=north] at (-2.4,-0.05) {always on};
+    \node[anchor=north west, red] at (-1.45,-1.6) {power cycling};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,75 @@
+\input{tikz/fig_header.tex}
+
+% Calibration with a slow reference ADC, after Wang (JSSC 2004).
+%
+% Top: one sample-and-hold drives a fast ADC, which converts all samples, and a slow, accurate
+% ADC, which converts one of every M. An adaptive filter weights the
+% digital outputs of the fast ADC and gives the output D. For the samples that both have
+% converted, D is subtracted from the output of the slow ADC. The error e adjusts the weights until
+% its mean-squared value is at the minimum. The slow ADC is not in the signal path.
+%
+% Bottom: a sinusoid with 14 samples, and what the two converters do, drawn for M = 5. The fast ADC uses one
+% clock period for each sample. The slow ADC uses five periods for one sample, and converts the three samples
+% that are red.
+%
+% The slow ADC, the error and the shared samples are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw[->] (0.06,0) -- (0.5,0);
+  \draw (0.5,-0.55) rectangle (1.6,0.55);
+  \node at (1.05,0) {S/H};
+  \draw[->] (1.6,0) -- (3.4,0);
+  \draw (3.4,-0.55) rectangle (4.9,0.55);
+  \node[align=center] at (4.15,0) {Fast\\ADC};
+  \draw[->] (4.9,0) -- (5.7,0);
+  \draw (5.23,-0.13) -- (5.39,0.13);
+  \draw (5.7,-0.55) rectangle (7.3,0.55);
+  \node[align=center] at (6.5,0) {Adaptive\\filter};
+  \draw (7.3,0) -- (8.9,0);
+  \scPort{8.96,0}{west}{\;$D$}
+  \begin{scope}[red]
+    \draw (2.0,0) -- (2.0,-1.7);
+    \scSwH{2.0}{-1.7}{$f_s/M$}
+    \draw[->] (3.0,-1.7) -- (3.4,-1.7);
+    \draw (3.4,-2.25) rectangle (4.9,-1.15);
+    \node[align=center] at (4.15,-1.7) {Slow\\ADC};
+    \draw[->] (4.9,-1.7) -- (6.25,-1.7);
+    \sfgSum{6.5}{-1.7}
+    \draw[->] (6.5,-1.45) -- (6.5,-0.55);
+    \node[anchor=west] at (6.55,-1.0) {$e$};
+    \draw[->] (8.1,0) -- (8.1,-1.7) -- (6.75,-1.7);
+    \node[anchor=north] at (6.95,-1.75) {$-$};
+  \end{scope}
+  \fill (2.0,0) circle (0.075);
+  \fill (8.1,0) circle (0.075);
+
+  % ---- 14 samples of 0.62 ----
+  \begin{scope}[shift={(0.3,-4.1)}, x=0.62cm, y=1.0cm]
+    \draw[->] (-0.3,0) -- (14.6,0) node[anchor=west] {$t$};
+    \draw[gray] plot[domain=0:13, samples=80] (\x,{sin(32.7273*\x+17.1887)});
+    \foreach \k in {0,1,3,4,5,6,8,9,10,11,13} {
+      \draw[thin] (\k,0) -- (\k,{sin(32.7273*\k+17.1887)});
+      \fill (\k,{sin(32.7273*\k+17.1887)}) circle (0.08cm);
+    }
+    \foreach \k in {2,7,12} {
+      \draw[red] (\k,0) -- (\k,{sin(32.7273*\k+17.1887)});
+      \fill[red] (\k,{sin(32.7273*\k+17.1887)}) circle (0.11cm);
+    }
+    \foreach \k in {0,...,13} \draw ({\k-0.42},-1.85) rectangle ({\k+0.42},-1.45);
+    \foreach \k in {2,7} \draw[red] ({\k-0.42},-2.5) rectangle ({\k+4.42},-2.1);
+    \draw[red] (1.0,-2.5) -- (1.42,-2.5) -- (1.42,-2.1) -- (1.0,-2.1);
+    \draw[red] (-0.42,-2.5) -- (1.0,-2.5);
+    \draw[red] (-0.42,-2.1) -- (1.0,-2.1);
+    \draw[red] (13.42,-2.1) -- (11.58,-2.1) -- (11.58,-2.5) -- (13.42,-2.5);
+    \node[anchor=east] at (-0.5,-1.65) {fast};
+    \node[anchor=east, red] at (-0.5,-2.3) {slow};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

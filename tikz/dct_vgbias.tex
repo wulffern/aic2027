@@ -18,25 +18,23 @@
   \input{tikz/sc_lib.tex}
 
   \scPort{-0.06,0}{east}{$V_{in}$\;}
-  \draw (0,0) -- (0.6,0) \hresistor{$R_{1}$} -- (4.6,0) \cicOtaSSWP{$-$}{$+$};
-  \fill (3.6,0) circle (0.075);
-  \draw (3.6,0) -- (3.6,1.7) -- (4.6,1.7) \hresistor{$R_{2}$} -- (7.6,1.7) -- (7.6,-0.4);
-  \fill (7.6,-0.4) circle (0.075);
-  \draw (cicOtaS_out) -- (8.2,-0.4);
-  \scPort{8.26,-0.4}{west}{\;$V_{out}$}
-  \draw (cicOtaS_inn) -- (4.4,-0.8);
-  \scPort{4.34,-0.8}{east}{$V_{x}$\;}
-
+  \draw (0,0) -- (0.2,0) \hresistor{$R_{1}$} -- (4.0,0) \cicOtaSSWP{$-$}{$+$};
+  \fill (3.2,0) circle (0.075);
+  \draw (3.2,0) -- (3.2,2.2) -- (4.3,2.2) \hresistor{$R_{2}$} -- (6.9,2.2) -- (6.9,-0.4);
+  \fill (6.9,-0.4) circle (0.075);
+  \draw (cicOtaS_out) -- (7.4,-0.4);
+  \scPort{7.46,-0.4}{west}{\;$V_{out}$}
+  \draw (cicOtaS_inn) -- (3.8,-0.8);
+  \scPort{3.74,-0.8}{east}{$V_{x}$}
   \begin{scope}[red]
-    \draw (2.9,0) -- (2.9,-0.8) to [I] (2.9,-2.0);
-    \draw (2.9,-2.0) \vground;
-    \node[anchor=east] at (2.45,-1.4) {$I_{1}$};
-    \fill (2.9,0) circle (0.075);
+    \draw (2.4,0) -- (2.4,-1.0) to [I] (2.4,-2.6);
+    \draw (2.4,-2.6) \vground;
+    \node[anchor=east] at (1.95,-1.8) {$I_{1}$};
+    \fill (2.4,0) circle (0.075);
   \end{scope}
-
-  \node[anchor=north] at (0.1,-0.35) {$V_{DD}/2$};
-  \node[anchor=south] at (3.0,0.1) {$V_{x}$};
-  \node[anchor=north] at (8.3,-0.75) {$V_{DD}/2$};
+  \node[anchor=north] at (0,-0.3) {$V_{DD}/2$};
+  \node[anchor=south] at (2.6,0.1) {$V_{x}$};
+  \node[anchor=north] at (7.55,-0.75) {$V_{DD}/2$};
 
 \end{circuitikz}
 \end{document}

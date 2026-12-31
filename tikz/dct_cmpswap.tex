@@ -1,0 +1,75 @@
+\input{tikz/fig_header.tex}
+
+% Random swapping of the inputs and the outputs of a comparator, as in Fogelman
+% (JSSC 2000). The offset of the comparator is drawn as a voltage source V_os in
+% series with the positive input. A swap switch is placed in front of the
+% comparator and another one after it. Both are controlled by the same random bit r.
+% With r = 0 the paths are straight (solid). With r = 1 both are crossed (dashed).
+% Two crossings give the same polarity of the decision D, but the offset is then in series
+% with the other input.
+%
+% Below is the input voltage where the comparator changes its decision, for a random
+% sequence r of 16 samples. It is V_r - V_os for r = 0, and V_r + V_os for r = 1, so
+% the average is V_r. The error is noise and not a constant error for each level.
+%
+% The swap switches, the random bit and the decision level are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \scPort{0,-1.6}{east}{$V_{r}$\;}
+  \draw (0.06,0) -- (0.7,0);
+  \draw (0.06,-1.6) -- (0.7,-1.6);
+  \begin{scope}[red]
+    \draw (0.7,-2.0) rectangle (2.1,0.4);
+    \draw (0.7,0) -- (2.1,0);
+    \draw (0.7,-1.6) -- (2.1,-1.6);
+    \draw[dashed] (0.7,0) -- (2.1,-1.6);
+    \draw[dashed] (0.7,-1.6) -- (2.1,0);
+  \end{scope}
+  % offset
+  \draw (2.1,0) -- (2.5,0);
+  \draw (2.85,0) circle (0.35);
+  \node at (2.69,0) {\small $-$};
+  \node at (3.01,0) {\small $+$};
+  \node[anchor=south] at (2.85,0.35) {$V_{os}$};
+  \draw (3.2,0) -- (3.4,0) \cicOtaSWP{$+$}{$-$}{$-$}{$+$};
+  \draw (2.1,-1.6) -- (cicOta_inn);
+  \draw (cicOta_outn) -- (6.4,0);
+  \draw (cicOta_outp) -- (6.4,-1.6);
+  \begin{scope}[red]
+    \draw (6.4,-2.0) rectangle (7.8,0.4);
+    \draw (6.4,0) -- (7.8,0);
+    \draw (6.4,-1.6) -- (7.8,-1.6);
+    \draw[dashed] (6.4,0) -- (7.8,-1.6);
+    \draw[dashed] (6.4,-1.6) -- (7.8,0);
+    \draw[->] (4.25,-2.8) -- (1.4,-2.8) -- (1.4,-2.0);
+    \draw[->] (4.25,-2.8) -- (7.1,-2.8) -- (7.1,-2.0);
+    \fill (4.25,-2.8) circle (0.075);
+    \draw (4.25,-2.8) -- (4.25,-3.05);
+    \node[anchor=north] at (4.25,-3.0) {random bit $r$};
+  \end{scope}
+  \draw (7.8,0) -- (8.4,0);
+  \draw (7.8,-1.6) -- (8.4,-1.6);
+  \scPort{8.46,0}{west}{\;$D$}
+  \scPort{8.46,-1.6}{west}{\;$\overline{D}$}
+
+  % ---- decision level: 1 sample = 0.5 ----
+  \begin{scope}[shift={(0.2,-5.35)}, x=0.5cm, y=0.65cm]
+    \draw[->] (0,-1.7) -- (17,-1.7) node[anchor=west] {$t$};
+    \draw[->] (0,-1.7) -- (0,1.7);
+    \draw[dashed] (0,0) -- (16.4,0);
+    \node[anchor=east] at (-0.1,0) {$V_r$};
+    \draw[red, very thick] (0,-1) -- (1,-1) -- (1,1) -- (2,1) -- (2,-1) -- (3,-1) -- (3,1) -- (5,1) -- (5,-1) -- (9,-1) -- (9,1) -- (11,1)
+      -- (11,-1) -- (13,-1) -- (13,1) -- (15,1) -- (15,-1) -- (16,-1);
+    \node[anchor=east, red] at (-0.1,-2.35) {$r$};
+    \foreach \k/\r in {0/0,1/1,2/0,3/1,4/1,5/0,6/0,7/0,8/0,9/1,10/1,11/0,12/0,13/1,14/1,15/0} \node[red] at ({\k+0.5},-2.35) {\r};
+    \draw[<->] (7,0) -- (7,-1);
+    \node[anchor=west] at (7.05,-0.5) {$V_{os}$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

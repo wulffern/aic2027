@@ -8,7 +8,7 @@
 %
 % The arrays start without charge, so the top plate node X settles halfway
 % between the inputs, at the input common mode. Each array stores half of the
-% differential voltage and nothing of the common mode. When the red switch
+% differential voltage and nothing of the common mode (blue). When the red switch
 % opens the charge is isolated. The search then moves the bottom plates to the
 % references, with switches that are not drawn, and the common mode at the
 % comparator does not depend on the common mode of the input.
@@ -18,28 +18,28 @@
   \input{tikz/ckt_lib.tex}
   \input{tikz/sc_lib.tex}
 
-  \scPort{0,2.4}{east}{$V_{i+}$\;}
+  \scPort{0,3.6}{east}{$V_{i+}$\;}
   \scPort{0,0}{east}{$V_{i-}$\;}
-  \draw (0.06,2.4) -- (0.4,2.4);
-  \draw (0.06,0) -- (0.4,0);
-  \scSwH{0.4}{2.4}{$\phi_{s}$}
-  \scSwH{0.4}{0}{$\phi_{s}$}
-  \draw (1.4,2.4) -- (2.0,2.4) \hcapacitor{$C$} -- (6.4,2.4) -- (6.4,1.6);
-  \draw (1.4,0) -- (2.0,0) \hcapacitor{$C$} -- (6.4,0) -- (6.4,0.8);
+  \draw (0.06,3.6) -- (0.3,3.6);
+  \draw (0.06,0) -- (0.3,0);
+  \scSwH{0.3}{3.6}{$\phi_{s}$}
+  \scSwH{0.3}{0}{$\phi_{s}$}
+  \draw (1.3,3.6) -- (1.7,3.6) \hcapacitor{$C$} -- (5.4,3.6) -- (5.4,2.2);
+  \draw (1.3,0) -- (1.7,0) \hcapacitor{$C$} -- (5.4,0) -- (5.4,1.4);
   \begin{scope}[red]
-    \draw (4.6,2.4) -- (4.6,1.7);
-    \scSwV{4.6}{1.7}{$\phi_{s}$}
-    \draw (4.6,0.7) -- (4.6,0);
+    \draw (3.9,3.6) -- (3.9,2.3);
+    \scSwV{3.9}{2.3}{$\phi_{s}$}
+    \draw (3.9,1.3) -- (3.9,0);
   \end{scope}
-  \fill (4.6,2.4) circle (0.075);
-  \fill (4.6,0) circle (0.075);
-  \draw (6.4,1.6) \cicOtaSSWP{$+$}{$-$};
-  \draw[->] (cicOtaS_out) -- (9.8,1.2);
-  \node[anchor=west] at (9.8,1.2) {SAR logic};
-  \node[anchor=south] at (5.0,2.4) {X};
-  \node[anchor=south, blue] at (2.8,3.1) {$+\frac{V_{i+}-V_{i-}}{2}-$};
-  \node[anchor=north, blue] at (2.8,-0.3) {$-\frac{V_{i+}-V_{i-}}{2}+$};
-  \node[anchor=west] at (5.6,3.2) {$V_X = \frac{V_{i+}+V_{i-}}{2}$};
+  \fill (3.9,3.6) circle (0.075);
+  \fill (3.9,0) circle (0.075);
+  \draw (5.4,2.2) \cicOtaSSWP{$+$}{$-$};
+  \draw[->] (cicOtaS_out) -- (8.4,1.8);
+  \node[anchor=west] at (8.4,1.8) {SAR logic};
+  \node[anchor=south] at (3.9,3.65) {X};
+  \node[anchor=south, blue] at (2.5,4.2) {$+\frac{V_{i+}-V_{i-}}{2}-$};
+  \node[anchor=north, blue] at (2.5,-0.3) {$-\frac{V_{i+}-V_{i-}}{2}+$};
+  \node[anchor=west] at (4.4,4.45) {$V_X = \frac{V_{i+}+V_{i-}}{2}$};
 
 \end{circuitikz}
 \end{document}

@@ -1,0 +1,81 @@
+\input{tikz/fig_header.tex}
+
+% Inductive load in a latch, after Park (JSSC 2007), with the calculated output beside
+% it.
+%
+% Left: the latch in the regeneration phase. Two NMOS transistors have
+% their gates connected to the drain of the other, and share a tail current. Each
+% drain has a load capacitance C to ground, and a load of an inductor L in series with a resistor R to the
+% supply. The input pair and the clocked transistors are left out.
+%
+% Right: the differential output V_o against time, with V_o = 1 as the logic level. It is
+% the step by step solution of C dV/dt = g_m V - i and L di/dt = V - R i, with
+% g_m R = 3 and a start value of 0.01. Time is in units of RC. Without L (black) the
+% time constant is C/(g_m - 1/R) = 0.50 RC, and the output reaches the logic level after
+% 2.30 RC. With L = R^2 C/2.41 (red), which is the limit for ringing in the
+% reset phase, the time constant is 0.40 RC and the output reaches the logic level
+% after 1.88 RC. The inductor holds back the change in the load current, so more of
+% the transistor current charges C.
+%
+% The inductors and the output with inductors are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \draw (0.4,6.3) -- (4.6,6.3);
+  \foreach \x/\a in {1.0/east,4.0/west} {
+    \draw[red] (\x,6.3) to [L] (\x,4.9);
+    \draw (\x,3.3) \vresistor{};
+    \draw (\x,3.3) -- (\x,2.7);
+    \fill (\x,3.1) circle (0.075);
+  }
+  \node[anchor=west, red] at (1.3,5.6) {$L$};
+  \node[anchor=east, red] at (3.85,5.6) {$L$};
+  \node[anchor=west] at (1.15,4.1) {$R$};
+  \node[anchor=east] at (3.85,4.1) {$R$};
+  \draw (1.0,1.1) to [Tnmos, n=MA, mirror] (1.0,2.7);
+  \draw (4.0,1.1) to [Tnmos, n=MB] (4.0,2.7);
+  \draw (MA.gate) -- (1.98,2.2) -- (3.02,3.1) -- (4.0,3.1);
+  \draw (MB.gate) -- (3.02,2.2) -- (1.98,3.1) -- (1.0,3.1);
+  \draw (1.0,1.1) -- (4.0,1.1);
+  \fill (2.5,1.1) circle (0.075);
+  \draw (2.5,1.1) to [I] (2.5,0.0);
+  \draw (2.5,0.0) \vground;
+  % load capacitors
+  \draw (0.2,1.5) \vcapacitor{};
+  \draw (0.2,1.5) \vground;
+  \draw (0.2,3.1) -- (1.0,3.1);
+  \node[anchor=east] at (-0.05,2.3) {$C$};
+  \draw (4.8,1.5) \vcapacitor{};
+  \draw (4.8,1.5) \vground;
+  \draw (4.0,3.1) -- (4.8,3.1);
+  \node[anchor=west] at (5.05,2.3) {$C$};
+
+  % ---- calculated: 1 RC = 1.5, logic level = 4.9 ----
+  \begin{scope}[shift={(6.2,0.4)}, x=1.5cm, y=4.9cm]
+    \draw[->] (0,0) -- (2.7,0);
+    \draw[->] (0,0) -- (0,1.2) node[anchor=west] {$V_o$};
+    \foreach \k in {1,2} \draw (\k,0) -- (\k,-0.02) node[anchor=north] {\k};
+    \node[anchor=north] at (2.55,-0.02) {$t/RC$};
+    \draw[dashed, thin] (0,1) -- (2.6,1);
+    \draw[very thick]
+    (0.000,0.010) -- (0.100,0.012) -- (0.200,0.015) -- (0.300,0.018) -- (0.400,0.022)
+     -- (0.500,0.027) -- (0.600,0.033) -- (0.700,0.041) -- (0.800,0.050)
+     -- (0.900,0.060) -- (1.000,0.074) -- (1.100,0.090) -- (1.200,0.110) -- (1.300,0.135)
+     -- (1.400,0.164) -- (1.500,0.201) -- (1.600,0.245) -- (1.700,0.300)
+     -- (1.800,0.366) -- (1.900,0.447) -- (2.000,0.546) -- (2.100,0.667) -- (2.200,0.814)
+     -- (2.303,1.000);
+    \draw[very thick, red]
+    (0.000,0.010) -- (0.100,0.012) -- (0.200,0.015) -- (0.300,0.019) -- (0.400,0.025)
+     -- (0.500,0.031) -- (0.600,0.040) -- (0.700,0.052) -- (0.800,0.066)
+     -- (0.900,0.085) -- (1.000,0.109) -- (1.100,0.140) -- (1.200,0.180) -- (1.300,0.231)
+     -- (1.400,0.297) -- (1.500,0.382) -- (1.600,0.491) -- (1.700,0.631)
+     -- (1.800,0.811) -- (1.884,1.000);
+    \node[anchor=east, red] at (1.5,0.47) {with $L$};
+    \node[anchor=west, align=left] at (1.98,0.33) {without\\$L$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

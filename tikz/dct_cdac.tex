@@ -9,6 +9,10 @@
 % When the red switch opens the charge on the top plate is trapped. Moving a
 % bottom plate from ground to V_R then adds a binary fraction of V_R to the top
 % plate. The array is the sample and hold, the subtractor and the DAC at once.
+%
+% The comparator and the SAR logic are drawn above the array. The top plate goes
+% to the negative input of the comparator, and the positive input is at ground.
+% The dashed line from the SAR logic sets the bottom plate switches.
 
 \begin{circuitikz}[american, thick, transform shape]
 
@@ -16,46 +20,48 @@
   \input{tikz/sc_lib.tex}
 
   \foreach \k/\lab in {0/{8C},1/{4C},2/{2C},3/{C},4/{C}} {
-    \pgfmathsetmacro{\x}{2.5*\k}
-    \draw (\x,0) \vcapacitor{$\lab$};
-    \fill (\x,1.6) circle (0.075);
+    \pgfmathsetmacro{\x}{1.9*\k}
+    \draw (\x,0) \vcapacitor{};
+    \node[anchor=west] at (\x+0.2,0.8) {$\lab$};
     % The three way switch: hinge at the top, contacts below
     \fill (\x,0) circle (0.055);
-    \draw (\x,0) -- (\x-0.72,-0.78);
-    \foreach \d in {-0.75,0,0.75} { \fill (\x+\d,-0.85) circle (0.055); }
-    \draw (\x-0.75,-0.85) -- (\x-0.75,-1.6);
-    \fill (\x-0.75,-1.6) circle (0.075);
-    \draw (\x,-0.85) -- (\x,-2.3);
-    \fill (\x,-2.3) circle (0.075);
-    \draw (\x+0.75,-0.85) -- (\x+0.75,-1.15) \vground;
+    \draw (\x,0) -- (\x-0.55,-0.72);
+    \foreach \d in {-0.58,0,0.58} { \fill (\x+\d,-0.8) circle (0.055); }
+    \draw (\x-0.58,-0.8) -- (\x-0.58,-1.5);
+    \fill (\x-0.58,-1.5) circle (0.075);
+    \draw (\x,-0.8) -- (\x,-2.1);
+    \fill (\x,-2.1) circle (0.075);
+    \draw (\x+0.58,-0.8) -- (\x+0.58,-1.0) \vground;
   }
   % Rails
-  \draw (-1.5,-1.6) -- (9.25,-1.6);
-  \scPort{-1.56,-1.6}{east}{$V_{in}$\;}
-  \draw (-1.5,-2.3) -- (10.0,-2.3);
-  \scPort{-1.56,-2.3}{east}{$V_{R}$\;}
+  \draw (-1.1,-1.5) -- (7.02,-1.5);
+  \scPort{-1.16,-1.5}{east}{$V_{in}$\;}
+  \draw (-1.1,-2.1) -- (7.6,-2.1);
+  \scPort{-1.16,-2.1}{east}{$V_{R}$\;}
 
   % Top plate and comparator
-  \draw (0,1.6) -- (12.6,1.6);
-  \draw (12.6,1.6) \cicOtaSSWP{$-$}{$+$};
-  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \draw (7.6,1.6) -- (0,1.6) -- (0,3.9) -- (2.2,3.9);
+  \foreach \k in {1,2,3} { \fill ({1.9*\k},1.6) circle (0.075); }
+  \draw (2.2,3.9) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- ++(0,-0.2) \vground;
   \begin{scope}[red]
-    \draw (11.4,1.6) -- (11.4,1.05);
-    \fill (11.4,1.05) circle (0.055);
-    \draw (11.4,1.05) -- (11.4,0.3);
-    \fill (11.4,0.3) circle (0.055);
-    \draw (11.4,0.3) -- (11.4,0) \vground;
-    \node[anchor=east] at (11.3,0.65) {$\phi_s$};
+    \draw (1.0,3.9) -- (1.0,3.35);
+    \fill (1.0,3.35) circle (0.055);
+    \draw (1.0,3.35) -- (1.0,2.65);
+    \fill (1.0,2.65) circle (0.055);
+    \draw (1.0,2.65) -- (1.0,2.4) \vground;
+    \node[anchor=east] at (0.95,3.0) {$\phi_s$};
   \end{scope}
-  \fill (11.4,1.6) circle (0.075);
+  \fill (1.0,3.9) circle (0.075);
+  \fill (0,1.6) circle (0.075);
 
   % The register that closes the loop
-  \draw (16.0,0.5) rectangle (18.2,1.9);
-  \node[align=center] at (17.1,1.2) {SAR\\logic};
-  \draw[->] (cicOtaS_out) -- (16.0,1.2);
-  \draw[dashed, ->] (17.1,0.5) -- (17.1,-0.75) -- (12.2,-0.75) -- (11.2,-0.75);
-  \node[anchor=north] at (14.2,-0.8) {sets the bottom plate switches};
-  \draw[->] (18.2,1.2) -- (18.9,1.2) node[anchor=west] {$D$};
+  \draw (5.5,2.8) rectangle (7.4,4.2);
+  \node[align=center] at (6.45,3.5) {SAR\\logic};
+  \draw[->] (cicOtaS_out) -- (5.5,3.5);
+  \draw[dashed, ->] (6.45,2.8) -- (6.45,2.15) -- (9.0,2.15) -- (9.0,-0.4) -- (8.3,-0.4);
+  \node[anchor=east] at (6.4,2.15) {sets the bottom plate switches};
+  \draw[->] (7.4,3.5) -- (8.4,3.5) node[anchor=west] {$D$};
 
 \end{circuitikz}
 \end{document}

@@ -1,0 +1,68 @@
+\input{tikz/fig_header.tex}
+
+% Dynamic biasing of the amplifier in a switched-capacitor integrator, after
+% Kasha (JSSC 1999). The horizontal axis is time, and shows the integration phase
+% followed by the hold phase.
+%
+% Upper plot: the bias current. It is 4I during the first 3/8 of the integration
+% phase, where the amplifier slews. It is I in the rest of the phase, where the
+% output settles. In the hold phase it is I/4.
+%
+% Lower plot: the output voltage for a step of 1, calculated with an amplifier
+% where the slew rate is proportional to the bias current, and the
+% transconductance is proportional to the square root of it. With a constant bias
+% current I, black, the slewing takes 57 % of the integration phase. The error at
+% the end of the phase is 0.2 %. With the dynamic bias, red, the slewing takes
+% 12 %, and the error is 0.2 % already when the current is reduced to I.
+%
+% The dynamic bias current and its output are red.
+
+\begin{tikzpicture}[thick]
+
+  % ---- phases ----
+  \node[anchor=south] at (2.1,6.1) {integrate};
+  \node[anchor=south] at (6.3,6.1) {hold};
+  \draw[<->] (0,6.1) -- (4.2,6.1);
+  \draw[<->] (4.2,6.1) -- (8.4,6.1);
+  \foreach \x in {1.575,4.2} { \draw[thin, dashed, gray] (\x,0) -- (\x,6.1); }
+
+  % ---- bias current, I = 0.55 cm ----
+  \begin{scope}[shift={(0,3.2)}]
+    \draw[->] (0,0) -- (8.9,0) node[anchor=west] {$t$};
+    \draw[->] (0,0) -- (0,2.7);
+    \node[anchor=east] at (-0.1,2.7) {$I_{bias}$};
+    \draw[very thick] (0,0.55) -- (8.4,0.55);
+    \draw[very thick, red] (0,0) -- (0,2.2) -- (1.575,2.2) -- (1.575,0.55) -- (4.2,0.55)
+      -- (4.2,0.1375) -- (8.4,0.1375);
+    \node[anchor=east] at (-0.1,2.2) {$4I$};
+    \node[anchor=east] at (-0.1,0.6) {$I$};
+    \node[red] at (0.79,1.4) {slew};
+    \node[red] at (2.9,1.4) {settle};
+    \node[red, anchor=west] at (8.4,0.35) {$I/4$};
+    \node[anchor=south] at (6.3,0.6) {constant};
+  \end{scope}
+
+  % ---- output voltage, 1 = 2.0 cm ----
+  \begin{scope}[x=4.2cm, y=2.0cm]
+    \draw[->] (0,0) -- (2.12,0) node[anchor=west] {$t$};
+    \draw[->] (0,0) -- (0,1.25);
+    \node[anchor=east] at (-0.024,1.22) {$V_{o}$};
+    \draw (-0.02,1) -- (0.02,1);
+    \node[anchor=east] at (-0.024,0.95) {1};
+    \draw[very thick] plot coordinates {(0.000,0.000) (0.567,0.850) (0.590,0.881) (0.620,0.912)
+      (0.660,0.941) (0.700,0.960) (0.750,0.976) (0.800,0.985) (0.860,0.992) (0.930,0.996)
+      (1.000,0.998) (2.000,0.998)};
+    \draw[very thick, red] plot coordinates {(0.000,0.000) (0.117,0.702) (0.130,0.770) (0.150,0.846)
+      (0.170,0.897) (0.200,0.943) (0.240,0.975) (0.280,0.989) (0.330,0.996) (0.375,0.998)
+      (0.450,0.999) (0.500,1.000) (2.000,1.000)};
+    \node[anchor=west] at (0.42,0.5) {constant bias};
+    \node[anchor=south, red] at (0.68,1.02) {dynamic bias};
+    \foreach \x/\l in {0.375/{3T/8},1/T,2/{2T}} {
+      \draw (\x,-0.04) -- (\x,0.04);
+      \node[anchor=north] at (\x,-0.04) {$\l$};
+    }
+    \node[anchor=north] at (0,-0.04) {0};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

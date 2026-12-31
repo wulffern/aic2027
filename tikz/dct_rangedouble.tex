@@ -16,37 +16,36 @@
 %
 % The curves are calculated from these expressions.
 
-\begin{tikzpicture}[thick, x=4.6cm, y=2.2cm]
+\begin{tikzpicture}[thick, x=4.0cm, y=2.8cm]
 
   \draw[gray, thin, dashed] (-1.05,0.5) -- (1.05,0.5);
   \draw[gray, thin, dashed] (-1.05,-0.5) -- (1.05,-0.5);
-  \draw[->] (-1.12,0) -- (1.18,0) node[anchor=west] {$V_{in}/V_R$};
-  \draw[->] (0,-1.15) -- (0,1.2) node[anchor=south] {$V_{res}/V_R$};
+  \draw[->] (-1.1,0) -- (1.15,0) node[anchor=west] {$V_{in}/V_R$};
+  \draw[->] (0,-1.12) -- (0,1.17) node[anchor=south] {$V_{res}/V_R$};
   \foreach \x in {-1, -0.75, -0.25, 0.25, 0.75, 1} {
     \draw (\x,0.03) -- (\x,-0.03);
   }
   \node[anchor=north] at (1,-0.05) {$1$};
   \node[anchor=north] at (-1,-0.05) {$-1$};
   \foreach \x/\l in {-0.75/{-\frac{3}{4}}, -0.25/{-\frac{1}{4}}, 0.25/{\frac{1}{4}}, 0.75/{\frac{3}{4}}} {
-    \node[anchor=south west] at (\x,0.02) {\small $\l$};
+    \node[anchor=south west] at (\x,0.02) {$\l$};
   }
-  \foreach \y/\l in {1/{1}, 0.5/{\frac{1}{2}}} {
+  \foreach \y in {1, 0.5} {
     \draw (-0.015,\y) -- (0.015,\y);
-    \node[anchor=east, fill=white, inner sep=1pt] at (-0.03,\y) {\small $\l$};
     \draw (-0.015,-\y) -- (0.015,-\y);
-    \node[anchor=west, fill=white, inner sep=1pt] at (0.03,-\y) {\small $-\l$};
   }
-
+  \node[anchor=east] at (-0.03,1) {$1$};
+  \node[anchor=south east] at (-0.02,0.5) {$\frac{1}{2}$};
+  \node[anchor=west] at (0.03,-1) {$-1$};
+  \node[anchor=north west] at (0.02,-0.5) {$-\frac{1}{2}$};
   % Two comparators: the parts that the red curve does not cover
   \draw[dashed] (-1,-1) -- (-0.75,-0.5);
   \draw[dashed] (0.75,0.5) -- (1,1);
-
   % Four comparators
   \draw[red, very thick] (-1,0) -- (-0.75,0.5) -- (-0.75,-0.5) -- (-0.25,0.5) -- (-0.25,-0.5)
     -- (0.25,0.5) -- (0.25,-0.5) -- (0.75,0.5) -- (0.75,-0.5) -- (1,0);
-
-  \node[anchor=west] at (1.02,0.95) {2 comparators};
-  \node[red, anchor=west] at (1.02,-0.4) {4 comparators};
+  \node[anchor=east] at (0.9,0.9) {2 comparators};
+  \node[red, anchor=north] at (0.75,-0.55) {4 comparators};
 
 \end{tikzpicture}
 \end{document}

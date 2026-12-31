@@ -1,0 +1,89 @@
+\input{tikz/fig_header.tex}
+
+% A cascade of two sigma-delta loops with a multibit quantizer in the last stage,
+% after Brandt (JSSC 1991).
+%
+% The upper loop has a second-order loop filter and a 1-bit quantizer. Its feedback
+% DAC has two levels, and is linear. The difference between the DAC output and the
+% quantizer input is the quantization error E_1 of the first loop.
+%
+% E_1 is the input of the lower loop, which has a first-order filter and an N-bit
+% quantizer. The feedback DAC of this loop has N bits, red, and adds the error
+% E_D.
+%
+% To the right is the digital part. The output of the first loop is delayed by one
+% clock, and the output of the second loop is multiplied by (1 - z^-1)^2 and
+% subtracted. This cancels E_1. E_D is in the output of the second loop, so
+% it is multiplied by the same factor, and is shaped with second order. It is not
+% added at the input X.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  % ---- first loop ----
+  \draw[->] (0.2,4.5) -- (0.95,4.5);
+  \node[anchor=south] at (0.3,4.5) {$X$};
+  \sfgSum{1.2}{4.5}
+  \draw[->] (1.45,4.5) -- (1.9,4.5);
+  \draw (1.9,4.0) rectangle (3.7,5.0);
+  \node[align=center] at (2.8,4.5) {2nd order};
+  \draw[->] (3.7,4.5) -- (4.7,4.5);
+  \draw (4.7,4.0) rectangle (6.1,5.0);
+  \node at (5.4,4.5) {1 bit};
+  \draw[->] (6.1,4.5) -- (7.4,4.5);
+  \fill (6.5,4.5) circle (0.075);
+  \draw[->] (6.5,4.5) -- (6.5,3.1) -- (6.1,3.1);
+  \draw (4.7,2.7) rectangle (6.1,3.5);
+  \node at (5.4,3.1) {DAC};
+  \draw[->] (4.7,3.1) -- (1.2,3.1) -- (1.2,4.25);
+  \node[anchor=west] at (1.25,4.0) {$-$};
+
+  % ---- the error of the first loop ----
+  \fill (4.2,4.5) circle (0.075);
+  \draw[->] (4.2,4.5) -- (4.2,2.0) -- (3.05,2.0);
+  \fill (2.8,3.1) circle (0.075);
+  \draw[->] (2.8,3.1) -- (2.8,2.25);
+  \sfgSum{2.8}{2.0}
+  \node[anchor=north] at (3.25,1.97) {$-$};
+  \draw[->] (2.55,2.0) -- (0.4,2.0) -- (0.4,0.6) -- (0.95,0.6);
+  \node[anchor=south] at (1.4,2.0) {$E_{1}$};
+
+  % ---- second loop ----
+  \sfgSum{1.2}{0.6}
+  \draw[->] (1.45,0.6) -- (1.9,0.6);
+  \draw (1.9,0.1) rectangle (3.7,1.1);
+  \node at (2.8,0.6) {1st order};
+  \draw[->] (3.7,0.6) -- (4.7,0.6);
+  \draw (4.7,0.1) rectangle (6.1,1.1);
+  \node at (5.4,0.6) {$N$ bits};
+  \draw[->] (6.1,0.6) -- (7.4,0.6);
+  \fill (6.5,0.6) circle (0.075);
+  \begin{scope}[red]
+    \draw[->] (6.5,0.6) -- (6.5,-0.8) -- (6.1,-0.8);
+    \draw (4.7,-1.2) rectangle (6.1,-0.4);
+    \node at (5.4,-0.8) {DAC};
+    \draw[->] (4.7,-0.8) -- (3.05,-0.8);
+    \sfgSum{2.8}{-0.8}
+    \draw[->] (2.8,-1.6) -- (2.8,-1.05);
+    \node[anchor=west] at (2.85,-1.5) {$E_{D}$};
+    \draw[->] (2.55,-0.8) -- (1.2,-0.8) -- (1.2,0.35);
+    \node[anchor=west] at (1.25,0.1) {$-$};
+  \end{scope}
+
+  % ---- digital ----
+  \draw (7.4,4.0) rectangle (9.6,5.0);
+  \node at (8.5,4.5) {$z^{-1}$};
+  \draw (7.4,0.1) rectangle (9.6,1.1);
+  \node at (8.5,0.6) {$(1-z^{-1})^{2}$};
+  \draw[->] (8.5,4.0) -- (8.5,2.8);
+  \draw[->] (8.5,1.1) -- (8.5,2.3);
+  \sfgSum{8.5}{2.55}
+  \node[anchor=west] at (8.55,2.05) {$-$};
+  \draw[->] (8.75,2.55) -- (9.6,2.55);
+  \node[anchor=west] at (9.6,2.55) {$Y$};
+
+\end{circuitikz}
+\end{document}

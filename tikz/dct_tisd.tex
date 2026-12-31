@@ -1,0 +1,111 @@
+\input{tikz/fig_header.tex}
+
+% Two time-interleaved sigma-delta modulators with one set of integrators and
+% two quantizers Q_1 and Q_2, drawn with two integrators. Q_2 converts the
+% sample after that of Q_1, so its input must include the output D_1.
+%
+% Top: the missing term is added in analog, after Caldwell (JSSC 2006). Q_1
+% decides first. The output D_1 goes through a DAC, and is subtracted at the
+% input of Q_2, which is clocked a short time later. Both outputs are fed back to
+% the two summing nodes. The DACs of these paths are not drawn. The original
+% has three integrators.
+%
+% Bottom: the missing term is subtracted in digital, after Lee (JSSC 2007). The
+% input of Q_2 is the output of the first integrator, which does not include D_1. D_1 is
+% subtracted from the output of Q_2 in digital. The output of Q_2 is fed back to both
+% summing nodes, and D_1 to the second one. The two quantizers decide at the
+% same time. Scale factors are not drawn.
+%
+% The path of the missing term is red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  % ================ analog ================
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw[->] (0.06,0) -- (0.85,0);
+  \sfgSum{1.1}{0}
+  \draw[->] (1.35,0) -- (1.7,0);
+  \draw (1.7,-0.5) rectangle (2.5,0.5);
+  \node at (2.1,0) {$\displaystyle\int$};
+  \draw[->] (2.5,0) -- (2.95,0);
+  \sfgSum{3.2}{0}
+  \draw[->] (3.45,0) -- (3.8,0);
+  \draw (3.8,-0.5) rectangle (4.6,0.5);
+  \node at (4.2,0) {$\displaystyle\int$};
+  \draw (4.6,0) -- (5.0,0);
+  \fill (5.0,0) circle (0.075);
+  \draw[->] (5.0,0) -- (5.0,0.95) -- (6.7,0.95);
+  \draw[->] (5.0,0) -- (5.0,-0.95) -- (5.65,-0.95);
+  \draw[->] (6.15,-0.95) -- (6.7,-0.95);
+  \foreach \y/\k in {0.95/1,-0.95/2} {
+    \draw (6.7,{\y-0.4}) rectangle (7.7,{\y+0.4});
+    \node at (7.2,\y) {$Q_{\k}$};
+    \draw[->] (7.7,\y) -- (9.6,\y) node[anchor=west] {$D_{\k}$};
+    \fill (9.1,\y) circle (0.075);
+    \draw (9.1,\y) -- (9.1,{2*\y}) -- (1.1,{2*\y});
+    \fill (3.2,{2*\y}) circle (0.075);
+  }
+  \foreach \x in {1.1,3.2} {
+    \draw[->] (\x,1.9) -- (\x,0.25);
+    \draw[->] (\x,-1.9) -- (\x,-0.25);
+    \node[anchor=east] at (\x,0.5) {$-$};
+    \node[anchor=east] at (\x,-0.5) {$-$};
+  }
+  \begin{scope}[red]
+    \fill (8.4,0.95) circle (0.075);
+    \draw[->] (8.4,0.95) -- (8.4,0) -- (7.7,0);
+    \draw (6.7,-0.35) rectangle (7.7,0.35);
+    \node at (7.2,0) {DAC};
+    \draw[->] (6.7,0) -- (5.9,0) -- (5.9,-0.7);
+    \sfgSum{5.9}{-0.95}
+    \node[anchor=west] at (5.9,-0.5) {$-$};
+  \end{scope}
+
+  % ================ digital ================
+  \begin{scope}[shift={(0,-4.7)}]
+    \scPort{0,0}{east}{$V_{in}$\;}
+    \draw[->] (0.06,0) -- (0.85,0);
+    \sfgSum{1.1}{0}
+    \draw[->] (1.35,0) -- (1.7,0);
+    \draw (1.7,-0.5) rectangle (2.5,0.5);
+    \node at (2.1,0) {$\displaystyle\int$};
+    \draw[->] (2.5,0) -- (3.45,0);
+    \sfgSum{3.7}{0}
+    \draw[->] (3.95,0) -- (4.3,0);
+    \draw (4.3,-0.5) rectangle (5.1,0.5);
+    \node at (4.7,0) {$\displaystyle\int$};
+    \draw[->] (5.1,0) -- (6.3,0);
+    \draw (6.3,-0.4) rectangle (7.3,0.4);
+    \node at (6.8,0) {$Q_{1}$};
+    \draw[->] (7.3,0) -- (9.6,0) node[anchor=west] {$D_{1}$};
+    \fill (2.9,0) circle (0.075);
+    \draw[->] (2.9,0) -- (2.9,1.1) -- (6.3,1.1);
+    \draw (6.3,0.7) rectangle (7.3,1.5);
+    \node at (6.8,1.1) {$Q_{2}$};
+    \draw[->] (7.3,1.1) -- (8.45,1.1);
+    \draw[->] (8.95,1.1) -- (9.6,1.1) node[anchor=west] {$D_{2}$};
+    \fill (7.8,1.1) circle (0.075);
+    \draw (7.8,1.1) -- (7.8,2.0) -- (1.1,2.0);
+    \fill (3.7,2.0) circle (0.075);
+    \draw[->] (1.1,2.0) -- (1.1,0.25);
+    \draw[->] (3.7,2.0) -- (3.7,0.25);
+    \fill (7.8,0) circle (0.075);
+    \draw[->] (7.8,0) -- (7.8,-1.0) -- (3.7,-1.0) -- (3.7,-0.25);
+    \node[anchor=east] at (1.1,0.5) {$-$};
+    \node[anchor=east] at (3.7,0.5) {$-$};
+    \node[anchor=east] at (3.7,-0.5) {$-$};
+    \begin{scope}[red]
+      \fill (8.7,0) circle (0.075);
+      \draw[->] (8.7,0) -- (8.7,0.85);
+      \sfgSum{8.7}{1.1}
+      \node[anchor=west] at (8.7,0.6) {$-$};
+      \node[anchor=south] at (8.9,1.4) {digital};
+    \end{scope}
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

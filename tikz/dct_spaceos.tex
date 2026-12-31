@@ -2,11 +2,12 @@
 
 % Pipelined oversampling, after Paul (JSSC 1999).
 %
-% (a) A sigma-delta converter. The modulator, SD, is used N times for each
+% (a) A sigma-delta converter, at the top. The modulator, SD, is used N times for each
 % output, with the state of its integrators going from one cycle to the
-% next through the loop. The output rate is the clock rate divided by N.
+% next through the loop. The decimator, DEC, has a loop for its own state. The
+% output rate is the clock rate divided by N.
 %
-% (b) The loop is unrolled into a pipeline. N stages do the N cycles. Each
+% (b) Below, the loop is unrolled into a pipeline. N stages do the N cycles. Each
 % stage gets the input sample and the state of the integrators from the
 % stage before, red, and gives a digital value to the decimator, DEC, which is
 % also a pipeline. Each stage works on a new sample in every clock cycle, and
@@ -17,43 +18,39 @@
   \input{tikz/ckt_lib.tex}
   \input{tikz/sc_lib.tex}
 
-  \newcommand{\dctBox}[4]{% x, y, text, colour
-    \draw[#4] (#1,{#2-0.45}) rectangle ({#1+1.3},{#2+0.45});
-    \node[#4] at ({#1+0.65},#2) {#3};
+  \newcommand{\dctBox}[3]{% x, y, text
+    \draw (#1,{#2-0.5}) rectangle ({#1+1.5},{#2+0.5});
+    \node at ({#1+0.75},#2) {#3};
   }
 
   % ---- (a) ----
+  \node[anchor=west] at (-0.4,1.05) {(a) in time};
   \node[anchor=east] at (0,0) {$x$};
-  \draw[->] (0,0) -- (0.7,0);
-  \dctBox{0.7}{0}{SD}{black}
-  \draw[red, ->] (2.0,0) -- (2.4,0) -- (2.4,0.95) -- (0.35,0.95) -- (0.35,0.25) -- (0.7,0.25);
-  \draw[->] (1.35,-0.45) -- (1.35,-1.35);
-  \dctBox{0.7}{-1.8}{DEC}{black}
-  \draw[red, ->] (2.0,-1.8) -- (2.4,-1.8) -- (2.4,-0.95) -- (0.35,-0.95) -- (0.35,-1.6) -- (0.7,-1.6);
-  \draw[->] (1.35,-2.25) -- (1.35,-2.9);
-  \node[anchor=north] at (1.35,-2.9) {$D$ at $f_{clk}/N$};
-  \node[anchor=north] at (1.35,-3.6) {(a) in time};
+  \draw[->] (0,0) -- (2.2,0);
+  \dctBox{2.2}{0}{SD}
+  \draw[->] (3.7,0) -- (5.2,0);
+  \dctBox{5.2}{0}{DEC}
+  \draw[red, ->] (3.7,0.28) -- (3.95,0.28) -- (3.95,1.0) -- (1.75,1.0) -- (1.75,0.28) -- (2.2,0.28);
+  \draw[red, ->] (6.7,0.28) -- (6.95,0.28) -- (6.95,1.0) -- (4.75,1.0) -- (4.75,0.28) -- (5.2,0.28);
+  \draw[->] (6.7,0) -- (7.6,0) node[anchor=west] {$D$ at $f_{clk}/N$};
 
   % ---- (b) ----
-  \begin{scope}[shift={(4.6,0)}]
+  \begin{scope}[shift={(0,-2.8)}]
+    \node[anchor=west] at (-0.4,1.05) {(b) in a pipeline};
     \node[anchor=east] at (0,0) {$x$};
     \draw[->] (0,0) -- (0.6,0);
-    \dctBox{0.6}{0}{SD 1}{black}
-    \dctBox{3.0}{0}{SD 2}{black}
-    \dctBox{7.0}{0}{SD $N$}{black}
-    \dctBox{0.6}{-1.8}{DEC 1}{black}
-    \dctBox{3.0}{-1.8}{DEC 2}{black}
-    \dctBox{7.0}{-1.8}{DEC $N$}{black}
-    \foreach \y in {0,-1.8} {
-      \draw[red, ->] (1.9,\y) -- (3.0,\y);
-      \draw[red, ->] (4.3,\y) -- (5.2,\y);
-      \node at (5.65,\y) {$\cdots$};
-      \draw[red, ->] (6.1,\y) -- (7.0,\y);
+    \foreach \y/\n in {0/SD, -1.9/DEC} {
+      \dctBox{0.6}{\y}{\n{} 1}
+      \dctBox{3.2}{\y}{\n{} 2}
+      \dctBox{7.4}{\y}{\n{} $N$}
+      \draw[red, ->] (2.1,\y) -- (3.2,\y);
+      \draw[red, ->] (4.7,\y) -- (5.6,\y);
+      \node at (6.05,\y) {$\cdots$};
+      \draw[red, ->] (6.5,\y) -- (7.4,\y);
     }
-    \foreach \x in {1.25,3.65,7.65} { \draw[->] (\x,-0.45) -- (\x,-1.35); }
-    \draw[->] (7.65,-2.25) -- (7.65,-2.9);
-    \node[anchor=north] at (7.65,-2.9) {$D$ at $f_{clk}$};
-    \node[anchor=north] at (4.4,-3.6) {(b) in a pipeline};
+    \foreach \x in {1.35,3.95,8.15} { \draw[->] (\x,-0.5) -- (\x,-1.4); }
+    \draw[->] (8.15,-2.4) -- (8.15,-3.1);
+    \node[anchor=north] at (8.15,-3.1) {$D$ at $f_{clk}$};
   \end{scope}
 
 \end{circuitikz}

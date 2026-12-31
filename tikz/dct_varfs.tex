@@ -1,0 +1,76 @@
+\input{tikz/fig_header.tex}
+
+% A second-order sigma-delta modulator with variable full-scale, after Kim
+% (JSSC 1995).
+%
+% Top: the modulator has two integrators, a one-bit quantizer and a feedback
+% DAC to the two summing nodes. A resistor network divides the reference of
+% the DAC by N. The largest input is then V_ref/N, and a smaller input uses the
+% full range of the modulator, without an amplifier in front.
+%
+% Bottom: the signal-to-noise ratio (SNR) as a function of the input level, for N
+% of 1 and 8. The quantization noise is divided by N squared. The electrical noise
+% is constant, and is 14.4 dB below the quantization noise at N = 1. It is
+% calculated with this value to give the measured increase of 13 dB for N = 8. Without electrical noise it is 18 dB.
+% The line for N = 8 ends at an input 18 dB below V_ref. The SNR of 70 dB
+% for N = 1 at full input is chosen for the drawing.
+%
+% The divider and the result with it are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  % ---- modulator ----
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw[->] (0.06,0) -- (1.05,0);
+  \foreach \x in {1.3,4.1} {
+    \sfgSum{\x}{0}
+    \draw[->] ({\x+0.25},0) -- ({\x+0.75},0);
+    \draw ({\x+0.75},-0.5) rectangle ({\x+1.75},0.5);
+    \node at ({\x+1.25},0) {$\displaystyle\int$};
+    \draw[->] (\x,-1.6) -- (\x,-0.25);
+    \node[anchor=east] at (\x,-0.5) {$-$};
+  }
+  \draw[->] (3.05,0) -- (3.85,0);
+  \draw[->] (5.85,0) -- (6.7,0);
+  \draw (6.7,-0.5) rectangle (7.7,0.5);
+  \draw (6.9,-0.25) -- (7.2,-0.25) -- (7.2,0.25) -- (7.5,0.25);
+  \draw[->] (7.7,0) -- (9.5,0) node[anchor=west] {$D$};
+  \fill (8.6,0) circle (0.075);
+  \draw[->] (8.6,0) -- (8.6,-1.6) -- (7.7,-1.6);
+  \draw (6.3,-2.0) rectangle (7.7,-1.2);
+  \node at (7.0,-1.6) {DAC};
+  \draw (6.3,-1.6) -- (1.3,-1.6);
+  \fill (4.1,-1.6) circle (0.075);
+  \begin{scope}[red]
+    \draw (3.4,-3.1) rectangle (5.2,-2.3);
+    \node at (4.3,-2.7) {$1/N$};
+    \draw[->] (5.2,-2.7) -- (7.0,-2.7) -- (7.0,-2.0);
+    \node[anchor=west] at (7.05,-2.5) {$V_{ref}/N$};
+  \end{scope}
+  \scPort{2.4,-2.7}{east}{$V_{ref}$\;}
+  \draw[->] (2.46,-2.7) -- (3.4,-2.7);
+
+  % ---- calculated SNR: 10 dB input = 1.35 cm, 10 dB SNR = 0.51 cm ----
+  \begin{scope}[shift={(9.2,-6.95)}, x=0.135cm, y=0.051cm]
+    \draw[->] (-62,0) -- (4,0);
+    \draw[->] (-62,0) -- (-62,72);
+    \node[anchor=west] at (-61.5,68) {SNR [dB]};
+    \foreach \v in {-60,-40,-20,0} { \draw (\v,0) -- (\v,-2) node[anchor=north] {$\v$}; }
+    \foreach \v in {20,40,60} { \draw (-62,\v) -- (-62.8,\v) node[anchor=east] {$\v$}; }
+    \node[anchor=north] at (-30,-9) {input level [dB]};
+    \draw[very thick] (-62,8) -- (0,70);
+    \fill (0,70) circle (0.075cm);
+    \draw[very thick, red] (-62,21) -- (-18,65);
+    \fill[red] (-18,65) circle (0.075cm);
+    \node[anchor=east] at (-1,70.5) {$N = 1$};
+    \node[anchor=east, red] at (-20,65) {$N = 8$};
+    \draw[<->] (-38,32.6) -- (-38,44.4);
+    \node[anchor=north west] at (-38,32) {$13$ dB};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

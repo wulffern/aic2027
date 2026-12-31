@@ -54,13 +54,13 @@ runs = {
 hd2 = 20*np.log10(0.9*CURVE/2)
 fig = Figure("""Modelled output spectrum of an open loop VCO converter with a 31 stage
 ring. Logarithmic frequency axis, 0 dB is the input tone, and the shaded band
-is the signal band for an oversampling ratio of 64. Left: with a straight
+is the signal band for an oversampling ratio of 64. Top: with a straight
 tuning curve the quantization noise rises by 20 dB per decade, which is first
 order noise shaping with no feedback loop anywhere. Middle: a second order
-term of 5 percent in the tuning curve gives a second harmonic at %.0f dB, and
-the noise shaping is of no use. Right: two rings driven in opposite
+term of 5 percent in the tuning curve gives a second harmonic at %.0f dB, which
+is above the noise in the band. Bottom: two rings driven in opposite
 directions, and the difference of their outputs. The second harmonic
-cancels.""" % hd2, columns=3, hsep=1.3)
+cancels.""" % hd2, columns=1, vsep=0.75)
 res = {}
 for i, (title, y) in enumerate(runs.items()):
     Y = spectrum(y)
@@ -72,10 +72,11 @@ for i, (title, y) in enumerate(runs.items()):
         np.logspace(np.log10(200), np.log10(N/2), 260).astype(int)]))
     fx = [np.sqrt(a*b)/N for a, b in zip(edges, edges[1:])]
     py = [10*np.log10(np.mean(p[a:b])) for a, b in zip(edges, edges[1:])]
-    ax = fig.axes(title=title, xlabel="$f/f_s$",
-                  ylabel="Power [dB]" if i == 0 else None,
+    ax = fig.axes(title=title, xlabel="$f/f_s$" if i == 2 else None,
+                  ylabel="Power [dB]" if i == 1 else None,
                   xlog=True, xlim=(1e-4, 0.5), ylim=(-140, 5),
-                  width=4.6, height=4.6)
+                  width=9.2, height=1.95,
+                  options=[] if i == 2 else ["xticklabels=\\empty"])
     ax.vspan(1e-4, 0.5/OSR, colour="red", opacity=0.08)
     ax.plot(fx, py, colour="blue", style="thick", decimate=False)
 print("SNDR at OSR 64:", {k: round(float(v), 1) for k, v in res.items()},

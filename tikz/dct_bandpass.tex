@@ -1,0 +1,70 @@
+\input{tikz/fig_header.tex}
+
+% From a lowpass to a bandpass sigma-delta modulator, with the transformation in
+% Jantzi (JSSC 1993), z^-1 -> -z^-2.
+%
+% Above are the zeros of the noise transfer function in the z-plane. To the left is
+% the lowpass modulator of second order, NTF = (1 - z^-1)^2. It has two zeros at
+% z = 1, which is DC. To the right is the bandpass modulator, NTF = (1 + z^-2)^2. It
+% has two zeros at z = j and two at z = -j, which is a quarter of the sample rate.
+%
+% Below is the magnitude of the two noise transfer functions, calculated from DC to
+% half the sample rate. The lowpass, black, has its minimum at DC. The bandpass, red,
+% has its minimum at f_s/4, where the signal is. Both have a maximum of 12 dB.
+%
+% The bandpass zeros and curve are red.
+
+\begin{tikzpicture}[thick]
+
+  % ---- z-planes ----
+  \foreach \x in {2.0,7.0} {
+    \draw (\x,5.6) circle (1.1);
+    \draw[->] (\x-1.5,5.6) -- (\x+1.65,5.6);
+    \draw[->] (\x,4.2) -- (\x,7.1);
+  }
+  \draw[very thick] (3.1,5.6) circle (0.12);
+  \draw[very thick] (3.1,5.6) circle (0.21);
+  \node[anchor=south west] at (3.2,5.7) {DC};
+  \begin{scope}[red]
+    \foreach \y in {4.5,6.7} {
+      \draw[very thick] (7.0,\y) circle (0.12);
+      \draw[very thick] (7.0,\y) circle (0.21);
+    }
+    \node[anchor=south west] at (7.2,6.7) {$f_{s}/4$};
+    \draw[->, very thick] (3.95,6.3) -- (5.25,6.3);
+    \node[anchor=south] at (4.6,6.4) {$z^{-1} \rightarrow -z^{-2}$};
+  \end{scope}
+
+  % ---- calculated magnitude: 10 dB = 0.42 cm ----
+  \begin{scope}[shift={(0.4,2.6)}, x=17.0cm, y=0.042cm]
+    \fill[gray!25] (0.24,-50) rectangle (0.26,18);
+    \draw[->] (0,-50) -- (0.53,-50) node[anchor=west] {$f$};
+    \draw[->] (0,-50) -- (0,24);
+    \foreach \y in {-40,-20,0} {
+      \draw[thin, gray] (0,\y) -- (0.5,\y);
+      \node[anchor=east] at (-0.006,\y) {$\y$};
+    }
+    \node[anchor=east] at (-0.006,16) {[dB]};
+    \foreach \x/\l in {0/0,0.25/{f_{s}/4},0.5/{f_{s}/2}} {
+      \draw (\x,-52) -- (\x,-48);
+      \node[anchor=north] at (\x,-52) {$\l$};
+    }
+    \draw[very thick] plot[smooth] coordinates {(0.009,-50.0) (0.010,-48.08) (0.015,-41.04) (0.020,-36.04)
+      (0.025,-32.17) (0.030,-29.01) (0.040,-24.04) (0.050,-20.19) (0.060,-17.05) (0.070,-14.41)
+      (0.080,-12.13) (0.100,-8.36) (0.120,-5.32) (0.140,-2.79) (0.160,-0.65) (0.180,1.20) (0.200,2.81)
+      (0.225,4.54) (0.250,6.02) (0.275,7.28) (0.300,8.36) (0.330,9.44) (0.360,10.30) (0.400,11.17)
+      (0.440,11.73) (0.470,11.96) (0.500,12.04)};
+    \draw[very thick, red] plot[smooth] coordinates {(0.000,12.04) (0.020,11.90) (0.040,11.49) (0.060,10.78)
+      (0.080,9.75) (0.100,8.36) (0.120,6.55) (0.140,4.22) (0.155,2.03) (0.170,-0.65) (0.180,-2.79)
+      (0.190,-5.32) (0.200,-8.36) (0.210,-12.13) (0.220,-17.05) (0.225,-20.19) (0.230,-24.04)
+      (0.235,-29.01) (0.240,-36.04) (0.245,-48.08) (0.2455,-50.0)};
+    \draw[very thick, red] plot[smooth] coordinates {(0.2545,-50.0) (0.255,-48.08) (0.260,-36.04)
+      (0.265,-29.01) (0.270,-24.04) (0.275,-20.19) (0.280,-17.05) (0.290,-12.13) (0.300,-8.36)
+      (0.310,-5.32) (0.320,-2.79) (0.330,-0.65) (0.345,2.03) (0.360,4.22) (0.380,6.55) (0.400,8.36)
+      (0.420,9.75) (0.440,10.78) (0.460,11.49) (0.480,11.90) (0.500,12.04)};
+    \node[anchor=west] at (0.05,-30) {lowpass};
+    \node[anchor=west, red] at (0.29,-30) {bandpass};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

@@ -8,38 +8,43 @@
 % through the lowpass, so a strong interferer is gone before it can overload
 % the loop.
 %
+% The lowpass and the loop filter are in the top row. The ADC is below the loop filter,
+% and the DAC below the ADC, with the output D between them. The DAC goes back along the
+% bottom, through the highpass to the second summing node, and directly to the
+% first.
+%
 % The two filters are red.
 
 \begin{tikzpicture}[thick]
 
   \input{tikz/sfg_lib.tex}
 
-  \draw[->] (-0.6,0) node[anchor=east] {$V_{in}$} -- (0.75,0);
-  \sfgSum{1.0}{0}
-  \draw[->] (1.25,0) -- (2.2,0);
-  \draw[red] (2.2,-0.65) rectangle (4.2,0.65);
-  \node[red] at (3.2,0) {Lowpass};
-  \draw[->] (4.2,0) -- (5.15,0);
-  \sfgSum{5.4}{0}
-  \draw[->] (5.65,0) -- (6.6,0);
-  \draw (6.6,-0.65) rectangle (8.6,0.65);
-  \node[align=center] at (7.6,0) {Loop\\filter};
-  \draw[->] (8.6,0) -- (9.6,0);
-  \draw (9.6,-0.65) rectangle (11.4,0.65);
-  \node at (10.5,0) {ADC};
-  \draw[->] (11.4,0) -- (13.4,0) node[anchor=west] {$D$};
-  \sfgDot{12.4}{0}
-  \draw[->] (12.4,0) -- (12.4,-3.2) -- (11.4,-3.2);
-  \draw (9.6,-3.85) rectangle (11.4,-2.55);
-  \node at (10.5,-3.2) {DAC};
-  \draw[->] (9.6,-3.2) -- (1.0,-3.2) -- (1.0,-0.25);
-  \sfgDot{5.4}{-3.2}
-  \draw[red] (4.4,-2.35) rectangle (6.4,-1.15);
-  \node[red] at (5.4,-1.75) {Highpass};
-  \draw[->] (5.4,-3.2) -- (5.4,-2.35);
-  \draw[->] (5.4,-1.15) -- (5.4,-0.25);
-  \node[anchor=west] at (1.05,-0.5) {$-$};
-  \node[anchor=west] at (5.45,-0.6) {$-$};
+  \draw[->] (-0.4,0) node[anchor=east] {$V_{in}$} -- (0.65,0);
+  \sfgSum{0.9}{0}
+  \draw[->] (1.15,0) -- (1.8,0);
+  \draw[red] (1.8,-0.65) rectangle (3.7,0.65);
+  \node[red] at (2.75,0) {Lowpass};
+  \draw[->] (3.7,0) -- (4.35,0);
+  \sfgSum{4.6}{0}
+  \draw[->] (4.85,0) -- (6.2,0);
+  \draw (6.2,-0.65) rectangle (8.2,0.65);
+  \node[align=center] at (7.2,0) {Loop\\filter};
+  \draw[->] (7.2,-0.65) -- (7.2,-1.5);
+  \draw (6.3,-2.7) rectangle (8.1,-1.5);
+  \node at (7.2,-2.1) {ADC};
+  \draw[->] (7.2,-2.7) -- (7.2,-4.2);
+  \sfgDot{7.2}{-3.45}
+  \draw[->] (7.2,-3.45) -- (8.8,-3.45) node[anchor=west] {$D$};
+  \draw (6.3,-5.4) rectangle (8.1,-4.2);
+  \node at (7.2,-4.8) {DAC};
+  \draw[->] (6.3,-4.8) -- (0.9,-4.8) -- (0.9,-0.25);
+  \sfgDot{4.6}{-4.8}
+  \draw[red] (3.6,-3.1) rectangle (5.6,-1.9);
+  \node[red] at (4.6,-2.5) {Highpass};
+  \draw[->] (4.6,-4.8) -- (4.6,-3.1);
+  \draw[->] (4.6,-1.9) -- (4.6,-0.25);
+  \node[anchor=west] at (0.95,-0.5) {$-$};
+  \node[anchor=west] at (4.65,-0.5) {$-$};
 
 \end{tikzpicture}
 \end{document}

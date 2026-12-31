@@ -1,9 +1,10 @@
 \input{tikz/fig_header.tex}
 
 % Direct charge transfer in a multi-bit switched capacitor DAC, after Fujimori (JSSC 1998), drawn for three unit capacitors (red).
+% The capacitors are above the amplifier, in the same place in both phases.
 %
 % (a) Sample. The right plate of each unit capacitor is connected to V_R or to ground,
-% depending on the data, and the left plate is at ground. The amplifier holds the previous output on C_F.
+% depending on the data, and the left plate is at ground. The amplifier, below, holds the previous output on C_F.
 % (b) Transfer. All the unit capacitors are connected in parallel with C_F, between
 % the virtual ground (left plate) and the output of the amplifier (right plate), so
 % the output has the same sign as V_R. The capacitors share their
@@ -15,46 +16,41 @@
   \input{tikz/ckt_lib.tex}
   \input{tikz/sc_lib.tex}
 
-  % ---- (a) sample ----
-  \foreach \y/\v in {4.0/$V_R$,2.9/$V_R$,1.8/0} {
-    \draw (0,\y) -- (0.4,\y);
-    \draw[red] (0.4,\y) \hcapacitor{$C$} -- (2.34,\y);
-    \draw (2.4,\y) circle (0.06);
-    \node[anchor=west] at (2.5,\y) {\v};
-  }
-  \draw (0,4.0) -- (0,1.2);
-  \fill (0,2.9) circle (0.075);
-  \fill (0,1.8) circle (0.075);
-  \draw (0,1.2) \vground;
-  \draw (4.4,1.8) -- (4.8,1.8) \cicOtaSSWP{$-$}{$+$};
-  \draw (cicOtaS_inn) -- (4.8,0.6) \vground;
-  \draw (4.4,1.8) -- (4.4,3.6) -- (4.8,3.6) \hcapacitor{$C_F$};
-  \draw (6.4,3.6) -- (7.2,3.6) -- (7.2,1.4);
-  \draw (cicOtaS_out) -- (7.6,1.4);
-  \fill (7.2,1.4) circle (0.075);
-  \scPort{7.66,1.4}{west}{\;$V_o$}
-  \node[anchor=north] at (3.6,0.0) {(a) sample};
-
-  % ---- (b) transfer ----
-  \begin{scope}[shift={(9.8,0)}]
+  % The amplifier with C_F, the same in both phases
+  \newcommand{\dctHoldAmp}{%
     \draw (0,1.8) -- (0.6,1.8) \cicOtaSSWP{$-$}{$+$};
-    \draw (cicOtaS_inn) -- (0.6,0.6) \vground;
-    \draw (0,1.8) -- (0,5.9);
-    \draw (3.2,1.4) -- (3.2,5.9);
-    \draw (0,2.6) -- (0.8,2.6) \hcapacitor{$C_F$};
-    \draw (2.4,2.6) -- (3.2,2.6);
-    \foreach \y in {3.7,4.8,5.9} {
-      \draw[red] (0,\y) -- (0.8,\y) \hcapacitor{$C$};
-      \draw[red] (2.4,\y) -- (3.2,\y);
-    }
-    \foreach \y in {2.6,3.7,4.8} {
-      \fill (0,\y) circle (0.075);
-      \fill (3.2,\y) circle (0.075);
-    }
+    \draw (cicOtaS_inn) -- (0.6,0.8) \vground;
+    \draw (0,1.8) -- (0,2.7) -- (0.8,2.7) \hcapacitor{$C_F$} -- (3.2,2.7) -- (3.2,1.4);
     \draw (cicOtaS_out) -- (3.7,1.4);
     \fill (3.2,1.4) circle (0.075);
     \scPort{3.76,1.4}{west}{\;$V_o$}
-    \node[anchor=north] at (1.6,0.0) {(b) transfer};
+  }
+
+  % ---- (a) sample ----
+  \dctHoldAmp
+  \foreach \y/\v in {5.9/$V_R$,4.95/$V_R$,4.0/0} {
+    \draw (0,\y) -- (0.8,\y);
+    \draw[red] (0.8,\y) \hcapacitor{$C$} -- (3.14,\y);
+    \scPort{3.2,\y}{west}{\;\v}
+  }
+  \draw (0,5.9) -- (0,3.6) \vground;
+  \fill (0,4.95) circle (0.075);
+  \fill (0,4.0) circle (0.075);
+  \node[anchor=north] at (1.8,0.25) {(a) sample};
+
+  % ---- (b) transfer ----
+  \begin{scope}[shift={(5.7,0)}]
+    \dctHoldAmp
+    \draw (0,2.7) -- (0,5.9);
+    \draw (3.2,2.7) -- (3.2,5.9);
+    \foreach \y in {4.0,4.95,5.9} {
+      \draw[red] (0,\y) -- (0.8,\y) \hcapacitor{$C$} -- (3.2,\y);
+    }
+    \foreach \y in {2.7,4.0,4.95} {
+      \fill (0,\y) circle (0.075);
+      \fill (3.2,\y) circle (0.075);
+    }
+    \node[anchor=north] at (1.8,0.25) {(b) transfer};
   \end{scope}
 
 \end{circuitikz}

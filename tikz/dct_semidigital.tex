@@ -1,44 +1,47 @@
 \input{tikz/fig_header.tex}
 
-% The semi-digital reconstruction filter of Su (JSSC 1993). A one
+% The semi-digital reconstruction filter of Su (JSSC 1993), drawn with three taps. A one
 % bit stream runs through a shift register, and every tap switches one
-% current source. The sum is the bit stream filtered by an FIR filter whose
-% coefficients are the currents.
+% current source to the output. The sum is the bit stream filtered by an FIR filter whose
+% coefficients are the currents a_k I.
 %
 % Every current source is a one bit DAC of the same signal, only delayed. A
 % source with the wrong size changes a filter coefficient, so the stop band
 % gets a little worse, but no harmonics appear.
+%
+% The current sources are red, they are the filter coefficients.
 
 \begin{circuitikz}[american, thick, transform shape]
 
   \input{tikz/ckt_lib.tex}
   \input{tikz/sc_lib.tex}
 
-  \draw[->] (-1.0,0) node[anchor=east] {1-bit $D$} -- (0,0);
-  \foreach \k in {1,2,3,4} {
-    \pgfmathsetmacro{\x}{2.6*(\k-1)}
-    \draw (\x,-0.5) rectangle (\x+1.4,0.5);
+  \draw[->] (-1.4,0) -- (0,0);
+  \node[anchor=south] at (-0.8,0.05) {1-bit $D$};
+  \foreach \k in {1,2,3} {
+    \pgfmathsetmacro{\x}{2.7*(\k-1)}
+    \draw (\x,-0.55) rectangle (\x+1.4,0.55);
     \node at (\x+0.7,0) {$z^{-1}$};
-    \draw (\x+1.4,0) -- (\x+2.6,0);
-    \fill (\x+2.0,0) circle (0.075);
-    \draw[->] (\x+2.0,0) -- (\x+2.0,-2.1) -- (\x+1.35,-2.1);
+    \draw (\x+1.4,0) -- (\x+2.7,0);
+    \fill (\x+2.05,0) circle (0.075);
+    \draw[->] (\x+2.05,0) -- (\x+2.05,-3.05) -- (\x+1.15,-3.05);
     % Current source and its switch
     \begin{scope}[red]
-      \draw (\x+0.9,-4.3) to [I] (\x+0.9,-2.7);
-      \node[anchor=west] at (\x+1.3,-3.5) {$a_\k I$};
+      \draw (\x+0.7,-5.40) to [I] (\x+0.7,-3.80);
+      \node[anchor=west] at (\x+1.15,-4.60) {$a_\k I$};
     \end{scope}
-    \draw (\x+0.9,-4.3) -- (\x+0.9,-4.5) \vground;
-    \draw (\x+0.9,-2.7) -- (\x+0.9,-2.45);
-    \fill (\x+0.9,-2.45) circle (0.055);
-    \draw (\x+0.9,-2.45) -- (\x+1.3,-1.75);
-    \fill (\x+0.9,-1.7) circle (0.055);
-    \draw (\x+0.9,-1.7) -- (\x+0.9,-1.2);
-    \fill (\x+0.9,-1.2) circle (0.075);
+    \draw (\x+0.7,-5.40) -- (\x+0.7,-5.60) \vground;
+    \draw (\x+0.7,-3.80) -- (\x+0.7,-3.40);
+    \fill (\x+0.7,-3.40) circle (0.055);
+    \draw (\x+0.7,-3.40) -- (\x+1.1,-2.70);
+    \fill (\x+0.7,-2.65) circle (0.055);
+    \draw (\x+0.7,-2.65) -- (\x+0.7,-1.90);
+    \fill (\x+0.7,-1.90) circle (0.075);
   }
-  \node[anchor=west] at (10.4,0) {$\cdots$};
-  \draw (0.9,-1.2) -- (11.6,-1.2);
-  \draw (11.66,-1.2) circle (0.06);
-  \node[anchor=west] at (11.8,-1.2) {$I_{out}$};
+  \node[anchor=west] at (8.15,0) {$\cdots$};
+  \draw (0.7,-1.90) -- (8.3,-1.90);
+  \draw (8.36,-1.90) circle (0.06);
+  \node[anchor=west] at (8.45,-1.90) {$I_{out}$};
 
 \end{circuitikz}
 \end{document}

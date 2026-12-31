@@ -14,43 +14,45 @@
 
 \begin{tikzpicture}[thick]
 
-  \def\H{4.8}
+  \def\H{5.4}
+  \def\W{2.1}
   % x, bottom of the range, distance between levels, input (0..1), title
   \newcommand{\dctPan}[5]{%
-    \draw (#1,0) rectangle (#1+2.4,\H);
-    \draw[blue, very thick] (#1,{#4*\H}) -- (#1+2.4,{#4*\H});
+    \draw (#1,0) rectangle (#1+\W,\H);
+    \draw[blue, very thick] (#1,{#4*\H}) -- (#1+\W,{#4*\H});
     \foreach \j in {1,2,3} {
       \pgfmathtruncatemacro{\v}{#2+\j*#3}
-      \draw[red] (#1,{\j*\H/4}) -- (#1+2.4,{\j*\H/4});
-      \node[anchor=east, red] at (#1-0.05,{\j*\H/4}) {\v};
+      \draw[red] (#1,{\j*\H/4}) -- (#1+\W,{\j*\H/4});
+      \node[anchor=east, red] at (#1-0.03,{\j*\H/4}) {\v};
     }
     \pgfmathtruncatemacro{\v}{#2+4*#3}
     \node[anchor=north east] at (#1-0.02,0.05) {#2};
     \node[anchor=south east] at (#1-0.02,\H-0.05) {\v};
-    \node[anchor=south] at (#1+1.2,\H+0.05) {#5};
+    \node[anchor=south] at (#1+0.5*\W,\H+0.05) {#5};
   }
+
   % The chosen interval grows into the next panel
-  \fill[gray!25] (0,\H/2) rectangle (2.4,3*\H/4);
-  \fill[gray!25] (5.4,\H/4) rectangle (7.8,\H/2);
-  \fill[gray!25] (10.8,3*\H/4) rectangle (13.2,\H);
-  \draw[gray, dashed] (2.4,\H/2) -- (5.4,0);
-  \draw[gray, dashed] (2.4,3*\H/4) -- (5.4,\H);
-  \draw[gray, dashed] (7.8,\H/4) -- (10.8,0);
-  \draw[gray, dashed] (7.8,\H/2) -- (10.8,\H);
+  \fill[gray!25] (0,\H/2) rectangle (\W,3*\H/4);
+  \fill[gray!25] (3.8,\H/4) rectangle (3.8+\W,\H/2);
+  \fill[gray!25] (7.6,3*\H/4) rectangle (7.6+\W,\H);
+  \draw[gray, dashed] (\W,\H/2) -- (3.8,0);
+  \draw[gray, dashed] (\W,3*\H/4) -- (3.8,\H);
+  \draw[gray, dashed] (3.8+\W,\H/4) -- (7.6,0);
+  \draw[gray, dashed] (3.8+\W,\H/2) -- (7.6,\H);
 
   \dctPan{0}{0}{16}{0.615625}{step 1}
-  \dctPan{5.4}{32}{4}{0.4625}{step 2}
-  \dctPan{10.8}{36}{1}{0.85}{step 3}
+  \dctPan{3.8}{32}{4}{0.4625}{step 2}
+  \dctPan{7.6}{36}{1}{0.85}{step 3}
 
   % Decisions, bottom level first
-  \foreach \x/\a/\b/\c/\t in {0/1/1/0/10,5.4/1/0/0/01,10.8/1/1/1/11} {
-    \node[anchor=south east, red] at (\x+2.4,\H/4) {\small \a};
-    \node[anchor=south east, red] at (\x+2.4,\H/2) {\small \b};
-    \node[anchor=south east, red] at (\x+2.4,3*\H/4) {\small \c};
-    \node[anchor=north] at (\x+1.2,-0.1) {bits \t};
+  \foreach \x/\a/\b/\c/\t in {0/1/1/0/10,3.8/1/0/0/01,7.6/1/1/1/11} {
+    \node[anchor=south east, red] at (\x+\W,\H/4) {\a};
+    \node[anchor=south east, red] at (\x+\W,\H/2) {\b};
+    \node[anchor=south east, red] at (\x+\W,3*\H/4) {\c};
+    \node[anchor=north] at (\x+0.5*\W,-0.1) {bits \t};
   }
-  \node[anchor=west, blue] at (13.3,{0.85*\H}) {$V_{in}$};
-  \node[anchor=west] at (13.3,-0.38) {$D = 39$};
+  \node[anchor=west, blue] at (7.65+\W,{0.85*\H}) {$V_{in}$};
+  \node[anchor=north] at (7.6+0.5*\W,-0.65) {$D = 39$};
 
 \end{tikzpicture}
 \end{document}

@@ -1,0 +1,67 @@
+\input{tikz/fig_header.tex}
+
+% Matched sampling paths in the first stage of a pipeline without a
+% sample-and-hold amplifier, after Mehr (JSSC 2000).
+%
+% Above, the input goes to two sampling networks. The upper network belongs to
+% the residue circuit, and the lower, red, to the comparators. Each network has a
+% resistance and a sampling capacitor, and a switch at the right side of the
+% capacitor that takes the sample in phase 1. R_1 C_1 is equal to R_2 C_2, and the
+% switches use the same clock, so both networks sample the same voltage.
+% The switches for the reference and the amplification are not drawn.
+%
+% Below is the input around a zero crossing, where the slope is largest. It is a
+% sine wave with an amplitude of 1 V at 500 MHz, and the axis goes from -60 to
+% 60 ps. If the comparators sample 20 ps later than the residue circuit, the two
+% samples differ by V_err = 2 pi f_in A dt = 63 mV.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- input ----
+  \scPort{0,1.0}{east}{$V_{in}$\;}
+  \draw (0.06,1.0) -- (0.7,1.0);
+  \fill (0.7,1.0) circle (0.075);
+
+  % ---- residue path ----
+  \draw (0.7,1.0) -- (0.7,2.1) \hresistor{$R_{1}$} -- (2.6,2.1) \hcapacitor{$C_{1}$} -- (6.9,2.1);
+  \fill (4.9,2.1) circle (0.075);
+  \draw (4.9,2.1) -- (4.9,1.9);
+  \scSwV{4.9}{1.9}{$\phi_1$}
+  \draw (4.9,0.9) \vground;
+  \draw (6.9,1.5) rectangle (9.5,2.7);
+  \node[align=center] at (8.2,2.1) {residue\\circuit};
+
+  % ---- comparator path ----
+  \begin{scope}[red]
+    \draw (0.7,1.0) -- (0.7,-0.3) \hresistor{$R_{2}$} -- (2.6,-0.3) \hcapacitor{$C_{2}$} -- (6.9,-0.3);
+    \fill (4.9,-0.3) circle (0.075);
+    \draw (4.9,-0.3) -- (4.9,-0.5);
+    \scSwV{4.9}{-0.5}{$\phi_1$}
+    \draw (4.9,-1.5) \vground;
+    \draw (6.9,-0.9) rectangle (9.5,0.3);
+    \node at (8.2,-0.3) {comparators};
+  \end{scope}
+
+  % ---- calculated input: 1 ps = 0.07 cm, 1 V = 8 cm ----
+  \begin{scope}[shift={(4.7,-3.8)}, x=0.07cm, y=8cm]
+    \draw[->] (-63,0) -- (64,0) node[anchor=west] {$t$};
+    \draw[very thick] plot[smooth] coordinates {(-60,-0.187) (-50,-0.156) (-40,-0.125) (-30,-0.094)
+      (-20,-0.063) (-10,-0.031) (0,0.000) (10,0.031) (20,0.063) (30,0.094) (40,0.125) (50,0.156)
+      (60,0.187)};
+    \node[anchor=south east] at (38,0.14) {$V_{in}$};
+    \fill (0,0) circle (0.1cm);
+    \fill[red] (20,0.063) circle (0.1cm);
+    \draw[thin, dashed] (0,0) -- (0,-0.13);
+    \draw[thin, dashed, red] (20,0.063) -- (20,-0.13);
+    \draw[<->] (0,-0.11) -- (20,-0.11);
+    \node[anchor=north] at (10,-0.115) {$\Delta t$};
+    \draw[thin, dashed, red] (20,0.063) -- (42,0.063);
+    \draw[<->] (38,0) -- (38,0.063);
+    \node[anchor=west] at (39,0.031) {$V_{err}$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

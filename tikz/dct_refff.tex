@@ -16,22 +16,21 @@
 %
 % The four widths are chosen to illustrate, and the rest is calculated from them.
 
-\begin{tikzpicture}[thick, x=8.8cm, y=2.7cm]
+\begin{tikzpicture}[thick, x=8.4cm, y=4.1cm]
 
   \draw[->] (0,0) -- (1.08,0) node[anchor=west] {$V_{in}$};
-  \draw[->] (0,0) -- (0,1.45) node[anchor=south] {$V_{res}$};
-  \draw[gray, dashed] (0,1) -- (1.02,1);
+  \draw[->] (0,0) -- (0,1.4) node[anchor=south] {$V_{res}$};
+  \draw[gray, dashed] (0,1) -- (1.04,1);
   \node[anchor=east] at (-0.01,1) {$V_R$};
   \draw (-0.008,1) -- (0.008,1);
-
   \draw[very thick] (0,0) -- (0.275,1.10) -- (0.275,0) -- (0.4875,0.85) -- (0.4875,0)
     -- (0.775,1.15) -- (0.775,0) -- (1.0,0.90);
   \draw[red, very thick] (0,1.10) -- (0.275,1.10) (0.275,0.85) -- (0.4875,0.85)
     (0.4875,1.15) -- (0.775,1.15) (0.775,0.90) -- (1.0,0.90);
   \foreach \x/\l in {0.1375/00, 0.381/01, 0.631/10, 0.8875/11} {
-    \node[anchor=north] at (\x,-0.04) {\l};
+    \node[anchor=north] at (\x,-0.03) {\l};
   }
-  \node[red, anchor=west, align=left] at (1.02,0.72) {reference to\\the next stage};
+  \node[red, anchor=south] at (0.631,1.18) {reference to the next stage};
 
 \end{tikzpicture}
 \end{document}

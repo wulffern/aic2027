@@ -1,0 +1,57 @@
+\input{tikz/fig_header.tex}
+
+% Sign-magnitude currents, after Schouwenaars (JSSC 1991), drawn with three sources and
+% three sinks of equal size.
+%
+% Left: three current sources from the supply and three current sinks to ground. Each has a switch
+% to the output I_out. The sign of the code selects the sources or the sinks, and the
+% magnitude selects how many. The switches are drawn for the code +2, where two sources are connected (red), and all other
+% elements are off.
+%
+% Right: the output current in units of one element, for one period of a sinusoid with
+% amplitude 3, rounded to integers in 14 samples. Below it is the number of elements that are
+% connected in each sample. With sign-magnitude (red) it is 0 at zero signal, and
+% follows the magnitude. With offset binary code and six elements it is 3 at zero signal, and changes from 0 to 6.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \draw (-0.1,6.6) -- (3.5,6.6);
+  \draw (-0.1,0.2) -- (3.5,0.2);
+  \draw (1.7,0.2) \vground;
+  \draw (0.4,3.4) -- (4.0,3.4);
+  \scPort{4.06,3.4}{south}{$I_{out}$}
+  \foreach \x/\c in {0.4/1,1.7/1,3.0/0} {
+    \ifnum\c=1
+      \draw[red] (\x,6.6) to [I] (\x,5.3) -- (\x,3.4);
+      \fill[red] (\x,4.95) circle (0.055);
+      \fill[red] (\x,4.25) circle (0.055);
+      \fill[red] (\x,3.4) circle (0.075);
+    \else
+      \draw (\x,6.6) to [I] (\x,5.3) -- (\x,5.1);
+      \scSwV{\x}{5.1}{}
+      \draw (\x,4.1) -- (\x,3.4);
+      \fill (\x,3.4) circle (0.075);
+    \fi
+    \draw (\x,3.4) -- (\x,2.8);
+    \scSwV{\x}{2.8}{}
+    \draw (\x,1.8) -- (\x,1.5) to [I] (\x,0.2);
+  }
+
+  % ---- one period in 14 samples of 0.34 ----
+  \begin{scope}[shift={(5.1,4.5)}, x=0.34cm, y=0.56cm]
+    \foreach \y in {-3,-2,-1,1,2,3} \draw[thin, gray!60] (0,\y) -- (14,\y);
+    \draw[->] (0,0) -- (15.0,0) node[anchor=west] {$t$};
+    \draw[->] (0,-3.3) -- (0,3.9) node[anchor=west] {$I_{out}$};
+    \draw[very thick] (0,0) -- (1,0) -- (1,1) -- (2,1) -- (2,2) -- (3,2) -- (3,3) -- (5,3) -- (5,2) -- (6,2) -- (6,1) -- (7,1) -- (7,-0)
+      -- (8,0) -- (8,-1) -- (9,-1) -- (9,-2) -- (10,-2) -- (10,-3) -- (12,-3) -- (12,-2) -- (13,-2) -- (13,-1) -- (14,-1) -- (14,0);
+    \node[anchor=west, red] at (0,-4.2) {sign-magnitude};
+    \foreach \k/\n in {0/0,1/1,2/2,3/3,4/3,5/2,6/1,7/0,8/1,9/2,10/3,11/3,12/2,13/1} \node[red] at ({\k+0.5},-5.05) {\n};
+    \node[anchor=west] at (0,-6.3) {offset binary};
+    \foreach \k/\n in {0/3,1/4,2/5,3/6,4/6,5/5,6/4,7/3,8/2,9/1,10/0,11/0,12/1,13/2} \node at ({\k+0.5},-7.15) {\n};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

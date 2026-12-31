@@ -1,0 +1,68 @@
+\input{tikz/fig_header.tex}
+
+% An FIR filter in the sampling network of a converter, after Eklund (JSSC
+% 1996). The filter for the I signal is drawn.
+%
+% Top: four capacitors are connected to the input. The relative sizes 1,
+% 11, 15 and 5 are the filter coefficients. The sampling switch of each
+% capacitor opens at its own time, from t_1 to t_4. The capacitors 1 and 15 are
+% then connected to one line and the capacitors 11 and 5 to another, so the charge is
+% added. The converter converts the two lines after each other, and the
+% results are subtracted in digital. The coefficients are then 1, -11, 15 and
+% -5. The references of the converter are not drawn.
+%
+% Bottom: the magnitude of the filter as a function of the input frequency,
+% calculated from the coefficients with 16.7 ns between the samples (two
+% periods of 120 MHz). The gain has its maximum at 30 MHz, which is the
+% intermediate frequency of the signal. The sum of the coefficients is zero, so
+% the gain at DC is zero.
+%
+% The switches and lines that add the charge are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{-0.7,4.0}{east}{$V_{in}$\;}
+  \draw (-0.64,4.0) -- (6.9,4.0);
+  \foreach \x/\c/\k/\y in {0/1/1/1.0,2.3/11/2/0.5,4.6/15/3/1.0,6.9/5/4/0.5} {
+    \draw (\x,2.4) \vcapacitor{};
+    \node[anchor=west] at ({\x+0.2},3.2) {$\c$};
+    \draw (\x,2.4) -- ({\x+1.2},2.4);
+    \fill (\x,2.4) circle (0.075);
+    \scSwV{\x}{2.4}{}
+    \node[anchor=west] at ({\x+0.08},1.75) {$t_{\k}$};
+    \draw (\x,1.4) \vground;
+    \begin{scope}[red]
+      \pgfmathsetmacro{\xr}{\x+1.2}
+      \scSwV{\xr}{2.4}{}
+      \draw ({\x+1.2},1.4) -- ({\x+1.2},\y);
+    \end{scope}
+  }
+  \fill[red] (5.8,1.0) circle (0.075);
+  \fill[red] (8.1,0.5) circle (0.075);
+  \fill (0,4.0) circle (0.075);
+  \fill (2.3,4.0) circle (0.075);
+  \fill (4.6,4.0) circle (0.075);
+  \draw[red, ->] (1.2,1.0) -- (8.6,1.0);
+  \draw[red, ->] (3.5,0.5) -- (8.6,0.5);
+  \draw (8.6,0.2) rectangle (9.8,1.3);
+  \node at (9.2,0.75) {ADC};
+  \node[anchor=south, red] at (8.35,0.95) {$+$};
+  \node[anchor=north, red] at (8.35,0.55) {$-$};
+  \draw[->] (9.2,1.3) -- (9.2,2.0) node[anchor=south] {$D$};
+
+  % ---- calculated response: 10 MHz = 1.45 cm ----
+  \begin{scope}[shift={(0.3,-3.0)}, x=0.145cm, y=2.4cm]
+    \draw[->] (0,0) -- (63,0) node[anchor=west] {$f$};
+    \draw[->] (0,0) -- (0,1.2) node[anchor=west] {$|H|$};
+    \draw[gray, dashed] (30,0) -- (30,1.0);
+    \draw[very thick] plot[smooth] coordinates {(0,0.000) (1,0.013) (2,0.028) (3,0.044) (4,0.062) (5,0.084) (6,0.109) (7,0.138) (8,0.170) (9,0.205) (10,0.244) (11,0.286) (12,0.330) (13,0.377) (14,0.426) (15,0.476) (16,0.527) (17,0.578) (18,0.629) (19,0.680) (20,0.728) (21,0.775) (22,0.818) (23,0.858) (24,0.894) (25,0.925) (26,0.952) (27,0.973) (28,0.988) (29,0.997) (30,1.000) (31,0.997) (32,0.988) (33,0.973) (34,0.952) (35,0.925) (36,0.894) (37,0.858) (38,0.818) (39,0.775) (40,0.728) (41,0.680) (42,0.629) (43,0.578) (44,0.527) (45,0.476) (46,0.426) (47,0.377) (48,0.330) (49,0.286) (50,0.244) (51,0.205) (52,0.170) (53,0.138) (54,0.109) (55,0.084) (56,0.062) (57,0.044) (58,0.028) (59,0.013) (60,0.000)};
+    \foreach \v in {0,30,60} { \draw (\v,0) -- (\v,-0.04) node[anchor=north] {$\v$}; }
+    \node[anchor=north] at (45,-0.04) {MHz};
+    \draw (0,1) -- (-0.7,1) node[anchor=east] {$1$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

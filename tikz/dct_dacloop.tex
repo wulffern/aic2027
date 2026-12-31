@@ -1,0 +1,69 @@
+\input{tikz/fig_header.tex}
+
+% A sigma-delta DAC with the analog output inside the loop, after Thomsen
+% (JSSC 1999). The 1-bit data D(n) controls the sign of a reference V_R, and is
+% one input of an integrator. The integrator output goes to a switched-capacitor
+% filter H(z), then down on the right side to a continuous-time filter H(s) and a
+% buffer, which drives the output V_out. Up to H(z) the signal is in discrete
+% time, after it the signal is in continuous time.
+%
+% The red path is the technique. The output voltage is sampled by a switch, and
+% subtracted from the data at the input of the integrator. The loop makes the
+% output equal to the data at low frequency. The errors of the filters and the
+% buffer, drawn as gray inputs, come after the integrator, so they are divided by
+% the loop gain.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  % ---- upper row, discrete time ----
+  \draw[->] (0,5.2) -- (1.55,5.2);
+  \node[anchor=south] at (0.6,5.25) {$D(n) V_{R}$};
+  \sfgSum{1.8}{5.2}
+  \draw[->] (2.05,5.2) -- (3.0,5.2);
+  \draw (3.0,4.3) rectangle (4.8,6.1);
+  \node[scale=1.4] at (3.9,5.2) {$\int$};
+  \draw[->] (4.8,5.2) -- (5.9,5.2);
+  \draw (5.9,4.3) rectangle (8.1,6.1);
+  \node at (7.0,5.2) {$H(z)$};
+
+  % ---- lower row, continuous time ----
+  \draw[->] (7.0,4.3) -- (7.0,1.55);
+  \draw (5.9,-0.25) rectangle (8.1,1.55);
+  \node at (7.0,0.65) {$H(s)$};
+  \draw (5.9,0.65) -- (4.9,0.65);
+  \draw (4.9,-0.25) -- (4.9,1.55) -- (3.4,0.65) -- cycle;
+  \node at (4.45,0.65) {1};
+  \draw (3.4,0.65) -- (0.4,0.65);
+  \scPort{0.34,0.65}{east}{$V_{out}$\;}
+
+  % ---- the feedback ----
+  \begin{scope}[red]
+    \draw (1.8,0.65) -- (1.8,2.35);
+    \fill (1.8,2.35) circle (0.055);
+    \fill (1.8,3.05) circle (0.055);
+    \draw (1.8,2.35) -- (1.32,3.08);
+    \draw[->] (1.8,3.05) -- (1.8,4.95);
+    \node[anchor=west] at (1.95,2.7) {sample};
+    \node[anchor=west] at (1.85,4.6) {$-$};
+  \end{scope}
+  \fill[red] (1.8,0.65) circle (0.075);
+
+  % ---- errors ----
+  \begin{scope}[gray]
+    \draw[->] (9.0,5.2) -- (8.1,5.2);
+    \draw[->] (9.0,0.65) -- (8.1,0.65);
+    \draw[->] (4.3,2.2) -- (4.3,1.25);
+    \node[anchor=south] at (4.3,2.2) {error};
+    \node[anchor=south] at (8.75,5.25) {error};
+    \node[anchor=south] at (8.75,0.7) {error};
+    \draw[dashed] (5.5,2.95) -- (9.2,2.95);
+  \end{scope}
+  \node[gray, anchor=south west] at (7.1,2.95) {discrete time};
+  \node[gray, anchor=north west] at (7.1,2.95) {continuous time};
+
+\end{circuitikz}
+\end{document}

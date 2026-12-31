@@ -1,0 +1,90 @@
+\input{tikz/fig_header.tex}
+
+% Dielectric relaxation, after Fattaruso (JSSC 1990). Above is the model of the
+% capacitor. C_0 is the ideal capacitor. Three branches with a resistor and a
+% capacitor are in parallel with it, and describe the slow polarization of the
+% dielectric. The capacitors C_1 to C_3 are small, and the time constants R_i C_i
+% are 0.25, 2.5 and 25 us.
+%
+% Below is the voltage. The capacitor is connected to 1 V for 10 us and shorted
+% for 1 us. Then it is open. The short removes the charge on C_0, but not the
+% charge on the slow branches. When the switch opens, this charge flows to C_0
+% and a voltage reappears. The upper trace is the full voltage, the lower plot is
+% the part that reappears, in ppm of the 1 V.
+%
+% The curves are calculated from the model with the parameters in the paper. For
+% silicon oxide with silicon nitride, red, C_1 to C_3 are 3540, 416 and 812 ppm of
+% C_0, and the voltage is 516 ppm after 30 us. For a silicon oxide, blue, they are
+% 1220, 15.6 and 58.6 ppm, and the voltage is 46 ppm.
+%
+% The slow branches and the voltage they give are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- model ----
+  \begin{scope}[shift={(1.2,4.3)}]
+    \draw (0,0) -- (2.2,0);
+    \draw (0,2.75) -- (2.2,2.75);
+    \scPort{-0.06,2.75}{east}{}
+    \scPort{-0.06,0}{east}{}
+    \node[anchor=east] at (-0.1,1.375) {$V$};
+    \draw (1.0,0) -- (1.0,0.55) \vcapacitor{} -- (1.0,2.75);
+    \node[anchor=west] at (1.25,1.35) {$C_0$};
+    \fill (1.0,0) circle (0.075);
+    \fill (1.0,2.75) circle (0.075);
+    \begin{scope}[red]
+      \draw (2.2,0) -- (6.4,0);
+      \draw (2.2,2.75) -- (6.4,2.75);
+      \foreach \x/\k in {2.8/1,4.6/2,6.4/3} {
+        \draw (\x,0) -- (\x,0.45);
+        \draw (\x-0.2,0.45) -- (\x+0.2,0.45);
+        \draw (\x-0.2,0.55) -- (\x+0.2,0.55);
+        \draw (\x,0.55) -- (\x,1.15) \vresistor{$R_{\k}$};
+        \node[anchor=west] at (\x+0.2,0.5) {$C_{\k}$};
+      }
+      \foreach \x in {2.8,4.6} {
+        \fill (\x,0) circle (0.075);
+        \fill (\x,2.75) circle (0.075);
+      }
+    \end{scope}
+  \end{scope}
+
+  % ---- calculated waveforms: 1 us = 0.21 cm ----
+  \begin{scope}[x=0.21cm, y=1cm]
+    \draw[->] (0,2.6) -- (43,2.6) node[anchor=west] {$t$};
+    \draw[very thick] (0,2.6) -- (0,3.5) -- (10,3.5) -- (10,2.6) -- (41,2.6);
+    \node at (5,3.05) {1 V};
+    \draw (12.0,3.35) -- (10.5,2.75);
+    \node[anchor=west] at (11.8,3.4) {short, 1 $\mu$s};
+    \node[anchor=west] at (24,3.0) {open};
+    \draw[thin, dashed, gray] (11,2.6) -- (11,0);
+  \end{scope}
+  \begin{scope}[x=0.21cm, y=0.36cm]
+    \draw[->] (0,0) -- (43,0) node[anchor=west] {$t$};
+    \draw[->] (0,0) -- (0,6.2);
+    \draw (-0.3,5) -- (0.3,5);
+    \node[anchor=east] at (-0.3,5) {500};
+    \node[anchor=east] at (-0.3,0) {0};
+    \node[anchor=east] at (-0.3,2.6) {[ppm]};
+    \foreach \t in {10,20,30,40} {
+      \draw (\t,-0.25) -- (\t,0.25);
+      \node[anchor=north] at (\t,-0.25) {\t};
+    }
+    \node[anchor=north] at (0,-0.25) {0 $\mu$s};
+    \draw[very thick, blue] plot coordinates {(11.00,0.00) (11.05,0.04) (11.09,0.07)
+      (11.21,0.14) (11.36,0.19) (11.63,0.23) (12.09,0.26) (12.89,0.29) (14.29,0.32)
+      (16.72,0.35) (20.93,0.38) (28.26,0.42) (41.00,0.46)};
+    \draw[very thick, red] plot coordinates {(11.00,0.00) (11.03,0.11) (11.05,0.18)
+      (11.07,0.24) (11.09,0.30) (11.12,0.39) (11.16,0.49) (11.21,0.61) (11.27,0.74)
+      (11.36,0.90) (11.48,1.07) (11.63,1.26) (11.83,1.47) (12.09,1.71) (12.44,1.98)
+      (12.89,2.28) (13.50,2.61) (14.29,2.96) (15.34,3.30) (16.72,3.62) (18.54,3.91)
+      (20.93,4.16) (24.10,4.40) (28.26,4.65) (33.76,4.90) (41.00,5.16)};
+    \node[red, anchor=north] at (30,4.5) {SiO$_2$ and SiN};
+    \node[blue, anchor=south] at (30,0.5) {SiO$_2$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

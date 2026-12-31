@@ -92,16 +92,17 @@ shapes = {
 }
 fig = Figure("""Current that a DAC delivers in one clock period, for three pulse shapes with
 the same charge. The clock edge at the end is 6 percent of a period late, and
-the extra charge is red. Left: a constant current, the error is 6 percent.
+the extra charge is red. Top: a constant current, the error is 6 percent.
 Middle: a capacitor that discharges with a time constant of one eighth of a period,
-which has almost nothing left at the edge. Right: a current shaped like a raised sine, which is
-zero when the edge comes.""", columns=3, hsep=1.2)
+which has almost nothing left at the edge. Bottom: a current shaped like a raised sine, which is
+zero when the edge comes.""", columns=1, vsep=0.75)
 err = {}
 for i, (name, (y, _)) in enumerate(shapes.items()):
     late = x >= 1
     err[name] = np.trapezoid(y[late], x[late])/np.trapezoid(y[~late], x[~late])
-    ax = fig.axes(title=name, xlabel="$t/T$", ylabel="Current" if i == 0 else None,
-                  xlim=(0, 1.15), ylim=(0, 8.5 if i == 1 else 2.3), width=4.3, height=3.4)
+    ax = fig.axes(title=name, xlabel="$t/T$" if i == 2 else None, ylabel="Current" if i == 1 else None,
+                  xlim=(0, 1.15), ylim=(0, 8.5 if i == 1 else 2.3), width=9.0, height=1.85,
+                  options=[] if i == 2 else ["xticklabels=\\empty"])
     ax.plot(x[~late], y[~late], colour="blue", decimate=False)
     pts = " -- ".join("(axis cs:%.4f,%.4f)" % p for p in zip(x[late], y[late]))
     ax.extra.append("\\fill[red] (axis cs:1,0) -- %s -- (axis cs:%.3f,0) -- cycle;" % (pts, 1 + D))
@@ -130,15 +131,16 @@ sinc = lambda f: np.abs(np.sinc(f))
 assert abs(one[F] - sinc(F/N)) < 0.01 and abs(one[N - F] - sinc(1 - F/N)) < 0.01
 assert two[N - F] < 0.01 and two[N + F] < 0.01
 fig = Figure("""Output spectrum of a DAC with a signal at 0.39 times the clock frequency.
-Left: one DAC. The image at 0.61 times the clock is almost as large as the signal, and a
-filter must separate them. Right: two DACs at the same clock, one half a
+Top: one DAC. The image at 0.61 times the clock is almost as large as the signal, and a
+filter must separate them. Bottom: two DACs at the same clock, one half a
 period later, each with its own samples of the signal. The images around the clock have opposite signs
 in the two and cancel. The first ones left are around twice the clock. The
-dashed line is the sinc envelope of one DAC.""", columns=2, hsep=1.6)
+dashed line is the sinc envelope of one DAC.""", columns=1, vsep=0.8)
 f = np.arange(len(one))/N
 for name, Y in (("One DAC", one), ("Two DACs, half a period apart", two)):
-    ax = fig.axes(title=name, xlabel="$f/f_s$", ylabel="Amplitude" if Y is one else None,
-                  xlim=(0, 3), ylim=(0, 1.05), width=6.4, height=3.8)
+    ax = fig.axes(title=name, xlabel="$f/f_s$" if Y is two else None, ylabel="Amplitude",
+                  xlim=(0, 3), ylim=(0, 1.05), width=9.2, height=2.8,
+                  options=[] if Y is two else ["xticklabels=\\empty"])
     ff = np.linspace(0, 3, 200)
     ax.plot(ff, sinc(ff), colour="gray", style="thick, dashed", decimate=False)
     k = [i for i in np.where(Y > 0.01)[0] if f[i] < 3]
@@ -183,7 +185,7 @@ band. Red: the output of a small digital first order sigma-delta modulator
 with no input. It has the same power, but spread out, and it still has
 little at low frequencies, so it moves offset and 1/f noise away.""")
 ax = fig.axes(xlabel="$f/f_s$", ylabel="Power [dB]", xlog=True, xlim=(1e-4, 0.6),
-              ylim=(-100, 10), width=9.5, height=4.4)
+              ylim=(-100, 10), width=9.0, height=6.2)
 fx, py = logbins(psd(shaped), M)
 ax.plot(fx, py, colour="red", decimate=False)
 ax.stem([0.5], [0.0], colour="blue", baseline=-100)
@@ -248,18 +250,19 @@ def sd2(dc, dither, n=M):
 OSR = 64
 res = []
 fig = Figure("""Simulated output spectrum of a second order sigma-delta modulator with one bit and a small DC
-input. Left: no dither. The quantization error is periodic, so it lands in
-tones, and some of them are in the signal band (shaded, oversampling ratio 64). Right: random
+input. Top: no dither. The quantization error is periodic, so it lands in
+tones, and some of them are in the signal band (shaded, oversampling ratio 64). Bottom: random
 noise is added in front of the comparator, where the loop shapes it like
 quantization noise. The tones are gone, and the noise floor is somewhat
-higher.""", columns=2, hsep=1.5)
+higher.""", columns=1, vsep=0.8)
 for name, dith in (("No dither", 0.0), ("Dither at the comparator", 1.0)):
     v = sd2(1/256, dith)
     P = psd(v - v.mean())
     band = P[4:M//2//OSR]
     res.append((10*np.log10(band.sum()), 10*np.log10(band.max()/np.median(band))))
-    ax = fig.axes(title=name, xlabel="$f/f_s$", ylabel="Power [dB]" if dith == 0 else None,
-                  xlog=True, xlim=(1e-4, 0.5), ylim=(-150, 0), width=6.4, height=4.4)
+    ax = fig.axes(title=name, xlabel="$f/f_s$" if dith else None, ylabel="Power [dB]",
+                  xlog=True, xlim=(1e-4, 0.5), ylim=(-150, 0), width=9.2, height=2.9,
+                  options=[] if dith else ["xticklabels=\\empty"])
     ax.vspan(1e-4, 0.5/OSR, colour="red", opacity=0.08)
     ax.plot(np.arange(4, M//2)/M, 10*np.log10(P[4:M//2] + 1e-20), colour="blue", style="thin")
 print("in band power and peak over median [dB]:", [tuple(round(float(q), 1) for q in r) for r in res])

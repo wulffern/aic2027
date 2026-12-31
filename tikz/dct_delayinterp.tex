@@ -9,7 +9,7 @@
 % delay of one element. The drawing is single-ended. The original is
 % differential, so the edges at both ends of a string have the same direction.
 %
-% The waveform is calculated with linear edges that last for two delays. In
+% The waveform, below the circuit, is calculated with linear edges that last for two delays. In
 % the interval between the two crossings both edges are on their slope, so
 % the taps cross half of the supply at 1/4, 1/2 and 3/4 of the delay.
 %
@@ -20,47 +20,46 @@
   \input{tikz/ckt_lib.tex}
   \input{tikz/sc_lib.tex}
 
-  % ---- one and a half elements of the line ----
-  \scPort{0,1.9}{east}{start\;}
-  \draw (0.06,1.9) -- (0.8,1.9);
-  \draw (0.8,1.9) -- (2.2,1.9) \cicBuf{A} -- (5.6,1.9) -- (6.2,1.9);
-  \node at (2.75,1.9) {\small $t_d$};
-  \node[anchor=west] at (6.2,1.9) {$\cdots$};
-  \fill (0.8,1.9) circle (0.075);
-  \fill (5.6,1.9) circle (0.075);
-  \node[anchor=south] at (0.8,1.9) {$A$};
-  \node[anchor=south] at (5.6,1.9) {$B$};
+  % ---- one element of the line ----
+  \scPort{0,1.6}{east}{start\;}
+  \draw (0.06,1.6) -- (3.2,1.6) \cicBuf{A} -- (8.2,1.6);
+  \node at (3.77,1.6) {\small $t_d$};
+  \node[anchor=west] at (8.2,1.6) {$\cdots$};
+  \fill (0.8,1.6) circle (0.075);
+  \fill (7.2,1.6) circle (0.075);
+  \node[anchor=south] at (0.8,1.6) {$A$};
+  \node[anchor=south] at (7.2,1.6) {$B$};
   \begin{scope}[red]
-    \draw (0.8,1.9) -- (0.8,0.4);
-    \draw (5.6,1.9) -- (5.6,0.4);
+    \draw (0.8,1.6) -- (0.8,0.5);
+    \draw (7.2,1.6) -- (7.2,0.5);
     \foreach \k in {0,1,2,3} {
-      \pgfmathsetmacro{\x}{0.8+1.2*\k}
-      \draw (\x,0.4) -- (\x+0.25,0.4);
-      \draw (\x+0.25,0.22) rectangle (\x+0.95,0.58);
-      \draw (\x+0.95,0.4) -- (\x+1.2,0.4);
+      \pgfmathsetmacro{\x}{0.8+1.6*\k}
+      \draw (\x,0.5) -- (\x+0.4,0.5);
+      \draw (\x+0.4,0.3) rectangle (\x+1.2,0.7);
+      \draw (\x+1.2,0.5) -- (\x+1.6,0.5);
     }
   \end{scope}
   \foreach \k in {0,1,2,3} {
-    \pgfmathsetmacro{\x}{0.8+1.2*\k}
-    \draw (\x,0.4) -- (\x,-0.5);
-    \draw (\x-0.4,-1.4) rectangle (\x+0.4,-0.5);
-    \node at (\x,-0.8) {\small D};
-    \draw (\x-0.15,-1.4) -- (\x,-1.17) -- (\x+0.15,-1.4);
-    \draw (\x,-1.4) -- (\x,-1.9);
-    \fill (\x,-1.9) circle (0.075);
-    \fill (\x,0.4) circle (0.075);
+    \pgfmathsetmacro{\x}{0.8+1.6*\k}
+    \draw (\x,0.5) -- (\x,-0.2);
+    \draw (\x-0.45,-1.1) rectangle (\x+0.45,-0.2);
+    \node at (\x,-0.5) {D};
+    \draw (\x-0.15,-1.1) -- (\x,-0.87) -- (\x+0.15,-1.1);
+    \draw (\x,-1.1) -- (\x,-1.5);
+    \fill (\x,-1.5) circle (0.075);
+    \fill (\x,0.5) circle (0.075);
   }
-  \draw (5.6,0.4) -- (5.6,-0.2);
-  \node[anchor=north] at (5.6,-0.2) {$\vdots$};
-  \fill (5.6,0.4) circle (0.075);
-  \scPort{0,-1.9}{east}{stop\;}
-  \draw (0.06,-1.9) -- (5.6,-1.9);
-  \node[anchor=west] at (5.6,-1.9) {$\cdots$};
+  \draw (7.2,0.5) -- (7.2,0.1);
+  \node[anchor=north] at (7.2,0.2) {$\vdots$};
+  \fill (7.2,0.5) circle (0.075);
+  \scPort{0,-1.5}{east}{stop\;}
+  \draw (0.06,-1.5) -- (8.2,-1.5);
+  \node[anchor=west] at (8.2,-1.5) {$\cdots$};
 
-  % ---- calculated edges: one delay = 1.7, supply = 2.6 ----
-  \begin{scope}[shift={(8.2,-1.3)}, x=1.7cm, y=2.6cm]
-    \draw[->] (-0.1,0) -- (3.5,0) node[anchor=west] {$t$};
-    \draw[->] (0,-0.05) -- (0,1.25) node[anchor=east] {$V$};
+  % ---- calculated edges: one delay = 2.5, supply = 2.2 ----
+  \begin{scope}[shift={(0,-5.0)}, x=2.5cm, y=2.2cm]
+    \draw[->] (-0.06,0) -- (3.45,0) node[anchor=west] {$t$};
+    \draw[->] (0,-0.05) -- (0,1.3) node[anchor=east] {$V$};
     \draw[gray, dashed] (0,0.5) -- (3.3,0.5);
     % weights a: V = (1-a) V_A + a V_B, V_A = t/2 on [0,2], V_B = (t-1)/2 on [1,3]
     \foreach \a in {0.25,0.5,0.75}

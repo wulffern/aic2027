@@ -1,0 +1,71 @@
+\input{tikz/fig_header.tex}
+
+% Removal of the converter offset with sign-bit feedback, after Candy (JSSC
+% 1982). The offset V_os of the converter is drawn as a voltage added in front of an
+% ideal ADC. The sign bit S of the output goes to a slow integrator, and the
+% integrator output is subtracted from the input V_in. For an input without DC, the sign is
+% positive half of the time. If there is an offset, the average of S is not zero, and
+% the integrator changes until it has cancelled the offset.
+%
+% The waveforms are calculated without the correction, for a sinusoid with amplitude A
+% and V_os = 0.3 A. The upper curve is the ADC input, and the lower curve is the sign bit
+% S. S is positive for 0.60 of the period T, and negative for 0.40. The equation
+% in the text, 1/2 + V_os/(pi A), gives 0.595. The exact value is 1/2 +
+% arcsin(V_os/A)/pi = 0.597.
+%
+% The sign bit and the integrator are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw[->] (0.06,0) -- (1.45,0);
+  \sfgSum{1.7}{0}
+  \draw[->] (1.95,0) -- (3.35,0);
+  \sfgSum{3.6}{0}
+  \draw[->] (3.6,1.0) node[anchor=west] {$V_{os}$} -- (3.6,0.25);
+  \draw[->] (3.85,0) -- (5.0,0);
+  \draw (5.0,-0.55) rectangle (6.8,0.55);
+  \node at (5.9,0) {ADC};
+  \draw (6.8,0) -- (8.4,0);
+  \draw (7.5,-0.13) -- (7.66,0.13);
+  \scPort{8.46,0}{west}{\;$D$}
+  \begin{scope}[red]
+    \draw[->] (5.9,-0.55) -- (5.9,-1.7) -- (4.9,-1.7);
+    \node[anchor=west] at (5.95,-1.2) {$S$};
+    \draw (2.7,-2.2) rectangle (4.9,-1.2);
+    \node[align=center] at (3.8,-1.7) {Slow\\integrator};
+    \draw[->] (2.7,-1.7) -- (1.7,-1.7) -- (1.7,-0.25);
+    \node[anchor=east] at (1.6,-0.5) {$-$};
+  \end{scope}
+
+  % ---- calculated: one period = 3.7, A = 1.0 ----
+  \begin{scope}[shift={(0.4,-4.4)}, x=3.7cm, y=1.05cm]
+    \fill[red!20] (0,0) rectangle (0.548,-1.95);
+    \fill[red!20] (0.952,0) rectangle (1.548,-1.95);
+    \fill[red!20] (1.952,0) rectangle (2.2,-1.95);
+    \draw[->] (0,0) -- (2.35,0) node[anchor=west] {$t$};
+    \draw[dashed] (0,0.3) -- (2.25,0.3);
+    \node[anchor=west] at (2.25,0.42) {$V_{os}$};
+    \draw[very thick]
+    (0.000,0.300) -- (0.042,0.559) -- (0.083,0.800) -- (0.125,1.007) -- (0.167,1.166) -- (0.208,1.266) -- (0.250,1.300) -- (0.292,1.266) -- (0.333,1.166)
+     -- (0.375,1.007) -- (0.417,0.800) -- (0.458,0.559) -- (0.500,0.300) -- (0.542,0.041) -- (0.583,-0.200) -- (0.625,-0.407) -- (0.667,-0.566)
+     -- (0.708,-0.666) -- (0.750,-0.700) -- (0.792,-0.666) -- (0.833,-0.566) -- (0.875,-0.407) -- (0.917,-0.200) -- (0.958,0.041) -- (1.000,0.300)
+     -- (1.042,0.559) -- (1.083,0.800) -- (1.125,1.007) -- (1.167,1.166) -- (1.208,1.266) -- (1.250,1.300) -- (1.292,1.266) -- (1.333,1.166) -- (1.375,1.007)
+     -- (1.417,0.800) -- (1.458,0.559) -- (1.500,0.300) -- (1.542,0.041) -- (1.583,-0.200) -- (1.625,-0.407) -- (1.667,-0.566) -- (1.708,-0.666)
+     -- (1.750,-0.700) -- (1.792,-0.666) -- (1.833,-0.566) -- (1.875,-0.407) -- (1.917,-0.200) -- (1.958,0.041) -- (2.000,0.300) -- (2.042,0.559)
+     -- (2.083,0.800) -- (2.125,1.007) -- (2.167,1.166) -- (2.200,1.25);
+    \draw[red, very thick] (0,-1.15) -- (0.548,-1.15) -- (0.548,-1.95) -- (0.952,-1.95) -- (0.952,-1.15) -- (1.548,-1.15) -- (1.548,-1.95)
+      -- (1.952,-1.95) -- (1.952,-1.15) -- (2.2,-1.15);
+    \node[anchor=east, red] at (-0.03,-1.55) {$S$};
+    \draw[<->] (0.952,-1.55) -- (1.548,-1.55);
+    \node[anchor=north] at (1.25,-1.5) {$0.6\,T$};
+    \draw[<->] (1.548,-1.55) -- (1.952,-1.55);
+    \node[anchor=south] at (1.75,-1.6) {$0.4\,T$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

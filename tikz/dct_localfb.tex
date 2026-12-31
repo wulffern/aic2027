@@ -1,0 +1,86 @@
+\input{tikz/fig_header.tex}
+
+% Local overload feedback in a third-order sigma-delta modulator, after Au
+% (JSSC 1997).
+%
+% Top: three integrators and a one-bit quantizer. The output D' is fed back
+% to all three summing nodes. In addition, each integrator has an overload
+% detector (OVL) with a three-level DAC. When the integrator output is outside
+% the normal range, the detector subtracts a fixed amount from the input of the same
+% integrator. The outputs of the detectors also go to a digital filter H,
+% which removes the correction from the output D.
+%
+% Bottom: the output V_3 of the third integrator, for a sinusoidal input with full-scale
+% amplitude and a period of 120 samples. It is a simulation of a modulator
+% with coefficients 0.044, 0.288 and 0.8. Gray is without the detectors. The
+% loop is unstable in the second half of the period, and V_3 leaves the plot. Black is with the
+% detectors, set to plus and minus one (dashed). The red bars are the samples
+% where the third detector is active: 5 with a positive overload and 4 with a
+% negative one, out of 110.
+%
+% The local feedback is red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  \scPort{-0.35,0}{east}{$V_{in}$\;}
+  \draw[->] (-0.29,0) -- (0.35,0);
+  \foreach \x/\k in {0.6/1,2.9/2,5.2/3} {
+    \sfgSum{\x}{0}
+    \draw[->] ({\x+0.25},0) -- ({\x+0.6},0);
+    \draw ({\x+0.6},-0.5) rectangle ({\x+1.4},0.5);
+    \node at ({\x+1.0},0) {$\displaystyle\int$};
+    \draw[->] ({\x+1.4},0) -- ({\x+2.05},0);
+    \draw[->] (\x,1.1) -- (\x,0.25);
+    \node[anchor=east] at ({\x+0.02},0.48) {$-$};
+    \begin{scope}[red]
+      \fill ({\x+1.68},0) circle (0.075);
+      \draw[->] ({\x+1.68},0) -- ({\x+1.68},-1.2) -- ({\x+1.4},-1.2);
+      \draw ({\x+0.4},-1.55) rectangle ({\x+1.4},-0.85);
+      \node at ({\x+0.9},-1.2) {OVL};
+      \draw[->] ({\x+0.4},-1.2) -- (\x,-1.2) -- (\x,-0.25);
+      \node[anchor=east] at ({\x+0.02},-0.5) {$-$};
+      \draw[->] ({\x+0.9},-1.55) -- ({\x+0.9},-2.0);
+    \end{scope}
+  }
+  \node[anchor=south] at (6.92,0.02) {$V_{3}$};
+  \draw (7.25,-0.45) rectangle (8.15,0.45);
+  \draw (7.4,-0.22) -- (7.7,-0.22) -- (7.7,0.22) -- (8.0,0.22);
+  \draw (0.6,1.1) -- (8.5,1.1) -- (8.5,0);
+  \fill (2.9,1.1) circle (0.075);
+  \fill (5.2,1.1) circle (0.075);
+  \fill (8.5,0) circle (0.075);
+  \node[anchor=west] at (8.5,0.45) {$D'$};
+  \draw[->] (8.15,0) -- (8.95,0);
+  \sfgSum{9.2}{0}
+  \draw[->] (9.45,0) -- (10.0,0) node[anchor=west] {$D$};
+  \begin{scope}[red]
+    \draw (1.0,-2.55) rectangle (6.6,-2.0);
+    \node at (3.8,-2.28) {$H$ (digital)};
+    \draw[->] (6.6,-2.28) -- (9.2,-2.28) -- (9.2,-0.25);
+  \end{scope}
+
+  % ---- calculated: 10 samples = 0.83 cm, 1 = 0.65 cm ----
+  \begin{scope}[shift={(0.35,-4.6)}, x=0.083cm, y=0.65cm]
+    \draw[->] (0,-3.4) -- (0,2.4) node[anchor=north east] {$V_{3}$};
+    \draw[->] (0,0) -- (118,0) node[anchor=west] {$t$};
+    \draw[dashed] (0,1) -- (110,1);
+    \draw[dashed] (0,-1) -- (110,-1);
+    \node[anchor=east] at (0,1) {$1$};
+    \node[anchor=east] at (0,-1) {$-1$};
+    \foreach \n in {28,41,47,54,58} { \draw[red, very thick] (\n,-3.2) -- (\n,-2.6); }
+    \foreach \n in {82,88,96,108} { \draw[red, very thick] (\n,-3.2) -- (\n,-3.8); }
+    \draw[thin] (0,-3.2) -- (110,-3.2);
+    \node[anchor=south west, red] at (1,-3.15) {OVL$_{3}$};
+    \begin{scope}
+      \clip (0,-3.1) rectangle (112,2.4);
+      \draw[gray, very thick] plot coordinates {(24,0.9) (25,0.9) (26,1.0) (27,1.0) (28,1.1) (29,1.2) (30,1.3) (31,1.3) (32,1.4) (33,1.5) (34,1.6) (35,1.7) (36,1.7) (37,1.8) (38,1.9) (39,2.0) (40,2.0) (41,2.1) (42,2.1) (43,2.1) (44,2.1) (45,2.0) (46,1.8) (47,1.6) (48,1.3) (49,0.9) (50,0.4) (51,-0.2) (52,0.6) (53,0.1) (54,-0.4) (55,0.5) (56,0.2) (57,-0.3) (58,0.7) (59,0.5) (60,0.2) (61,-0.4) (62,0.4) (63,-0.1) (64,0.8) (65,0.3) (66,-0.4) (67,0.1) (68,-0.7) (69,-0.3) (70,0.3) (71,-0.5) (72,-0.0) (73,0.5) (74,-0.3) (75,0.1) (76,-1.1) (77,-1.1) (78,-1.0) (79,-0.9) (80,-0.7) (81,-0.5) (82,-0.1) (83,0.3) (84,-0.8) (85,-0.8) (86,-0.8) (87,-0.8) (88,-0.8) (89,-0.8) (90,-0.7) (91,-0.7) (92,-0.6) (93,-0.6) (94,-0.5) (95,-0.5) (96,-0.4) (97,-0.3) (98,-0.2) (99,-0.1) (100,0.0) (101,-1.4) (102,-1.8) (103,-2.3) (104,-2.8) (105,-3.3)};
+      \draw plot coordinates {(0,-0.80) (1,-0.29) (2,0.47) (3,-0.09) (4,0.72) (5,0.23) (6,-0.48) (7,0.16) (8,-0.51) (9,0.19) (10,-0.38) (11,0.47) (12,0.08) (13,-0.45) (14,0.46) (15,0.17) (16,-0.22) (17,0.88) (18,0.82) (19,0.72) (20,0.57) (21,0.35) (22,0.06) (23,-0.30) (24,0.86) (25,0.92) (26,0.98) (27,1.04) (28,0.11) (29,0.18) (30,0.26) (31,0.33) (32,0.41) (33,0.49) (34,0.57) (35,0.65) (36,0.74) (37,0.82) (38,0.90) (39,0.97) (40,1.03) (41,0.08) (42,0.11) (43,0.10) (44,0.07) (45,-0.02) (46,1.44) (47,0.81) (48,0.58) (49,0.33) (50,0.06) (51,-0.27) (52,0.93) (53,1.01) (54,0.05) (55,0.03) (56,-0.09) (57,1.27) (58,0.45) (59,0.51) (60,0.42) (61,0.14) (62,-0.37) (63,0.43) (64,-0.12) (65,0.63) (66,0.02) (67,-0.91) (68,-0.61) (69,-0.17) (70,0.44) (71,-0.35) (72,0.10) (73,-0.90) (74,-0.71) (75,-0.43) (76,-0.03) (77,0.48) (78,-0.46) (79,-0.25) (80,0.04) (81,-1.21) (82,-0.35) (83,-0.51) (84,-0.66) (85,-0.81) (86,-0.96) (87,-1.11) (88,-0.25) (89,-0.38) (90,-0.51) (91,-0.63) (92,-0.75) (93,-0.86) (94,-0.96) (95,-1.05) (96,-0.14) (97,-0.22) (98,-0.29) (99,-0.34) (100,-0.38) (101,-0.39) (102,-0.37) (103,-0.31) (104,-0.22) (105,-0.06) (106,0.16) (107,-1.15) (108,-0.33) (109,-0.50) (110,-0.62)};
+    \end{scope}
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

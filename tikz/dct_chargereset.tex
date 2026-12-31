@@ -1,0 +1,69 @@
+\input{tikz/fig_header.tex}
+
+% Reset of the sampling capacitor before the tracking phase, after Van de Vel
+% (JSSC 2009).
+%
+% Above is the sampling circuit. The driver has the output resistance R_s. In the
+% tracking phase phi_1 the sampling capacitor C_s is connected to the input. The
+% red switch phi_r connects the input side of C_s to ground for a short time
+% before the tracking. The driver resistance is not in this path. The circuit
+% that amplifies the sample is not drawn.
+%
+% Below is the voltage on C_s, calculated for an input of 0.5 and two different
+% previous samples, 1 and -1. Time is in units of tau, the time constant of the
+% tracking. Without the reset, black, the two curves end at 0.525 and 0.425
+% after 3 tau, so the error depends on the previous sample. With a reset of
+% 0.5 tau, red, with a time constant of 0.08 tau, both curves start the tracking
+% from zero and end at 0.459. The error is then the same for both.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- circuit ----
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) \hresistor{$R_{s}$} -- (2.1,0);
+  \scSwH{2.1}{0}{$\phi_1$}
+  \draw (3.1,0) -- (4.4,0) \hcapacitor{$C_{s}$} -- (7.3,0);
+  \draw (4.0,0) node[circle, fill, inner sep=0pt, minimum size=0.15cm] {};
+  \begin{scope}[red]
+    \draw (4.0,0) -- (4.0,-0.2);
+    \scSwV{4.0}{-0.2}{$\phi_r$}
+    \draw (4.0,-1.2) \vground;
+  \end{scope}
+  \fill (6.6,0) circle (0.075);
+  \draw (6.6,0) -- (6.6,-0.2);
+  \scSwV{6.6}{-0.2}{$\phi_1$}
+  \draw (6.6,-1.2) \vground;
+  \draw[dashed] (7.3,0) -- (8.8,0);
+
+  % ---- calculated voltage: tau = 2.75 cm, 1 = 1.6 cm ----
+  \begin{scope}[shift={(0.4,-4.2)}, x=2.75cm, y=1.6cm]
+    \fill[red, opacity=0.12] (0,-1.1) rectangle (0.5,1.25);
+    \draw[->] (0,0) -- (3.2,0) node[anchor=west] {$t/\tau$};
+    \draw[->] (0,-1.15) -- (0,1.45);
+    \node[anchor=east] at (-0.04,1.35) {$V_{Cs}$};
+    \foreach \y in {-1,1} { \draw (-0.03,\y) -- (0.03,\y); \node[anchor=east] at (-0.03,\y) {$\y$}; }
+    \draw[gray, dashed] (0,0.5) -- (3.05,0.5);
+    \node[anchor=east] at (-0.03,0.5) {$V_{in}$};
+    \foreach \x in {1,2,3} { \draw (\x,-0.05) -- (\x,0.05); \node[anchor=north] at (\x,-0.05) {\x}; }
+    \draw[very thick] plot[smooth] coordinates {(0.0,1.000) (0.2,0.909) (0.4,0.835) (0.6,0.774)
+      (0.8,0.725) (1.0,0.684) (1.2,0.651) (1.4,0.623) (1.6,0.601) (1.8,0.583) (2.0,0.568)
+      (2.2,0.555) (2.4,0.545) (2.6,0.537) (2.8,0.530) (3.0,0.525)};
+    \draw[very thick] plot[smooth] coordinates {(0.0,-1.000) (0.2,-0.728) (0.4,-0.505) (0.6,-0.323)
+      (0.8,-0.174) (1.0,-0.052) (1.2,0.048) (1.4,0.130) (1.6,0.197) (1.8,0.252) (2.0,0.297)
+      (2.2,0.334) (2.4,0.364) (2.6,0.389) (2.8,0.409) (3.0,0.425)};
+    \draw[very thick, red] plot coordinates {(0.00,1.000) (0.03,0.687) (0.06,0.472) (0.10,0.287)
+      (0.15,0.153) (0.20,0.082) (0.30,0.024) (0.50,0.002) (0.60,0.049) (0.80,0.131) (1.00,0.198)
+      (1.20,0.253) (1.40,0.298) (1.60,0.334) (1.80,0.364) (2.00,0.389) (2.20,0.409) (2.40,0.426)
+      (2.60,0.439) (2.80,0.450) (3.00,0.459)};
+    \draw[very thick, red] plot coordinates {(0.00,-1.000) (0.03,-0.687) (0.06,-0.472) (0.10,-0.287)
+      (0.15,-0.153) (0.20,-0.082) (0.30,-0.024) (0.50,-0.002)};
+    \node[red] at (0.25,1.38) {reset};
+    \node[anchor=west] at (0.9,0.95) {no reset, previous sample 1};
+    \node[anchor=west] at (0.9,-0.6) {no reset, previous sample $-1$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

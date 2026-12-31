@@ -1,0 +1,73 @@
+\input{tikz/fig_header.tex}
+
+% Return to zero at the output of a current DAC, after Bugeja (JSSC 1999).
+%
+% Top: the DAC current I_DAC flows in the resistor R_1. In the first half of the clock period the switch phi_1 connects R_1 to the
+% output V_o with the load C_L. In the second half phi_1 is open, and phi_2
+% discharges the load through R_2. The DAC changes its code while phi_1 is open, so the change is not visible at the output.
+%
+% Middle: the output without return to zero (NRZ) for the bits 1 1 1 0 1 0 1 0 1 0. The
+% rising edge is drawn as a ramp of 0.4 T and the falling edge as a ramp of 0.1 T, where T is the clock period. The red area is the error against
+% ideal edges. The number above each pulse is its area in units of T. Three ones in a row have the area 2.85, and three
+% separate ones have 3 x 0.85 = 2.55, so the area depends on the neighbors.
+%
+% Bottom: the same bits with return to zero (RZ). Each one has one rising edge and one falling edge,
+% and the area is 0.35 for each. The ideal area is 0.5, so the error is a gain error.
+%
+% The switches of the return to zero and the error are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \draw (0.6,-1.6) to [I] (0.6,0);
+  \node[anchor=east] at (0.2,-0.8) {$I_{DAC}$};
+  \draw (0.6,-1.6) \vground;
+  \draw (0.6,0) -- (3.0,0);
+  \fill (2.2,0) circle (0.075);
+  \draw (2.2,-1.6) \vresistor{$R_1$};
+  \draw (2.2,-1.6) \vground;
+  \begin{scope}[red]
+    \scSwH{3.0}{0}{$\phi_1$}
+    \draw (5.6,0) -- (5.6,-0.1);
+    \scSwV{5.6}{-0.1}{$\phi_2$}
+  \end{scope}
+  \draw (4.0,0) -- (7.8,0);
+  \scPort{7.86,0}{west}{\;$V_{o}$}
+  \fill (5.6,0) circle (0.075);
+  \draw (5.6,-1.1) -- (5.6,-1.2);
+  \draw (5.6,-1.2) -- (5.5,-1.25) -- (5.7,-1.35) -- (5.5,-1.45) -- (5.7,-1.55) -- (5.5,-1.65) -- (5.6,-1.7) -- (5.6,-1.8);
+  \node[anchor=west] at (5.7,-1.5) {$R_2$};
+  \draw (5.6,-1.8) \vground;
+  \fill (7.1,0) circle (0.075);
+  \draw (7.1,-1.6) \vcapacitor{$C_L$};
+  \draw (7.1,-1.6) \vground;
+
+  % ---- NRZ and RZ: T = 0.87, one = 0.95 ----
+  \begin{scope}[shift={(0,-4.3)}, x=0.87cm, y=0.95cm]
+    \foreach \x in {0,4,6,8} \fill[red!40] (\x,0) -- (\x,1) -- (\x+0.4,1) -- cycle;
+    \foreach \x in {3,5,7,9} \fill[red!40] (\x,0) -- (\x,1) -- (\x+0.1,0) -- cycle;
+    \draw[->] (0,0) -- (10.6,0) node[anchor=west] {$t$};
+    \node[anchor=east] at (-0.1,0.5) {NRZ};
+    \draw[very thick] (0,0) -- (0.4,1) -- (3,1) -- (3.1,0) -- (4,0) -- (4.4,1) -- (5,1) -- (5.1,0) -- (6,0) -- (6.4,1) -- (7,1) -- (7.1,0)
+      -- (8,0) -- (8.4,1) -- (9,1) -- (9.1,0) -- (10,0);
+    \node[anchor=south] at (1.5,1.0) {2.85};
+    \foreach \x in {4.5,6.5,8.5} \node[anchor=south] at (\x,1.0) {0.85};
+    \foreach \k/\b in {0/1,1/1,2/1,3/0,4/1,5/0,6/1,7/0,8/1,9/0} \node at ({\k+0.5},-0.42) {\b};
+    \foreach \k in {0,...,10} \draw[thin] (\k,0) -- (\k,-0.1);
+  \end{scope}
+  \begin{scope}[shift={(0,-6.6)}, x=0.87cm, y=0.95cm]
+    \foreach \x in {0,1,2,4,6,8} {
+      \fill[red!40] (\x,0) -- (\x,1) -- (\x+0.4,1) -- cycle;
+      \fill[red!40] (\x+0.5,0) -- (\x+0.5,1) -- (\x+0.6,0) -- cycle;
+    }
+    \draw[->] (0,0) -- (10.6,0) node[anchor=west] {$t$};
+    \node[anchor=east] at (-0.1,0.5) {RZ};
+    \draw[very thick] (0,0) \foreach \x in {0,1,2,4,6,8} { -- (\x,0) -- (\x+0.4,1) -- (\x+0.5,1) -- (\x+0.6,0) } -- (10,0);
+    \foreach \x in {0,1,2,4,6,8} \node[anchor=south] at (\x+0.45,1.0) {0.35};
+    \foreach \k in {0,...,10} \draw[thin] (\k,0) -- (\k,-0.1);
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

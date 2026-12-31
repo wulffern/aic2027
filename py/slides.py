@@ -865,6 +865,12 @@ h2.title {
 .split > .flow { align-self:stretch; }
 .split > * { flex:1 1 0; min-width:0; min-height:0; }
 .more .split > .aside { flex-grow:1.6; }
+/* A few words beside a figure: the figure is the slide */
+.most .canvas { padding: calc(var(--u) * 2.4) calc(var(--u) * 3) calc(var(--u) * 2.4) calc(var(--u) * 4); }
+.most .split > .aside { flex-grow:2.7; }
+.most .split > .flow { padding: calc(var(--u) * 1) 0; }
+.most h2.title { font-size: calc(var(--u) * 3.6); }
+.most .single > .col > p { margin: calc(var(--u) * 1.4) 0; line-height:1.3; }
 .aside { display:flex; align-items:center; justify-content:center; height:100%; }
 .cols { display:flex; flex-direction:row; gap: calc(var(--u) * 4); flex:0 0 auto; }
 .cols > .col { flex:1 1 0; min-width:0; }
@@ -957,6 +963,8 @@ const FIG_SHARE = 0.66;
 const BESIDE = 1.55;
 // Text smaller than this gets half the slide back from the figure next to it.
 const SMALL = 0.8;
+// Fewer characters than this beside a figure, and the figure gets most of the slide.
+const FEW = 200;
 
 function autoscale(canvas) {
   const slide = canvas.parentElement;
@@ -1004,7 +1012,7 @@ function autoscale(canvas) {
       });
     };
     const search = () => {
-      let lo = 0.5, hi = grow ? 1.6 : 1;
+      let lo = 0.5, hi = grow && !slide.classList.contains('most') ? 1.6 : 1;
       if (fits(hi)) return hi;
       if (fits(lo)) {
         for (let i = 0; i < 8; i++) {
@@ -1016,8 +1024,19 @@ function autoscale(canvas) {
     };
     // A figure next to text: try to give it more room than the text
     const aside = canvas.querySelector('.aside');
+    const words = flows[0].textContent.trim().length;
+    slide.classList.remove('most');
     if (aside) slide.classList.add('more');
+    // An equation cannot wrap, so it keeps the wider column
+    const eq = [...flows[0].querySelectorAll('mjx-container')].some(m =>
+      m.getAttribute('display') == 'true'
+      || m.parentElement.textContent.trim() == m.textContent.trim());
+    if (aside && words < FEW && !eq) slide.classList.add('most');
     let kk = search();
+    if (aside && kk < 1 && slide.classList.contains('most')) {
+      slide.classList.remove('most');
+      kk = search();
+    }
     if (aside && kk < SMALL) {
       slide.classList.remove('more');
       kk = search();

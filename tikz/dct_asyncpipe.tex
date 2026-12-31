@@ -1,0 +1,69 @@
+\input{tikz/fig_header.tex}
+
+% A pipelined converter without a clock, after Picolli (JSSC 2008).
+%
+% Top: the input is held constant. Each stage has comparators and a DAC with
+% 1.5 bits, and a gain of two, all in continuous time. There is no
+% sample-and-hold between the stages. The start signal goes through an RC
+% delay, and the delayed signal stores the bits of all stages in a register.
+%
+% Bottom: the residue of stage 1, 3, 5 and 8 after the start, calculated for an
+% input of 0.63 times the reference. Each stage settles exponentially with the
+% time constant tau, and the comparators have a hysteresis of 0.1 times the
+% reference. The first stages settle first. The last residue has several
+% false transitions, and is settled after 18 tau. The delayed start signal
+% comes at 20 tau.
+%
+% The delay and the delayed signal are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- pipeline ----
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw[->] (0.06,0) -- (2.3,0);
+  \node[anchor=south] at (1.15,0) {held};
+  \foreach \x/\k in {2.3/1,4.6/2,8.3/8} {
+    \draw (\x,-0.55) rectangle ({\x+1.6},0.55);
+    \node[align=center] at ({\x+0.8},0) {1.5 bit\\$\times 2$};
+    \node[anchor=south] at ({\x+0.8},0.55) {stage \k};
+    \draw[->] ({\x+0.8},-0.55) -- ({\x+0.8},-1.35);
+  }
+  \draw[->] (3.9,0) -- (4.6,0);
+  \draw[->] (6.2,0) -- (6.8,0);
+  \node at (7.25,0) {$\cdots$};
+  \draw[->] (7.7,0) -- (8.3,0);
+  \node at (7.25,-0.95) {$\cdots$};
+  \draw (2.3,-2.05) rectangle (9.9,-1.35);
+  \node at (6.1,-1.7) {register};
+  \scPort{-0.45,-1.7}{east}{}
+  \node[anchor=south] at (-0.35,-1.62) {start};
+  \begin{scope}[red]
+    \draw[->] (-0.39,-1.7) -- (0.1,-1.7);
+    \draw (0.1,-2.05) rectangle (1.6,-1.35);
+    \node at (0.85,-1.7) {delay};
+    \draw[->] (1.6,-1.7) -- (2.3,-1.7);
+  \end{scope}
+
+  % ---- calculated residues: 1 tau = 0.38 cm ----
+  \begin{scope}[shift={(0.1,-3.0)}, x=0.38cm, y=1.1cm]
+    \foreach \y/\k in {0/1,-0.8/3,-1.6/5,-2.5/8} {
+      \draw[gray, thin] (0,\y) -- (25.6,\y);
+      \node[anchor=east] at (-0.3,\y) {$V_{\k}$};
+    }
+    \begin{scope}[shift={(0,0)}] \draw[very thick] plot coordinates {(0.00,0.00) (0.30,0.07) (0.60,0.12) (0.90,0.15) (1.20,0.18) (1.50,0.20) (1.80,0.22) (2.10,0.23) (2.40,0.24) (2.70,0.24) (3.00,0.25) (3.90,0.25) (4.20,0.26) (25.80,0.26)}; \end{scope}
+    \begin{scope}[shift={(0,-0.8)}] \draw[very thick] plot coordinates {(0.00,0.00) (0.30,0.00) (0.60,0.02) (0.90,0.06) (1.20,0.12) (1.50,0.20) (1.80,0.28) (2.10,0.22) (2.40,0.08) (2.70,-0.01) (3.00,-0.05) (3.30,-0.08) (3.90,-0.08) (4.20,-0.07) (4.50,-0.06) (4.80,-0.05) (5.10,-0.04) (5.40,-0.03) (5.70,-0.02) (6.00,-0.01) (6.30,0.00) (6.60,0.01) (6.90,0.01) (7.20,0.02) (7.50,0.02) (7.80,0.03) (9.00,0.03) (9.30,0.04) (25.80,0.04)}; \end{scope}
+    \begin{scope}[shift={(0,-1.6)}] \draw[very thick] plot coordinates {(0.00,0.00) (0.60,0.00) (0.90,0.01) (1.20,0.03) (1.50,0.07) (1.80,0.15) (2.10,0.21) (2.40,0.22) (2.70,0.23) (3.00,0.22) (3.30,0.18) (3.60,0.13) (3.90,0.07) (4.20,0.01) (4.50,-0.04) (4.80,-0.09) (5.10,-0.12) (5.40,-0.14) (5.70,-0.15) (6.00,-0.14) (6.30,-0.14) (6.60,-0.12) (6.90,-0.10) (7.20,-0.08) (7.50,-0.06) (7.80,-0.04) (8.10,-0.02) (8.40,0.01) (8.70,0.02) (9.00,0.04) (9.30,0.06) (9.60,0.07) (9.90,0.09) (10.20,0.10) (10.50,0.11) (10.80,0.12) (11.10,0.12) (11.40,0.13) (11.70,0.13) (12.00,0.14) (12.30,0.14) (12.60,0.15) (14.10,0.15) (14.40,0.16) (25.80,0.16)}; \end{scope}
+    \begin{scope}[shift={(0,-2.5)}] \draw[very thick] plot coordinates {(0.00,0.00) (1.50,0.00) (1.80,0.02) (2.10,0.05) (2.40,0.10) (2.70,0.19) (3.00,0.26) (3.30,0.24) (3.60,0.17) (3.90,0.08) (4.20,-0.03) (4.50,-0.15) (4.80,-0.18) (5.10,-0.16) (5.40,-0.14) (5.70,-0.13) (6.00,-0.15) (6.30,-0.19) (6.60,-0.26) (6.90,-0.33) (7.20,-0.20) (7.50,-0.06) (7.80,0.03) (8.10,0.11) (8.40,0.17) (8.70,0.23) (9.00,0.30) (9.30,0.26) (9.60,0.12) (9.90,0.04) (10.20,0.01) (10.50,0.02) (10.80,0.06) (11.10,0.12) (11.40,0.19) (11.70,0.27) (12.00,0.25) (12.30,0.10) (12.60,0.01) (12.90,-0.04) (13.20,-0.06) (13.50,-0.06) (13.80,-0.05) (14.10,-0.03) (14.40,-0.00) (14.70,0.01) (15.00,-0.10) (15.30,-0.02) (15.60,-0.02) (15.90,-0.07) (16.20,-0.14) (16.50,-0.22) (16.80,-0.30) (17.10,-0.35) (17.40,-0.16) (17.70,-0.03) (18.00,0.07) (18.30,0.13) (18.60,0.18) (18.90,0.21) (19.20,0.23) (19.50,0.24) (19.80,0.25) (20.10,0.26) (20.40,0.27) (21.00,0.27) (21.30,0.28) (25.80,0.28)}; \end{scope}
+    \begin{scope}[red]
+      \draw[very thick] (0,-3.6) -- (20,-3.6) -- (20,-3.1) -- (25.6,-3.1);
+      \draw[dashed] (20,-3.1) -- (20,0.45);
+      \node[anchor=south west] at (0.2,-3.6) {delayed start};
+    \end{scope}
+    \draw[->] (0,-3.8) -- (26.4,-3.8) node[anchor=west] {$t$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

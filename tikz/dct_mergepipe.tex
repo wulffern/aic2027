@@ -1,0 +1,80 @@
+\input{tikz/fig_header.tex}
+
+% A pipelined converter for eight channels, after Kaviani (JSSC 2003).
+%
+% Top: four channels go to one sample-and-hold, which samples them in
+% sequence. Two such circuits drive one pipeline each. The first five stages
+% have the highest accuracy, and run at 80 MHz in opposite phases. After the
+% fifth stage the accuracy that is needed is lower, and a stage can settle in half the time. A
+% switch then connects the two pipelines to one pipeline with four stages at
+% 160 MHz.
+%
+% Bottom: the channel number of the sample in stage 5 of the two pipelines, and
+% in stage 6, for one round of the eight channels, which is 50 ns. Each sample
+% takes 12.5 ns in stage 5, and 6.25 ns in stage 6. Each channel always uses
+% the same path.
+%
+% The merging switch and the shared stages are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- pipelines ----
+  \foreach \y/\a/\b in {1.05/1/4,-1.05/5/8} {
+    \node[anchor=south west] at (-0.75,{\y+0.05}) {$V_{\a} .. V_{\b}$};
+    \draw[->] (-0.6,\y) -- (0.8,\y);
+    \draw (-0.1,{\y-0.15}) -- (0.1,{\y+0.15});
+    \node[anchor=north] at (0,{\y-0.12}) {$4$};
+    \draw (0.8,{\y-0.55}) rectangle (2.2,{\y+0.55});
+    \node[align=center] at (1.5,\y) {Mux\\S/H};
+    \draw[->] (2.2,\y) -- (2.8,\y);
+    \draw (2.8,{\y-0.55}) rectangle (5.0,{\y+0.55});
+    \node[align=center] at (3.9,\y) {Stage 1--5\\80 MHz};
+    \draw (5.0,\y) -- (5.7,\y);
+  }
+  \draw (5.7,1.05) -- (5.7,0.5);
+  \draw (5.7,-1.05) -- (5.7,-0.5);
+  \begin{scope}[red]
+    \fill (5.7,0.5) circle (0.055);
+    \fill (5.7,-0.5) circle (0.055);
+    \fill (6.4,0) circle (0.055);
+    \draw (6.4,0) -- (5.77,0.46);
+
+    \draw[->] (6.4,0) -- (7.0,0);
+    \draw (7.0,-0.55) rectangle (9.2,0.55);
+    \node[align=center] at (8.1,0) {Stage 6--9\\160 MHz};
+  \end{scope}
+  \draw[->] (9.2,0) -- (9.8,0) node[anchor=west] {$D$};
+
+  % ---- timing: 12.5 ns = 2.2 cm ----
+  \begin{scope}[shift={(0.7,-2.6)}, x=2.2cm]
+    \foreach \k in {1,2,3,4} {
+      \draw ({\k-1},0) rectangle (\k,-0.6);
+      \node at ({\k-0.5},-0.275) {\k};
+    }
+    \foreach \k in {5,6,7} {
+      \draw ({\k-4.5},-0.8) rectangle ({\k-3.5},-1.4);
+      \node at ({\k-4},-1.075) {\k};
+    }
+    \draw (0,-0.8) rectangle (0.5,-1.4);
+    \draw (3.5,-0.8) rectangle (4,-1.4);
+    \node at (0.25,-1.075) {8};
+    \node at (3.75,-1.075) {8};
+    \begin{scope}[red]
+      \foreach \k/\c in {0/8,1/1,2/5,3/2,4/6,5/3,6/7,7/4} {
+        \draw ({\k/2},-1.6) rectangle ({\k/2+0.5},-2.2);
+        \node at ({\k/2+0.25},-1.875) {\c};
+      }
+    \end{scope}
+    \node[anchor=east] at (-0.03,-0.3) {stage 5};
+    \node[anchor=east] at (-0.03,-1.1) {stage 5};
+    \node[anchor=east, red] at (-0.03,-1.9) {stage 6};
+    \draw[->] (0,-2.4) -- (4.2,-2.4) node[anchor=west] {$t$};
+    \draw (0,-2.3) -- (0,-2.5) node[anchor=north] {$0$};
+    \draw (4,-2.3) -- (4,-2.5) node[anchor=north] {$50$ ns};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

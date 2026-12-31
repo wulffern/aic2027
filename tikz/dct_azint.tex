@@ -1,0 +1,82 @@
+\input{tikz/fig_header.tex}
+
+% An auto-zeroed switched-capacitor integrator, after Rebeschini (JSSC 1990),
+% drawn single-ended. The dummy capacitors and the feedback of the sigma-delta
+% modulator are left out.
+%
+% In phase 1 the left side of C_1 is grounded, and the sample is integrated on
+% C_2. The holding capacitor C_H is connected from ground to the output, and is
+% charged to V_o. In phase 2 C_2 is disconnected. C_H is switched in as the
+% feedback, and keeps the output at V_o. The amplifier input is at -V_o/A in both
+% phases. C_1 samples V_in relative to this voltage, so the voltage does not
+% take charge from the sample in the next phase 1.
+%
+% C_H and its two switches are red, because they are the technique.
+%
+% The plot is calculated from charge conservation, with C_2 = 4 C_1, C_H = 2 C_1 and
+% an amplifier gain of 20. The input is 1 V for 10 clock periods and then 0 V.
+% The ideal integrator, dashed, stops at 2.5 V. A conventional integrator,
+% black, falls by 1.2 % of its value in each period, from 2.23 V to 1.57 V after
+% 30 periods. The auto-zeroed integrator, red, falls from 2.29 V to 2.26 V.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- input ----
+  \scPort{0.3,0}{east}{$V_{in}$\;}
+  \draw (0.36,0) -- (0.6,0);
+  \scSwH{0.6}{0}{$\phi_2$}
+  \draw (1.6,0) -- (1.9,0) \hcapacitor{$C_{1}$} -- (5.6,0);
+  \fill (1.9,0) circle (0.075);
+  \draw (1.9,0) -- (1.9,-0.2);
+  \scSwV{1.9}{-0.2}{$\phi_1$}
+  \draw (1.9,-1.2) \vground;
+
+  % ---- amplifier ----
+  \draw (5.6,0) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- (5.4,-0.8) -- (5.4,-1.2) \vground;
+  \draw (8.2,-0.4) -- (9.2,-0.4);
+  \scPort{9.26,-0.4}{west}{\;$V_{o}$}
+  \fill (8.6,-0.4) circle (0.075);
+
+  % ---- integrating capacitor ----
+  \draw (5.2,0) -- (5.2,1.3);
+  \fill (5.2,0) circle (0.075);
+  \scSwH{5.2}{1.3}{$\phi_1$}
+  \draw (6.2,1.3) \hcapacitor{$C_{2}$} -- (8.6,1.3);
+  \draw (8.6,-0.4) -- (8.6,1.3);
+
+  % ---- holding capacitor ----
+  \begin{scope}[red]
+    \draw (4.2,0) -- (4.2,0.8);
+    \scSwV{4.2}{1.8}{$\phi_2$}
+    \draw (4.2,1.8) -- (4.2,2.6) -- (6.2,2.6) \hcapacitor{$C_{H}$} -- (8.6,2.6) -- (8.6,1.3);
+    \draw (4.2,2.6) -- (4.0,2.6);
+    \fill (4.2,2.6) circle (0.075);
+    \scSwH{3.0}{2.6}{$\phi_1$}
+    \draw (3.0,2.6) -- (2.6,2.6) -- (2.6,2.3) \vground;
+  \end{scope}
+  \fill (4.2,0) circle (0.075);
+  \fill (8.6,1.3) circle (0.075);
+
+  % ---- calculated output: 1 period = 0.21 cm, 1 V = 1.05 cm ----
+  \begin{scope}[shift={(0.6,-4.7)}, x=0.21cm, y=1.05cm]
+    \draw[->] (0,0) -- (42.5,0) node[anchor=west] {$t/T$};
+    \draw[->] (0,0) -- (0,2.95) node[anchor=east] {$V_{o}$};
+    \foreach \v in {1,2} { \draw (-0.35,\v) -- (0.35,\v); \node[anchor=east] at (-0.35,\v) {\v}; }
+    \foreach \v in {10,20,30,40} { \draw (\v,-0.07) -- (\v,0.07); \node[anchor=north] at (\v,-0.07) {\v}; }
+    \draw[dashed, gray] (0,0) -- (10,2.5) -- (40,2.5);
+    \draw[very thick] (0,0.000) -- (1,0.235) -- (2,0.468) -- (3,0.698) -- (4,0.925) -- (5,1.149)
+      -- (6,1.371) -- (7,1.590) -- (8,1.807) -- (9,2.021) -- (10,2.232) -- (13,2.154) -- (16,2.079)
+      -- (19,2.007) -- (22,1.937) -- (25,1.869) -- (28,1.804) -- (31,1.741) -- (34,1.680)
+      -- (37,1.622) -- (40,1.565);
+    \draw[very thick, red] (0,0) -- (10,2.293) -- (40,2.255);
+    \node[anchor=north] at (21,1.75) {conventional};
+    \node[anchor=north, red] at (34.5,2.27) {auto-zeroed};
+    \node[anchor=south, gray] at (18,2.5) {ideal};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

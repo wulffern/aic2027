@@ -1,0 +1,76 @@
+\input{tikz/fig_header.tex}
+
+% The three-input comparator of a subranging converter, after Hosotani (JSSC 1990),
+% with its clocks and the voltage V_1 on the left plate of the capacitor below.
+%
+% Three switches connect the left plate of the capacitor C. In phi_1 it is
+% connected to the input V_in, and the inverter is shorted from output to
+% input, so C stores the input relative to the trip point of the inverter. In
+% phi_2 the left plate moves to the coarse reference V_rc, and the inverter
+% amplifies V_rc - V_in. The latch stores the coarse decision. In phi_3 the left plate moves
+% to the fine reference V_rf, and the same inverter amplifies V_rf - V_in. The charge on
+% C is the same in both decisions, so both use the same sample V_a.
+%
+% The switch for the fine reference and its clock are red. With this switch the comparator
+% makes the fine decision too, and no separate fine comparator is needed.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) -- (0.3,0);
+  \scSwH{0.3}{0}{$\phi_1$}
+  \draw (1.3,0) -- (2.0,0);
+  \scPort{0,-1.0}{east}{$V_{rc}$\;}
+  \draw (0.06,-1.0) -- (0.3,-1.0);
+  \scSwH{0.3}{-1.0}{$\phi_2$}
+  \draw (1.3,-1.0) -- (1.7,-1.0);
+  \draw (1.7,0) -- (1.7,-1.0);
+  \begin{scope}[red]
+    \scPort{0,-2.0}{east}{$V_{rf}$\;}
+    \draw (0.06,-2.0) -- (0.3,-2.0);
+    \scSwH{0.3}{-2.0}{$\phi_3$}
+    \draw (1.3,-2.0) -- (1.7,-2.0) -- (1.7,-1.0);
+  \end{scope}
+  \fill (1.7,0) circle (0.075);
+  \fill (1.7,-1.0) circle (0.075);
+  \node[anchor=south] at (1.75,0.05) {$V_{1}$};
+
+  \draw (2.0,0) \hcapacitor{$C$} -- (4.0,0) \cicInv{INV} -- (6.6,0);
+  \draw (3.8,0) -- (3.8,1.2) -- (4.3,1.2);
+  \scSwH{4.3}{1.2}{$\phi_1$}
+  \draw (5.3,1.2) -- (5.9,1.2) -- (5.9,0);
+  \fill (3.8,0) circle (0.075);
+  \fill (5.9,0) circle (0.075);
+  \draw (6.6,-0.5) rectangle (8.1,0.5);
+  \node at (7.35,0) {Latch};
+  \draw (8.1,0) -- (8.6,0);
+  \scPort{8.66,0}{west}{\;$D$}
+
+  % ---- clocks and V_1 ----
+  % sample 0.6..2.8, coarse 2.8..5.0, fine 5.0..7.2, then the next sample
+  \begin{scope}[shift={(0.3,0)}]
+    \foreach \x in {0.6,2.8,5.0,7.2} \draw[thin, gray] (\x,-2.85) -- (\x,-6.5);
+    \node at (1.7,-2.75) {sample};
+    \node at (3.9,-2.75) {coarse};
+    \node[red] at (6.1,-2.75) {fine};
+    \node[anchor=east] at (0,-3.25) {$\phi_1$};
+    \draw (0.1,-3.45) -- (0.6,-3.45) -- (0.6,-3.05) -- (2.7,-3.05) -- (2.7,-3.45) -- (7.2,-3.45) -- (7.2,-3.05) -- (8.4,-3.05);
+    \node[anchor=east] at (0,-3.95) {$\phi_2$};
+    \draw (0.1,-4.15) -- (2.8,-4.15) -- (2.8,-3.75) -- (4.9,-3.75) -- (4.9,-4.15) -- (8.4,-4.15);
+    \node[anchor=east, red] at (0,-4.65) {$\phi_3$};
+    \draw[red] (0.1,-4.85) -- (5.0,-4.85) -- (5.0,-4.45) -- (7.1,-4.45) -- (7.1,-4.85) -- (8.4,-4.85);
+
+    \node[anchor=east] at (0,-5.95) {$V_1$};
+    \draw[very thick] (0.6,-6.3) .. controls (1.3,-5.98) and (2.0,-5.85) .. (2.8,-5.85)
+      -- (2.95,-5.3) -- (5.0,-5.3) -- (5.15,-6.35) -- (7.2,-6.35);
+    \draw[dashed, thin] (2.8,-5.85) -- (7.6,-5.85);
+    \node[anchor=west] at (7.6,-5.85) {$V_{a}$};
+    \node[anchor=north] at (3.9,-5.3) {$V_{rc}$};
+    \node[anchor=south] at (6.1,-6.38) {$V_{rf}$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

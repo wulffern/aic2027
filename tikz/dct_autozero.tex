@@ -6,7 +6,8 @@
 % between the reference V_r and that trip point. In phase 2 the short opens
 % and the left plate moves from V_r to V_in. The inverter input moves by
 % V_in - V_r from its trip point, whatever the trip point is, so the
-% threshold voltage of the devices drops out.
+% threshold voltage of the devices drops out. The output of the inverter goes
+% to a latch, drawn below it, with the output D.
 %
 % The short is red because it is what the technique is about.
 
@@ -19,27 +20,27 @@
   \draw (0.06,0) -- (0.3,0);
   \scSwH{0.3}{0}{$\phi_1$}
   \draw (1.3,0) -- (2.0,0);
-  \scPort{0,-1.6}{east}{$V_{in}$\;}
-  \draw (0.06,-1.6) -- (0.3,-1.6);
-  \scSwH{0.3}{-1.6}{$\phi_2$}
-  \draw (1.3,-1.6) -- (1.8,-1.6) -- (1.8,0);
+  \scPort{0,-2.2}{east}{$V_{in}$\;}
+  \draw (0.06,-2.2) -- (0.3,-2.2);
+  \scSwH{0.3}{-2.2}{$\phi_2$}
+  \draw (1.3,-2.2) -- (1.8,-2.2) -- (1.8,0);
   \fill (1.8,0) circle (0.075);
 
   \draw (2.0,0) \hcapacitor{$C$};
-  \draw (3.6,0) -- (4.2,0) \cicInv{INV} -- (7.0,0);
+  \draw (3.6,0) -- (4.6,0) \cicInv{INV} -- (7.2,0) -- (7.2,-1.6);
 
   \begin{scope}[red]
-    \draw (3.9,0) -- (3.9,1.4) -- (4.5,1.4);
-    \scSwH{4.5}{1.4}{$\phi_1$}
-    \draw (5.5,1.4) -- (6.2,1.4) -- (6.2,0);
+    \draw (4.1,0) -- (4.1,1.9) -- (4.9,1.9);
+    \scSwH{4.9}{1.9}{$\phi_1$}
+    \draw (5.9,1.9) -- (6.7,1.9) -- (6.7,0);
   \end{scope}
-  \fill (3.9,0) circle (0.075);
-  \fill (6.2,0) circle (0.075);
+  \fill (4.1,0) circle (0.075);
+  \fill (6.7,0) circle (0.075);
 
-  \draw (7.0,-0.55) rectangle (8.6,0.55);
-  \node at (7.8,0) {Latch};
-  \draw (8.6,0) -- (9.1,0);
-  \scPort{9.16,0}{west}{\;$D$}
+  \draw (6.3,-2.8) rectangle (8.1,-1.6);
+  \node at (7.2,-2.2) {Latch};
+  \draw (6.3,-2.2) -- (5.5,-2.2);
+  \scPort{5.44,-2.2}{east}{$D$\;}
 
 \end{circuitikz}
 \end{document}

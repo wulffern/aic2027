@@ -1,58 +1,55 @@
 \input{tikz/fig_header.tex}
 
-% Element selection in an eight element DAC for the codes 3, 4, 2, 5, 3, 4.
+% Element selection in an eight element DAC for the codes 3, 4, 2, 5, 3, 4. One row
+% is one sample, and one column is one element. Blue cells are used.
 %
-% Left: the ordinary thermometer selection. Every sample starts at element 1,
+% (a), top: the ordinary thermometer selection. Every sample starts at element 1,
 % so element 1 is used every time and element 8 never. A mismatch in element 1
 % follows the signal, which is distortion.
 %
-% Right: data weighted averaging. Every sample starts at the element after the
+% (b), below: data weighted averaging. Every sample starts at the element after the
 % last one used and wraps around, so all elements are used equally often. Red
 % marks the first element of each sample, which is the pointer.
 
 \begin{tikzpicture}[thick]
 
-  \def\s{0.62}
+  \def\s{1.1}
+  \def\h{0.48}
 
-  % Grid with labels: #1 x shift, #2 title
-  \newcommand{\dctGrid}[2]{%
-    \foreach \e in {1,...,8} {
-      \node[anchor=south] at ({#1+(\e-0.5)*\s},0.05) {\small \e};
-    }
+  \newcommand{\dctCell}[3]{% element, sample, fill
+    \fill[#3] ({(#1-1)*\s},{-(#2-1)*\h}) rectangle ({#1*\s},{-#2*\h});
+  }
+  % Grid with labels: #1 title
+  \newcommand{\dctGrid}[1]{%
+    \draw[xstep=\s, ystep=\h, thin] (0,{-6*\h}) grid ({8*\s},0);
+    \draw (0,{-6*\h}) rectangle ({8*\s},0);
     \foreach \c [count=\n] in {3,4,2,5,3,4} {
-      \node[anchor=east] at ({#1-0.15},{-(\n-0.5)*\s}) {\small \c};
+      \node[anchor=east] at (-0.12,{-(\n-0.5)*\h}) {\c};
     }
-    \node[anchor=south] at ({#1+4*\s},0.55) {element};
-    \node[anchor=north] at ({#1+4*\s},{-6*\s-0.15}) {#2};
-  }
-  \newcommand{\dctCell}[4]{% x shift, element, sample, fill
-    \fill[#4] ({#1+(#2-1)*\s},{-(#3-1)*\s}) rectangle ({#1+#2*\s},{-#3*\s});
-  }
-  \newcommand{\dctLines}[1]{%
-    \draw[step=\s, shift={(#1,0)}, thin] (0,{-6*\s}) grid ({8*\s},0);
-    \draw (#1,{-6*\s}) rectangle ({#1+8*\s},0);
+    \node[anchor=north] at ({4*\s},{-6*\h-0.05}) {#1};
+    \node[rotate=90, anchor=south] at (-0.55,{-3*\h}) {code per sample};
   }
 
   % ---- Fixed selection ----
   \foreach \c [count=\n] in {3,4,2,5,3,4} {
-    \foreach \e in {1,...,\c} { \dctCell{0}{\e}{\n}{blue!55} }
-    \dctCell{0}{1}{\n}{red!80}
+    \foreach \e in {1,...,\c} { \dctCell{\e}{\n}{blue!55} }
+    \dctCell{1}{\n}{red!80}
   }
-  \dctLines{0}
-  \dctGrid{0}{(a) always start at element 1}
-  \node[rotate=90, anchor=south] at (-0.6,{-3*\s}) {code per sample};
+  \dctGrid{(a) always start at element 1}
+  \foreach \e in {1,...,8} { \node[anchor=south] at ({(\e-0.5)*\s},0.03) {\e}; }
+  \node[anchor=south] at ({4*\s},0.4) {element};
 
   % ---- Data weighted averaging: starts at 1, 4, 8, 2, 7, 2 ----
-  \def\xb{7.2}
-  \foreach \st/\c [count=\n] in {1/3,4/4,8/2,2/5,7/3,2/4} {
-    \foreach \k in {1,...,\c} {
-      \pgfmathtruncatemacro{\e}{mod(\st+\k-2,8)+1}
-      \dctCell{\xb}{\e}{\n}{blue!55}
+  \begin{scope}[shift={(0,-3.75)}]
+    \foreach \st/\c [count=\n] in {1/3,4/4,8/2,2/5,7/3,2/4} {
+      \foreach \k in {1,...,\c} {
+        \pgfmathtruncatemacro{\e}{mod(\st+\k-2,8)+1}
+        \dctCell{\e}{\n}{blue!55}
+      }
+      \dctCell{\st}{\n}{red!80}
     }
-    \dctCell{\xb}{\st}{\n}{red!80}
-  }
-  \dctLines{\xb}
-  \dctGrid{\xb}{(b) start after the last one used}
+    \dctGrid{(b) start after the last one used}
+  \end{scope}
 
 \end{tikzpicture}
 \end{document}

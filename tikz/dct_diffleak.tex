@@ -1,0 +1,66 @@
+\input{tikz/fig_header.tex}
+
+% Leakage from two equal hold nodes at high temperature. The principle is from
+% Davis (JSSC 2003).
+%
+% Top: a differential sample-and-hold. Each input goes through a switch
+% transistor to a hold capacitor C. The drain junction of the switch is a
+% reverse-biased diode to the substrate, and its leakage current discharges
+% the capacitor. The two switches are equal, so the two currents are
+% approximately equal.
+%
+% Bottom: the two held voltages after the switches open. It is calculated for
+% C = 1 pF and leakage currents of 1.0 nA and 0.9 nA, with an initial
+% difference of 0.4 V. After 200 us the voltages have changed by 0.20 V and
+% 0.18 V. The common-mode voltage (dashed) has changed by 0.19 V, and the
+% difference by 0.02 V.
+%
+% The leakage path is red. The difference, which is the signal, is blue.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \foreach \y/\s/\k in {2.4/+/1,0/-/2} {
+    \scPort{0,\y}{east}{$V_{i\s}$\;}
+    \draw (0.06,\y) -- (0.6,\y) to [Tnmos, n=M\k, mirror] (2.2,\y) -- (6.0,\y);
+    \draw (M\k.gate) -- ++(0,0.05) coordinate (g\k);
+    \scPort{g\k}{west}{\;$\phi$}
+    \fill (3.2,\y) circle (0.075);
+    \begin{scope}[red]
+      \draw (3.2,\y) -- (3.2,{\y-0.45});
+      \draw (3.0,{\y-0.45}) -- (3.4,{\y-0.45});
+      \draw (3.0,{\y-0.95}) -- (3.4,{\y-0.95}) -- (3.2,{\y-0.45}) -- cycle;
+      \draw (3.2,{\y-0.95}) -- (3.2,{\y-1.25}) \vground;
+      \draw[->] (2.75,{\y-0.35}) -- (2.75,{\y-1.1});
+      \node[anchor=east] at (2.72,{\y-0.75}) {$I_{L\k}$};
+    \end{scope}
+    \fill (4.6,\y) circle (0.075);
+    \draw (4.6,\y) -- (4.6,{\y-0.6});
+    \draw (4.4,{\y-0.6}) -- (4.8,{\y-0.6});
+    \draw (4.4,{\y-0.7}) -- (4.8,{\y-0.7});
+    \draw (4.6,{\y-0.7}) -- (4.6,{\y-1.25}) \vground;
+    \node[anchor=west] at (4.8,{\y-0.65}) {$C$};
+    \node[anchor=south] at (5.4,\y) {$V_{\s}$};
+  }
+  \draw (6.0,2.4) -- (6.0,1.6) -- (6.4,1.6) \cicOtaSSWP{$+$}{$-$};
+  \draw (6.0,0) -- (6.0,0.8) -- (cicOtaS_inn);
+  \draw (cicOtaS_out) -- (9.4,1.2);
+  \scPort{9.46,1.2}{west}{\;$V_{o}$}
+
+  % ---- calculated waveforms: 100 us = 4.2 cm, 0.1 V = 0.4 cm ----
+  \begin{scope}[shift={(0.6,-4.8)}, x=0.042cm, y=4.0cm]
+    \draw[->] (0,0) -- (0,0.78) node[anchor=east] {$V$};
+    \draw[->] (0,0) -- (212,0) node[anchor=west] {$t$};
+    \draw[very thick] (0,0.7) -- (200,0.5) node[anchor=west] {$V_{+}$};
+    \draw[very thick] (0,0.3) -- (200,0.12) node[anchor=west] {$V_{-}$};
+    \draw[dashed] (0,0.5) -- (200,0.31) node[anchor=west] {$V_{CM}$};
+    \draw[blue, <->] (12,0.293) -- (12,0.684);
+    \draw[blue, <->] (188,0.135) -- (188,0.508);
+    \node[anchor=west, blue] at (13,0.59) {$0.40$ V};
+    \node[anchor=east, blue] at (187,0.42) {$0.38$ V};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

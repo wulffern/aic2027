@@ -6,7 +6,8 @@
 % floats, and no charge can get in or out of the capacitor. The input switch
 % opens a moment later and its signal dependent charge has nowhere to go.
 %
-% The order of the two falling edges is the whole technique.
+% The circuit is on top and the two clocks are below it. The order of the two
+% falling edges is the whole technique: phi_1a, red, falls before phi_1.
 
 \begin{circuitikz}[american, thick, transform shape]
 
@@ -14,27 +15,27 @@
   \input{tikz/sc_lib.tex}
 
   \scPort{0,0}{east}{$V_{in}$\;}
-  \draw (0.06,0) -- (0.4,0) to [Tnmos, n=MI] (2.0,0);
-  \draw (MI.gate) -- ++(0,0.3) coordinate (gi);
+  \draw (0.06,0) -- (0.6,0) to [Tnmos, n=MI] (2.2,0);
+  \draw (MI.gate) -- ++(0,0.2) coordinate (gi);
   \scPort{gi}{south}{$\phi_{1}$}
-  \draw (2.0,0) -- (2.4,0) \hcapacitor{$C$} -- (4.8,0);
-  \fill (4.4,0) circle (0.075);
-  \draw[red] (4.4,0) -- (4.4,-0.3);
-  \draw[red] (4.4,-1.9) to [Tnmos, n=MG] (4.4,-0.3);
-  \draw[red] (4.4,-1.9) \vground;
+  \draw (2.2,0) -- (2.8,0) \hcapacitor{$C$} -- (5.6,0);
+  \fill (5.0,0) circle (0.075);
+  \draw[red] (5.0,-1.7) to [Tnmos, n=MG] (5.0,-0.1);
+  \draw[red] (5.0,-0.1) -- (5.0,0);
+  \fill (5.0,0) circle (0.075);
+  \draw[red] (5.0,-1.7) \vground;
   \draw[red] (MG.gate) \portIn{$\phi_{1a}$};
-  \draw (4.8,0) -- (5.4,0);
-  \node[anchor=west] at (5.4,0) {to the amplifier};
+  \node[anchor=west] at (5.6,0) {to the amplifier};
 
   % Clocks
-  \begin{scope}[shift={(9.6,-0.6)}]
-    \node[anchor=east] at (-0.1,0.9) {$\phi_1$};
-    \draw (0,0.6) -- (0.5,0.6) -- (0.5,1.2) -- (3.6,1.2) -- (3.6,0.6) -- (5.0,0.6);
-    \node[red, anchor=east] at (-0.1,-0.5) {$\phi_{1a}$};
-    \draw[red] (0,-0.8) -- (0.5,-0.8) -- (0.5,-0.2) -- (3.0,-0.2) -- (3.0,-0.8) -- (5.0,-0.8);
-    \draw[red, dashed, thin] (3.0,-1.1) -- (3.0,1.5);
-    \draw[dashed, thin] (3.6,-1.1) -- (3.6,1.5);
-    \node[anchor=north] at (3.0,-1.1) {sampling instant};
+  \begin{scope}[shift={(0.4,-3.5)}]
+    \node[anchor=east] at (-0.1,0.45) {$\phi_1$};
+    \draw (0,0.1) -- (0.8,0.1) -- (0.8,0.8) -- (5.7,0.8) -- (5.7,0.1) -- (7.6,0.1);
+    \node[red, anchor=east] at (-0.1,-0.85) {$\phi_{1a}$};
+    \draw[red] (0,-1.2) -- (0.8,-1.2) -- (0.8,-0.5) -- (4.6,-0.5) -- (4.6,-1.2) -- (7.6,-1.2);
+    \draw[red, dashed, thin] (4.6,-1.5) -- (4.6,1.1);
+    \draw[dashed, thin] (5.7,-1.5) -- (5.7,1.1);
+    \node[anchor=north] at (4.6,-1.5) {sampling instant};
   \end{scope}
 
 \end{circuitikz}
