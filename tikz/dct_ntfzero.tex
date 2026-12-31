@@ -9,24 +9,22 @@
 % + C_2). It is drawn for delta = 0.005. The shaded band is the signal band for
 % an oversampling ratio of 32.
 %
-% Left: NTF = (1 - z^-1)^2, which is largest at half the sample rate. The
+% Top: NTF = (1 - z^-1)^2, which is largest at half the sample rate. The
 % folded noise is flat in the signal band, and larger than the shaped noise.
-% Right: NTF = (1 - z^-1)^2 (1 + z^-1), with one additional zero at half the
+% Bottom: NTF = (1 - z^-1)^2 (1 + z^-1), with one additional zero at half the
 % sample rate. The folded noise then has a zero at DC, and is shaped out of
 % the signal band.
 %
 % Calculated from the two transfer functions, with no poles.
 
 \begin{tikzpicture}[thick]
-
 \begin{groupplot}[
-  group style={group size=2 by 1, horizontal sep=1.0cm, yticklabels at=edge left, ylabels at=edge left},
-  scale only axis, width=5.8cm, height=4.6cm,
+  group style={group size=1 by 2, vertical sep=0.95cm, xticklabels at=edge bottom, xlabels at=edge bottom},
+  scale only axis, width=8.4cm, height=2.75cm,
   xmode=log,
   grid=major, grid style={gray!22, very thin},
   tick align=outside,
-  tick label style={font=\small}, label style={font=\small},
-  title style={font=\small, yshift=-1mm},
+  title style={yshift=-1.5mm},
   xlabel={$f/f_s$}, ylabel={Magnitude [dB]},
   xmin=0.001, xmax=0.5, ymin=-110, ymax=20,
   trig format plots=rad,
@@ -36,13 +34,12 @@
   \fill[red, opacity=0.08] ({axis cs:0.001,0} |- {rel axis cs:0,0}) rectangle ({axis cs:0.015625,0} |- {rel axis cs:0,1});
   \addplot[black, very thick, mark=none] {40*ln(2*sin(pi*x))/ln(10)};
   \addplot[red, very thick, mark=none] {20*ln(0.005)/ln(10) + 40*ln(2*cos(pi*x))/ln(10)};
-  \node[red, anchor=south west, font=\small] at (axis cs:0.0012,-33) {folded};
-  \node[anchor=north west, font=\small] at (axis cs:0.006,-62) {shaped};
+  \node[red, anchor=south west] at (axis cs:0.0012,-33) {folded};
+  \node[anchor=north west] at (axis cs:0.006,-62) {shaped};
 \nextgroupplot[title={$(1-z^{-1})^2(1+z^{-1})$}]
   \fill[red, opacity=0.08] ({axis cs:0.001,0} |- {rel axis cs:0,0}) rectangle ({axis cs:0.015625,0} |- {rel axis cs:0,1});
   \addplot[black, very thick, mark=none] {40*ln(2*sin(pi*x))/ln(10) + 20*ln(2*cos(pi*x))/ln(10)};
   \addplot[red, very thick, mark=none] {20*ln(0.005)/ln(10) + 40*ln(2*cos(pi*x))/ln(10) + 20*ln(2*sin(pi*x))/ln(10)};
 \end{groupplot}
-
 \end{tikzpicture}
 \end{document}

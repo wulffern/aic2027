@@ -1,0 +1,63 @@
+\input{tikz/fig_header.tex}
+
+% Fractal chopping in a converter with two integrators, after Quiquempoix (JSSC
+% 2006). Only the offset V_os is drawn. Its polarity is given by a sequence
+% p, and it is accumulated by two integrators, where the second one accumulates the
+% output of the first.
+%
+% The two sequences are eight cycles long. The upper one, black, alternates, + - + - + - + -. The output of the first
+% integrator is then 1, 0, 1, 0, 1, 0, 1, 0, and the output V_2 of the second is
+% 1, 1, 2, 2, 3, 3, 4, 4 times V_os. It grows with the number of cycles. The lower
+% sequence, red, is + - - + - + + -. The second half (-S) is the inverse of the first half
+% (S), and inside each half the last two are the inverse of the first two. V_2 is then 1, 1,
+% 0, 0, -1, -1, 0, 0, and is zero at the end.
+%
+% The points in the lower plot are V_2 after each cycle, for both sequences.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  \scPort{0,0}{east}{$V_{os}$\;}
+  \draw[->] (0.06,0) -- (1.15,0);
+  \begin{scope}[red]
+    \sfgMix{1.4}{0}
+    \draw[->] (1.4,0.9) node[anchor=west] {$p = \pm 1$} -- (1.4,0.25);
+  \end{scope}
+  \draw[->] (1.65,0) -- (2.6,0);
+  \draw (2.6,-0.5) rectangle (4.6,0.5);
+  \node at (3.6,0) {Integrator};
+  \draw[->] (4.6,0) -- (5.5,0);
+  \draw (5.5,-0.5) rectangle (7.5,0.5);
+  \node at (6.5,0) {Integrator};
+  \draw (7.5,0) -- (8.3,0);
+  \scPort{8.36,0}{west}{\;$V_{2}$}
+
+  % ---- sequences and V_2: 1 cycle = 1.0 ----
+  \begin{scope}[shift={(0.3,0)}]
+    \node[anchor=east] at (-0.1,-1.3) {$p$};
+    \draw[very thick] (0,-1.05) \foreach \k in {0,2,4} { -- (\k+1,-1.05) -- (\k+1,-1.55) -- (\k+2,-1.55) -- (\k+2,-1.05) } -- (7,-1.05) -- (7,-1.55) -- (8,-1.55);
+    \node[anchor=east, red] at (-0.1,-2.25) {$p$};
+    \draw[very thick, red] (0,-2.0) -- (1,-2.0) -- (1,-2.5) -- (3,-2.5) -- (3,-2.0) -- (4,-2.0) -- (4,-2.5) -- (5,-2.5) -- (5,-2.0) -- (7,-2.0)
+      -- (7,-2.5) -- (8,-2.5);
+    \draw[<->, red] (0,-2.85) -- (4,-2.85);
+    \draw[<->, red] (4,-2.85) -- (8,-2.85);
+    \node[anchor=north, red] at (2,-2.85) {$S$};
+    \node[anchor=north, red] at (6,-2.85) {$-S$};
+
+    \begin{scope}[shift={(0,-5.9)}, y=0.5cm]
+      \foreach \k in {1,...,8} \draw[thin, gray!60] (\k,-1.2) -- (\k,4.2);
+      \draw[->] (0,0) -- (8.6,0) node[anchor=west] {$t$};
+      \draw[->] (0,-1.3) -- (0,4.7) node[anchor=west] {$V_2/V_{os}$};
+      \foreach \y in {0,2,4} \node[anchor=east] at (-0.05,\y) {\y};
+      \draw[very thick] (0,0) -- (1,1) -- (2,1) -- (3,2) -- (4,2) -- (5,3) -- (6,3) -- (7,4) -- (8,4);
+      \draw[very thick, red] (0,0) -- (1,1) -- (2,1) -- (3,0) -- (4,0) -- (5,-1) -- (6,-1) -- (7,0) -- (8,0);
+      \foreach \x/\y in {3/2,4/2,5/3,6/3,7/4,8/4} \fill (\x,\y) circle (0.075cm);
+      \foreach \x/\y in {1/1,2/1,3/0,4/0,5/-1,6/-1,7/0,8/0} \fill[red] (\x,\y) circle (0.075cm);
+    \end{scope}
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

@@ -1,7 +1,8 @@
 \input{tikz/fig_header.tex}
 
 % Two sigma-delta modulators in parallel with Hadamard modulation, after King (JSSC 1998). Both channels get the same input x[n] at the full rate.
-% The first multiplies it with the sequence 1, 1, and the second with 1, -1.
+% The two channels are vertical, beside each other, with the input on top and the output below.
+% The first multiplies the input with the sequence 1, 1, and the second with 1, -1.
 % Each product is converted by a sigma-delta modulator, and lowpass filtered.
 %
 % The filtered output is multiplied with the same sequence, delayed by k
@@ -16,32 +17,28 @@
 
   \input{tikz/sfg_lib.tex}
 
-  \draw (-0.6,-1.4) node[anchor=east] {$x[n]$} -- (0.2,-1.4);
-  \sfgDot{0.2}{-1.4}
-  \draw[->] (0.2,-1.4) -- (0.2,0) -- (1.15,0);
-  \draw[->] (0.2,-1.4) -- (0.2,-2.8) -- (1.15,-2.8);
-
-  \foreach \y/\a/\b in {0/{1,\,1}/{1,\,1}, -2.8/{1,\,$-1$}/{1,\,$-1$}} {
+  \draw (2.8,0.5) node[anchor=south] {$x[n]$} -- (2.8,0);
+  \sfgDot{2.8}{0}
+  \foreach \x/\s/\l/\a in {0/-1/{1,\,1}/east, 5.6/1/{1,\,$-1$}/west} {
+    \draw[->] (2.8,0) -- (\x,0) -- (\x,-0.55);
     \begin{scope}[red]
-      \sfgMix{1.4}{\y}
-      \sfgMix{9.6}{\y}
-      \draw[->] (1.4,{\y-0.95}) -- (1.4,{\y-0.25});
-      \draw[->] (9.6,{\y-0.95}) -- (9.6,{\y-0.25});
-      \node[anchor=north] at (1.4,{\y-0.9}) {\a};
-      \node[anchor=north] at (9.6,{\y-0.9}) {\b};
+      \foreach \y in {-0.8,-4.9} {
+        \sfgMix{\x}{\y}
+        \draw[->] ({\x+1.1*\s},\y) -- ({\x+0.25*\s},\y);
+        \node[anchor=\a] at ({\x+1.1*\s},\y) {\l};
+      }
     \end{scope}
-    \draw[->] (1.65,\y) -- (2.8,\y);
-    \draw (2.8,{\y-0.65}) rectangle (5.0,{\y+0.65});
-    \node[align=center] at (3.9,\y) {$\Sigma\Delta$\\modulator};
-    \draw[->] (5.0,\y) -- (6.2,\y);
-    \draw (6.2,{\y-0.65}) rectangle (8.4,{\y+0.65});
-    \node[align=center] at (7.3,\y) {Lowpass\\filter};
-    \draw[->] (8.4,\y) -- (9.35,\y);
+    \draw[->] (\x,-1.05) -- (\x,-1.55);
+    \draw ({\x-1.3},-2.65) rectangle ({\x+1.3},-1.55);
+    \node[align=center] at (\x,-2.1) {$\Sigma\Delta$\\modulator};
+    \draw[->] (\x,-2.65) -- (\x,-3.05);
+    \draw ({\x-1.3},-4.15) rectangle ({\x+1.3},-3.05);
+    \node[align=center] at (\x,-3.6) {Lowpass\\filter};
+    \draw[->] (\x,-4.15) -- (\x,-4.65);
+    \draw[->] (\x,-5.15) -- (\x,-5.8) -- ({2.8+0.25*\s},-5.8);
   }
-  \draw[->] (9.85,0) -- (11.2,0) -- (11.2,-1.15);
-  \draw[->] (9.85,-2.8) -- (11.2,-2.8) -- (11.2,-1.65);
-  \sfgSum{11.2}{-1.4}
-  \draw[->] (11.45,-1.4) -- (12.3,-1.4) node[anchor=west] {$y[n]$};
+  \sfgSum{2.8}{-5.8}
+  \draw[->] (2.8,-6.05) -- (2.8,-6.6) node[anchor=north] {$y[n]$};
 
 \end{tikzpicture}
 \end{document}

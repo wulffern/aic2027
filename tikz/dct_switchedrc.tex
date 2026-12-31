@@ -17,27 +17,26 @@
   \input{tikz/sc_lib.tex}
 
   \scPort{0,0}{east}{$V_{in}$\;}
-  \draw (0.06,0) -- (0.4,0);
-  \draw[red] (0.4,0) \hresistor{$R$};
-  \draw (2.0,0) -- (2.8,0) \hcapacitor{$C_1$} -- (5.0,0);
-
-  \draw (2.4,0) -- (2.4,-0.4);
-  \fill (2.4,0) circle (0.075);
-  \draw (2.4,-2.0) \vground to [Tnmos, n=MS] (2.4,-0.4);
+  \draw (0.06,0) -- (0.2,0);
+  \draw[red] (0.2,0) \hresistor{$R$};
+  \draw (1.8,0) -- (2.3,0) \hcapacitor{$C_1$} -- (4.2,0);
+  \draw (2.1,0) -- (2.1,-1.0);
+  \fill (2.1,0) circle (0.075);
+  \draw (2.1,-2.9) \vground -- (2.1,-2.6) to [Tnmos, n=MS] (2.1,-1.0);
   \draw (MS.gate) \portIn{$\phi_2$};
-
-  \fill (4.8,0) circle (0.075);
-  \draw (4.8,0) -- (4.8,-0.4);
-  \scSwV{4.8}{-0.4}{$\phi_1$}
-  \draw (4.8,-1.4) \vground;
-  \scSwH{5.0}{0}{$\phi_2$}
-  \draw (6.0,0) -- (7.0,0) \cicOtaSSWP{$-$}{$+$};
-  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
-  \draw (6.5,0) -- (6.5,1.6) -- (7.1,1.6) \hcapacitor{$C_2$} -- (9.6,1.6) -- (9.6,-0.4);
-  \fill (6.5,0) circle (0.075);
-  \draw (cicOtaS_out) -- (10.1,-0.4);
-  \fill (9.6,-0.4) circle (0.075);
-  \scPort{10.16,-0.4}{west}{\;$V_o$}
+  \fill (4.2,0) circle (0.075);
+  \draw (4.2,0) -- (4.2,-1.1);
+  \scSwV{4.2}{-1.1}{$\phi_1$}
+  \draw (4.2,-2.1) -- (4.2,-2.9) \vground;
+  \scSwH{4.2}{0}{}
+  \node[anchor=north] at (4.75,-0.1) {$\phi_2$};
+  \draw (5.2,0) -- (6.0,0) \cicOtaSSWP{$-$}{$+$};
+  \draw (cicOtaS_inn) -- (6.0,-2.9) \vground;
+  \draw (5.6,0) -- (5.6,2.75) -- (6.2,2.75) \hcapacitor{$C_2$} -- (8.7,2.75) -- (8.7,-0.4);
+  \fill (5.6,0) circle (0.075);
+  \draw (cicOtaS_out) -- (9.2,-0.4);
+  \fill (8.7,-0.4) circle (0.075);
+  \scPort{9.26,-0.4}{west}{\;$V_o$}
 
 \end{circuitikz}
 \end{document}

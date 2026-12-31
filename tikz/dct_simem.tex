@@ -1,0 +1,79 @@
+\input{tikz/fig_header.tex}
+
+% Two switched-current memory cells in series, after Daubert (JSSC 1992), drawn
+% single-ended with one transistor in each cell.
+%
+% In phase 1 the switch at the input and the switch at the gate of M_1 are
+% closed. The input current i and the bias current I_B flow into M_1. The gate
+% voltage settles to the value where M_1 carries I_B + i. Then the gate switch
+% opens, and the gate capacitance C_g holds the voltage.
+%
+% In phase 2 the input is disconnected, and the switch between the cells closes.
+% M_1 still carries I_B + i, but its bias source only delivers I_B. The
+% difference i comes from the second cell, so the arrow between the cells points
+% to the left. M_2 has its gate connected to the drain in this phase, and settles
+% to I_B - i. The current is stored with opposite sign. C_g does not have to be
+% linear, because the same transistor converts the current to a voltage and
+% back.
+%
+% The memory, the gate switch and the gate capacitance, is red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- supply ----
+  \draw (2.6,5.6) -- (8.9,5.6);
+  \node[anchor=west] at (8.9,5.6) {$V_{DD}$};
+
+  % ---- the two cells ----
+  \foreach \x/\k/\p in {3.2/1/1, 8.0/2/2} {
+    \draw (\x,0) \vground;
+    \draw (\x,0) to [Tnmos, n=M\k] (\x,1.6) -- (\x,2.8) -- (\x,3.4);
+    \draw (\x,5.6) -- (\x,5.2) to [I] (\x,3.4);
+    \node[anchor=west] at (\x+0.45,4.3) {$I_{B}$};
+    \fill (\x,5.6) circle (0.075);
+    \draw (\x-1.6,2.8) -- (\x,2.8);
+    \begin{scope}[red]
+      \draw (\x-1.6,2.8) -- (\x-1.6,2.5);
+      \scSwV{\x-1.6}{2.5}{$\phi_{\p}$}
+      \draw (\x-1.6,1.5) -- (\x-1.6,0.8) -- (M\k.gate);
+      \fill (\x-1.6,0.8) circle (0.075);
+      \draw (\x-1.6,0.8) -- (\x-1.6,0.45);
+      \draw (\x-1.8,0.45) -- (\x-1.4,0.45);
+      \draw (\x-1.8,0.35) -- (\x-1.4,0.35);
+      \draw (\x-1.6,0.35) -- (\x-1.6,0) \vground;
+      \node[anchor=east] at (\x-1.8,0.4) {$C_{g}$};
+    \end{scope}
+    \fill (\x,2.8) circle (0.075);
+    \node[anchor=west] at (\x+0.05,0.8) {$M_{\k}$};
+  }
+  \draw[->] (3.2,2.5) -- (3.2,1.95);
+  \draw[->] (8.0,2.5) -- (8.0,1.95);
+  \node[anchor=west] at (3.25,2.15) {$I_{B}+i$};
+  \node[anchor=west] at (8.05,2.15) {$I_{B}-i$};
+
+  % ---- input ----
+  \scPort{0.0,2.8}{south}{$i$}
+  \draw (0.06,2.8) -- (0.4,2.8);
+  \scSwH{0.4}{2.8}{$\phi_1$}
+  \draw (1.4,2.8) -- (1.6,2.8);
+  \fill (1.6,2.8) circle (0.075);
+
+  % ---- between the cells ----
+  \draw (3.2,2.8) -- (5.1,2.8);
+  \scSwH{5.1}{2.8}{$\phi_2$}
+  \draw (6.1,2.8) -- (6.4,2.8);
+  \fill (6.4,2.8) circle (0.075);
+  \draw[->] (4.7,2.8) -- (4.1,2.8);
+  \node[anchor=south] at (4.4,2.9) {$i$};
+
+  % ---- to the next cell ----
+  \draw (8.0,2.8) -- (8.6,2.8);
+  \scSwH{8.6}{2.8}{$\phi_1$}
+  \draw (9.6,2.8) -- (9.9,2.8);
+  \scPort{9.96,2.8}{west}{}
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,69 @@
+\input{tikz/fig_header.tex}
+
+% One building block of a reconfigurable converter in two configurations, in the
+% transfer phase. The principle is from Gulati (JSSC 2001). The original has
+% more capacitors and switches in each block, and is differential. The amplifier
+% and the three capacitors are the same in both configurations. Before this phase, the
+% input has been sampled on C_1 and C_2 in both. C_1 is now connected to the
+% output of the DAC, D V_ref.
+%
+% Top: a pipeline stage. C_2 is connected to the output of the amplifier, and
+% C_f is disconnected by an open switch. With C_1 = C_2 the output is
+% 2 V_in - D V_ref.
+%
+% Bottom: an integrator for a sigma-delta modulator. C_2 is connected to the
+% output of the DAC, as C_1, and C_f is connected across the amplifier. The output
+% increases by (C_1 + C_2)(V_in - D V_ref)/C_f in each clock period.
+%
+% The connections that the configuration changes are red. The capacitor that is not
+% used is gray.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \foreach \s in {0,-4.4} {
+    \begin{scope}[shift={(0,\s)}]
+      \draw (0.8,0) -- (1.2,0) \hcapacitor{$C_{1}$} -- (4.2,0) \cicOtaSSWP{$-$}{$+$};
+      \draw (cicOtaS_inn) -- (4.2,-1.1) \vground;
+      \draw (1.2,1.4) \hcapacitor{$C_{2}$} -- (3.2,1.4) -- (3.2,0);
+      \fill (3.2,0) circle (0.075);
+      \draw (cicOtaS_out) -- (8.3,-0.4);
+      \scPort{8.36,-0.4}{west}{\;$V_{o}$}
+      \fill (7.6,-0.4) circle (0.075);
+    \end{scope}
+  }
+
+  % ---- pipeline stage ----
+  \scPort{0.34,0}{east}{$D\,V_{ref}$\;}
+  \draw (0.4,0) -- (0.8,0);
+  \begin{scope}[gray]
+    \scSwH{3.4}{1.4}{}
+    \draw (3.2,1.4) -- (3.4,1.4);
+    \draw (4.4,1.4) -- (4.7,1.4) \hcapacitor{$C_{f}$} -- (7.6,1.4);
+  \end{scope}
+  \fill (3.2,1.4) circle (0.075);
+  \fill[red] (7.6,1.4) circle (0.075);
+  \draw[red] (1.2,1.4) -- (0.8,1.4) -- (0.8,2.4) -- (7.6,2.4) -- (7.6,-0.4);
+  \node[anchor=west] at (6.6,-1.3) {pipeline stage};
+
+  % ---- integrator ----
+  \begin{scope}[shift={(0,-4.4)}]
+    \scPort{0.34,0}{east}{$D\,V_{ref}$\;}
+    \draw (0.4,0) -- (0.8,0);
+    \draw[red] (0.8,0) -- (0.8,1.4) -- (1.2,1.4);
+    \fill[red] (0.8,0) circle (0.075);
+    \begin{scope}[red]
+      \draw (3.2,1.4) -- (4.7,1.4);
+      \fill (3.55,1.4) circle (0.055);
+      \fill (4.25,1.4) circle (0.055);
+      \fill (3.2,1.4) circle (0.075);
+      \draw (6.3,1.4) -- (7.6,1.4) -- (7.6,-0.4);
+    \end{scope}
+    \draw (4.7,1.4) \hcapacitor{$C_{f}$};
+    \node[anchor=west] at (6.6,-1.3) {integrator};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

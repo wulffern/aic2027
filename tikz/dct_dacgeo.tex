@@ -3,59 +3,61 @@
 % Geometric averaging in the DAC of Schouwenaars (JSSC 1988), modelled for 16 equal
 % sources with a linear gradient, and the code 6.
 %
-% (a) and (b): the currents of the 16 sources. The gradient is 2 percent of the
+% (a) and (b), beside each other on top: the currents of the 16 sources. The gradient is 2 percent of the
 % mean for each source, so the first is 15 percent below the mean, and the last is
 % 15 percent above. The height above 0.7 is drawn. In the first half of the sample
 % period the six sources from the left are on (blue). In the second half the six
 % sources from the right are on (red).
 %
-% (c) The integral nonlinearity of the sum, in units of one source, calculated as
+% (c), below: the integral nonlinearity of the sum, in units of one source, calculated as
 % the sum of the errors of the sources that are on. From the left (blue) the
 % error is 0.01 m(m-16), with a peak of -0.64 at the middle. From the right (red) the error
 % has the same size and the opposite sign. The mean of the two (black) is zero
 % for all codes.
 
-\begin{tikzpicture}[thick, transform shape, scale=0.92]
+\begin{tikzpicture}[thick]
 
-  % bar height: (I - 0.7)*3.2 cm, bar pitch 0.3 cm
+  % bar height: (I - 0.7)*3.2 cm, bar pitch 0.29 cm
   \foreach \n in {1,...,16} {
     \pgfmathsetmacro{\hh}{(0.3+0.02*(\n-8.5))*3.2}
     \ifnum\n<7
-      \fill[blue!55] ({0.3*(\n-1)},2.6) rectangle ({0.3*\n},{2.6+\hh});
+      \fill[blue!55] ({0.29*(\n-1)},0) rectangle ({0.29*\n},{\hh});
     \fi
-    \draw ({0.3*(\n-1)},2.6) rectangle ({0.3*\n},{2.6+\hh});
-    \ifnum\n>10
-      \fill[red!75] ({0.3*(\n-1)},0) rectangle ({0.3*\n},\hh);
-    \fi
-    \draw ({0.3*(\n-1)},0) rectangle ({0.3*\n},\hh);
+    \draw ({0.29*(\n-1)},0) rectangle ({0.29*\n},{\hh});
   }
-  \node[anchor=east, align=right] at (-0.15,3.1) {first half\\period};
-  \node[anchor=east, align=right] at (-0.15,0.5) {second half\\period};
-  \node[anchor=north] at (0.15,2.55) {\small 1};
-  \node[anchor=north] at (4.65,2.55) {\small 16};
-  \node[anchor=north] at (0.15,-0.05) {\small 1};
-  \node[anchor=north] at (4.65,-0.05) {\small 16};
-  \node[anchor=north] at (2.4,2.5) {(a)};
-  \node[anchor=north] at (2.4,-0.1) {(b)};
-
-  % INL: 0.3 cm per code, 2.5 cm per unit
-  \begin{scope}[shift={(6.9,2.0)}]
-    \draw[->] (0,-1.9) -- (0,2.1) node[anchor=south] {INL};
-    \draw[->] (0,0) -- (5.2,0) node[anchor=west] {code};
-    \draw[blue, very thick] plot[domain=0:16, samples=17] ({0.3*\x},{2.5*0.01*\x*(\x-16)});
-    \draw[red, very thick] plot[domain=0:16, samples=17] ({0.3*\x},{-2.5*0.01*\x*(\x-16)});
-    \draw[very thick] (0,0) -- (4.8,0);
-    \draw (4.8,-0.07) -- (4.8,0.07);
-    \node[anchor=north] at (4.8,-0.1) {\small 16};
-    \foreach \v in {-0.64,0.64} {
-      \draw (-0.07,{2.5*\v}) -- (0.07,{2.5*\v});
-      \node[anchor=east] at (-0.1,{2.5*\v}) {\small $\v$};
+  \node[anchor=north] at (0.145,-0.03) {1};
+  \node[anchor=north] at ({15.5*0.29},-0.03) {16};
+  \node[anchor=north] at (2.32,-0.4) {(a) first half period};
+  \begin{scope}[shift={(5.4,0)}]
+    \foreach \n in {1,...,16} {
+      \pgfmathsetmacro{\hh}{(0.3+0.02*(\n-8.5))*3.2}
+      \ifnum\n>10
+        \fill[red!75] ({0.29*(\n-1)},0) rectangle ({0.29*\n},\hh);
+      \fi
+      \draw ({0.29*(\n-1)},0) rectangle ({0.29*\n},\hh);
     }
-    \node[anchor=south, red] at (3.9,1.25) {(b)};
-    \node[anchor=north, blue] at (3.9,-1.25) {(a)};
-    \node[anchor=south] at (2.4,0.02) {mean};
+    \node[anchor=north] at (0.145,-0.03) {1};
+    \node[anchor=north] at ({15.5*0.29},-0.03) {16};
+    \node[anchor=north] at (2.32,-0.4) {(b) second half period};
   \end{scope}
-  \node[anchor=north] at (9.4,-0.1) {(c)};
+
+  % INL: 0.5 cm per code, 2.4 cm per unit
+  \begin{scope}[shift={(0.8,-3.45)}]
+    \draw[->] (0,-1.8) -- (0,2.05) node[anchor=west] {INL (c)};
+    \draw[->] (0,0) -- (8.5,0) node[anchor=west] {code};
+    \draw[blue, very thick] plot[domain=0:16, samples=17] ({0.5*\x},{2.4*0.01*\x*(\x-16)});
+    \draw[red, very thick] plot[domain=0:16, samples=17] ({0.5*\x},{-2.4*0.01*\x*(\x-16)});
+    \draw[very thick] (0,0) -- (8.0,0);
+    \draw (8.0,-0.07) -- (8.0,0.07);
+    \node[anchor=north] at (8.0,-0.1) {16};
+    \foreach \v in {-0.64,0.64} {
+      \draw (-0.07,{2.4*\v}) -- (0.07,{2.4*\v});
+      \node[anchor=east] at (-0.1,{2.4*\v}) {$\v$};
+    }
+    \node[anchor=south west, red] at (6.3,1.05) {(b)};
+    \node[anchor=north west, blue] at (6.3,-1.05) {(a)};
+    \node[anchor=south] at (4.0,0.02) {mean};
+  \end{scope}
 
 \end{tikzpicture}
 \end{document}

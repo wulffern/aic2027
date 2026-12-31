@@ -1,0 +1,78 @@
+\input{tikz/fig_header.tex}
+
+% Skip-and-fill calibration, after Kwak (JSSC 1997).
+%
+% Top: a switch at the input of the ADC selects the input V_in or a reference V_ref. A
+% switch at the output selects the ADC output or an interpolated value for the output D. The two switches change at the same time. They
+% are drawn for a normal sample. In a skipped sample the ADC converts V_ref, which gives one step of the calibration, and
+% D is the interpolated value.
+%
+% Bottom: a calculated sinusoid with 9 samples in each period. The filled points are
+% converted by the ADC. The sample in the middle, red, is skipped. Its value is
+% interpolated from the three samples before and the three samples after, with a polynomial
+% of fifth order. The interpolated value is -0.987, and the value of the input is -0.992. The row below
+% shows what the ADC converts in each sample.
+%
+% The reference, the interpolation and the skipped sample are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) -- (0.7,0);
+  \fill (0.7,0) circle (0.055);
+  \scPort{0,-1.2}{east}{\color{red}$V_{ref}$\;}
+  \draw[red] (0,-1.2) circle (0.06);
+  \draw[red] (0.06,-1.2) -- (0.7,-1.2);
+  \fill[red] (0.7,-1.2) circle (0.055);
+  \fill (1.5,-0.6) circle (0.055);
+  \draw (1.5,-0.6) -- (0.78,-0.06);
+  \draw[->] (1.5,-0.6) -- (2.1,-0.6);
+  \draw (2.1,-1.1) rectangle (3.7,-0.1);
+  \node at (2.9,-0.6) {ADC};
+  \draw (3.7,-0.6) -- (4.2,-0.6) -- (4.2,0) -- (7.6,0);
+  \fill (7.6,0) circle (0.055);
+  \begin{scope}[red]
+    \draw[->] (4.2,-0.6) -- (4.2,-1.2) -- (4.7,-1.2);
+    \draw (4.7,-1.7) rectangle (6.8,-0.7);
+    \node at (5.75,-1.2) {Interpolation};
+    \draw (6.8,-1.2) -- (7.6,-1.2);
+    \fill (7.6,-1.2) circle (0.055);
+  \end{scope}
+  \fill (4.2,-0.6) circle (0.075);
+  \fill (8.4,-0.6) circle (0.055);
+  \draw (8.4,-0.6) -- (7.68,-0.06);
+  \draw (8.4,-0.6) -- (8.9,-0.6);
+  \scPort{8.96,-0.6}{west}{\;$D$}
+
+  % ---- calculated: 1 sample = 0.68, amplitude = 1.35 ----
+  \begin{scope}[shift={(0.2,-4.0)}, x=0.68cm, y=1.35cm]
+    \draw[->] (0,0) -- (13.0,0) node[anchor=west] {$t$};
+    \draw[gray]
+    (0.000,0.389) -- (0.333,0.591) -- (0.667,0.761) -- (1.000,0.890) -- (1.333,0.971) -- (1.667,1.000) -- (2.000,0.975) -- (2.333,0.897) -- (2.667,0.771)
+     -- (3.000,0.603) -- (3.333,0.403) -- (3.667,0.181) -- (4.000,-0.051) -- (4.333,-0.280) -- (4.667,-0.494) -- (5.000,-0.681) -- (5.333,-0.831)
+     -- (5.667,-0.937) -- (6.000,-0.992) -- (6.333,-0.994) -- (6.667,-0.942) -- (7.000,-0.839) -- (7.333,-0.691) -- (7.667,-0.506) -- (8.000,-0.294)
+     -- (8.333,-0.065) -- (8.667,0.167) -- (9.000,0.389) -- (9.333,0.591) -- (9.667,0.761) -- (10.000,0.890) -- (10.333,0.971) -- (10.667,1.000)
+     -- (11.000,0.975) -- (11.333,0.897) -- (11.667,0.771) -- (12.000,0.603);
+    \foreach \k/\y in {0/0.389,1/0.890,2/0.975,3/0.603,4/-0.051,5/-0.681,7/-0.839,8/-0.294,9/0.389,10/0.890,11/0.975,12/0.603} {
+      \draw[thin] (\k,0) -- (\k,\y);
+      \fill (\k,\y) circle (0.09cm);
+    }
+    \draw[red, dashed] (6,0) -- (6,-0.92);
+    \draw[red, very thick] (6,-0.987) circle (0.11cm);
+    \draw[red, dashed, very thick, ->] (3.2,0.70) .. controls (4.6,0.9) and (5.8,0.6) .. (5.9,0.08);
+    \draw[red, dashed, very thick, ->] (8.8,0.50) .. controls (7.6,0.9) and (6.3,0.6) .. (6.1,0.08);
+    \draw[<->] (-0.45,-1.4) -- (5.5,-1.4);
+    \draw[<->] (6.5,-1.4) -- (12.45,-1.4);
+    \node[anchor=north] at (2.5,-1.42) {$V_{in}$};
+    \node[anchor=north] at (9.5,-1.42) {$V_{in}$};
+    \draw[red] (5.5,-1.3) -- (5.5,-1.5);
+    \draw[red] (6.5,-1.3) -- (6.5,-1.5);
+    \draw[red] (5.5,-1.4) -- (6.5,-1.4);
+    \node[anchor=north, red] at (6,-1.42) {$V_{ref}$};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

@@ -3,7 +3,8 @@
 % Leakage through an open sampling switch, and the cascaded sampling circuit
 % of Shen (JSSC 2008). Both circuits are drawn after the switches
 % have opened, with 0.5 V stored on the capacitors and an input that has
-% moved to 0 V.
+% moved to 0 V. The two circuits are drawn above each other, with S1 and C1 in the
+% same place.
 %
 % (a) One switch S1 and the capacitor C1. The full 0.5 V is across the open
 % switch, and the subthreshold current of S1 discharges C1.
@@ -20,48 +21,46 @@
   \input{tikz/ckt_lib.tex}
   \input{tikz/sc_lib.tex}
 
+  % S1, C1 and the output, the same in both circuits
+  \newcommand{\dctHold}{%
+    \scSwH{4.2}{0}{}
+    \node[anchor=north] at (4.7,-0.05) {$S_1$};
+    \draw (5.2,0) -- (7.4,0);
+    \draw (6.4,-1.6) \vcapacitor{};
+    \node[anchor=west] at (6.65,-0.8) {$C_1$};
+    \draw (6.4,-1.6) \vground;
+    \fill (6.4,0) circle (0.075);
+    \scPort{7.46,0}{west}{\;$V_{out}$}
+  }
+
   % ---- (a) ----
-  \scPort{0,0}{east}{0 V\;}
-  \draw (0.06,0) -- (0.6,0);
-  \scSwH{0.6}{0}{}
-  \node[anchor=north] at (1.1,-0.05) {$S_1$};
-  \draw (1.6,0) -- (3.4,0);
-  \draw (2.6,-1.6) \vcapacitor{};
-  \node[anchor=west] at (2.85,-0.8) {$C_1$};
-  \draw (2.6,-1.6) \vground;
-  \fill (2.6,0) circle (0.075);
-  \scPort{3.46,0}{west}{\;$V_{out}$}
-  \draw[blue, ->] (1.7,0.75) -- (0.5,0.75);
-  \node[anchor=south] at (1.1,0.8) {0.5 V};
-  \node[anchor=north] at (1.8,-2.1) {(a) one switch};
+  \node[anchor=west] at (-0.8,0) {(a) one switch};
+  \scPort{3.3,0}{east}{0 V\;}
+  \draw (3.36,0) -- (4.2,0);
+  \dctHold
+  \draw[blue, ->] (5.3,0.75) -- (4.1,0.75);
+  \node[anchor=south] at (4.7,0.8) {0.5 V};
 
   % ---- (b) ----
-  \begin{scope}[shift={(6.8,0)}]
+  \begin{scope}[shift={(0,-3.8)}]
     \scPort{0,0}{east}{0 V\;}
-    \draw (0.06,0) -- (0.6,0);
+    \draw (0.06,0) -- (0.7,0);
     \begin{scope}[red]
-      \scSwH{0.6}{0}{}
-      \node[anchor=north] at (1.1,-0.05) {$S_2$};
-      \draw (1.6,0) -- (2.4,0);
-      \draw (2.4,-1.6) \vcapacitor{};
-      \node[anchor=west] at (2.65,-0.8) {$C_2$};
-      \draw (2.4,-1.6) \vground;
+      \scSwH{0.7}{0}{}
+      \node[anchor=north] at (1.2,-0.05) {$S_2$};
+      \draw (1.7,0) -- (2.8,0);
+      \draw (2.8,-1.6) \vcapacitor{};
+      \node[anchor=west] at (3.05,-0.8) {$C_2$};
+      \draw (2.8,-1.6) \vground;
     \end{scope}
-    \draw (2.4,0) -- (3.2,0);
-    \fill (2.4,0) circle (0.075);
-    \node[anchor=south] at (2.4,0.1) {$V_1$};
-    \scSwH{3.2}{0}{}
-    \node[anchor=north] at (3.7,-0.05) {$S_1$};
-    \draw (4.2,0) -- (6.0,0);
-    \draw (5.2,-1.6) \vcapacitor{};
-    \node[anchor=west] at (5.45,-0.8) {$C_1$};
-    \draw (5.2,-1.6) \vground;
-    \fill (5.2,0) circle (0.075);
-    \scPort{6.06,0}{west}{\;$V_{out}$}
-    \draw[blue, ->] (1.7,0.75) -- (0.5,0.75);
-    \node[anchor=south] at (1.1,0.8) {0.5 V};
-    \node[anchor=south] at (3.7,0.6) {$\approx 0$ V};
-    \node[anchor=north] at (3.2,-2.1) {(b) cascaded};
+    \draw (2.8,0) -- (4.2,0);
+    \fill (2.8,0) circle (0.075);
+    \node[anchor=south] at (2.8,0.1) {$V_1$};
+    \dctHold
+    \draw[blue, ->] (1.8,0.75) -- (0.6,0.75);
+    \node[anchor=south] at (1.2,0.8) {0.5 V};
+    \node[anchor=south] at (4.7,0.6) {$\approx 0$ V};
+    \node[anchor=west] at (-0.8,-1.4) {(b) cascaded};
   \end{scope}
 
 \end{circuitikz}

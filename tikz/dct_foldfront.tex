@@ -2,12 +2,12 @@
 
 % One folding stage in front of a flash converter, after Nagaraj (JSSC
 % 1999) and Verbruggen (JSSC 2009). The differential input is sampled
-% on C_s when phi_1 opens. A comparator then finds the sign, which is the most
+% on C_s when phi_1 opens. A comparator, drawn below, then finds the sign, which is the most
 % significant bit. The sign controls four switches, drawn as a box with a
 % straight and a crossed pair. If the input is negative the two wires are
 % swapped, so the flash converter always sees a positive voltage.
 %
-% To the right is the voltage at the flash converter against the input. The
+% Below the flash converter is the voltage at its input against V_in. The
 % negative half, dashed, is folded up. The range is halved, and so is the
 % number of comparators. The swap switches and the folded characteristic are
 % red. The characteristic is drawn without the loss of the charge sharing.
@@ -19,54 +19,55 @@
 
   \scPort{0,1.6}{east}{$V_{i+}$\;}
   \scPort{0,0}{east}{$V_{i-}$\;}
-  \draw (0.06,1.6) -- (0.3,1.6);
-  \draw (0.06,0) -- (0.3,0);
-  \scSwH{0.3}{1.6}{$\phi_1$}
-  \scSwH{0.3}{0}{$\phi_1$}
-  \draw (1.3,1.6) -- (5.2,1.6);
-  \draw (1.3,0) -- (5.2,0);
-  \draw (2.0,0) \vcapacitor{$C_s$};
-  \fill (2.0,0) circle (0.075);
-  \fill (2.0,1.6) circle (0.075);
+  \draw (0.06,1.6) -- (0.2,1.6);
+  \draw (0.06,0) -- (0.2,0);
+  \scSwH{0.2}{1.6}{$\phi_1$}
+  \scSwH{0.2}{0}{$\phi_1$}
+  \draw (1.2,1.6) -- (4.0,1.6);
+  \draw (1.2,0) -- (4.0,0);
+  \draw (1.7,0) \vcapacitor{};
+  \node[anchor=west] at (1.93,0.8) {$C_s$};
+  \fill (1.7,0) circle (0.075);
+  \fill (1.7,1.6) circle (0.075);
 
   % The sign comparator
-  \draw (3.5,1.6) -- (3.5,-1.4) -- (3.7,-1.4) \cicOtaSSWP{$+$}{$-$};
-  \draw (cicOtaS_inn) -- (3.0,-2.2) -- (3.0,0);
-  \fill (3.5,1.6) circle (0.075);
-  \fill (3.0,0) circle (0.075);
-  \draw[->] (cicOtaS_out) -- (10.4,-1.8);
-  \node[anchor=west] at (10.4,-1.8) {MSB};
+  \draw (3.2,1.6) -- (3.2,-1.9) \cicOtaSSWP{$+$}{$-$};
+  \draw (cicOtaS_inn) -- (2.5,-2.7) -- (2.5,0);
+  \fill (3.2,1.6) circle (0.075);
+  \fill (2.5,0) circle (0.075);
+  \draw[->] (cicOtaS_out) -- (5.8,-3.6);
+  \node[anchor=north] at (5.8,-3.6) {MSB};
 
   % The swap switches
   \begin{scope}[red]
-    \draw (5.2,-0.45) rectangle (7.0,2.05);
-    \draw (5.2,1.6) -- (7.0,1.6);
-    \draw (5.2,0) -- (7.0,0);
-    \draw (5.4,1.6) -- (6.8,0);
-    \draw (5.4,0) -- (6.8,1.6);
-    \draw[->] (6.5,-1.8) -- (6.5,-0.45);
+    \draw (4.0,-0.45) rectangle (6.1,2.05);
+    \draw (4.0,1.6) -- (6.1,1.6);
+    \draw (4.0,0) -- (6.1,0);
+    \draw (4.3,1.6) -- (5.8,0);
+    \draw (4.3,0) -- (5.8,1.6);
+    \draw[->] (5.8,-2.3) -- (5.8,-0.45);
   \end{scope}
-  \fill (6.5,-1.8) circle (0.075);
+  \fill (5.8,-2.3) circle (0.075);
 
-  \draw (7.0,1.6) -- (8.0,1.6);
-  \draw (7.0,0) -- (8.0,0);
-  \draw (8.0,-0.45) rectangle (9.7,2.05);
-  \node[align=center] at (8.85,0.8) {Flash\\ADC};
-  \node[anchor=south] at (7.5,1.6) {$+$};
-  \node[anchor=south] at (7.5,0) {$-$};
-  \draw[->] (9.7,0.8) -- (10.4,0.8);
-  \node[anchor=west] at (10.4,0.8) {LSBs};
+  \draw (6.1,1.6) -- (7.3,1.6);
+  \draw (6.1,0) -- (7.3,0);
+  \draw (7.3,-0.45) rectangle (9.0,2.05);
+  \node[align=center] at (8.15,0.8) {Flash\\ADC};
+  \node[anchor=south] at (6.7,1.6) {$+$};
+  \node[anchor=south] at (6.7,0) {$-$};
+  \draw[->] (9.0,0.8) -- (9.35,0.8);
+  \node[anchor=west] at (9.35,0.8) {LSBs};
 
   % The characteristic
-  \begin{scope}[shift={(14.6,-0.6)}]
-    \draw[->] (-1.9,0) -- (2.0,0) node[anchor=west] {$V_{in}$};
-    \draw[->] (0,-1.7) -- (0,2.1) node[anchor=south] {$V_{flash}$};
-    \draw[gray, dashed] (0,0) -- (-1.6,-1.6);
-    \draw[red] (-1.6,1.6) -- (0,0) -- (1.6,1.6);
-    \draw (-1.6,0.07) -- (-1.6,-0.07);
-    \node[anchor=north] at (-1.6,-0.05) {$-V_R$};
-    \draw (1.6,0.07) -- (1.6,-0.07);
-    \node[anchor=north] at (1.6,-0.05) {$V_R$};
+  \begin{scope}[shift={(8.15,-3.3)}]
+    \draw[->] (-1.65,0) -- (1.6,0) node[anchor=west] {$V_{in}$};
+    \draw[->] (0,-1.45) -- (0,1.75) node[anchor=south] {$V_{flash}$};
+    \draw[gray, dashed] (0,0) -- (-1.2,-1.2);
+    \draw[red, very thick] (-1.2,1.2) -- (0,0) -- (1.2,1.2);
+    \draw (-1.2,0.07) -- (-1.2,-0.07);
+    \node[anchor=south] at (-1.35,0.05) {$-V_R$};
+    \draw (1.2,0.07) -- (1.2,-0.07);
+    \node[anchor=north] at (1.2,-0.05) {$V_R$};
   \end{scope}
 
 \end{circuitikz}

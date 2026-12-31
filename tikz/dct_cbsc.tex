@@ -9,7 +9,9 @@
 % load. At that instant the charge balance is the one an amplifier would have
 % made.
 %
-% The waveforms show the overshoot: the comparator is late by t_d, and the
+% The current source and its control are red. The waveforms below the circuit
+% are the output V_o and the virtual ground V_x on the same time axis. They
+% show the overshoot: the comparator is late by t_d, and the
 % output runs on for that long. The fine ramp in the paper, not drawn here,
 % reduces it.
 
@@ -18,51 +20,50 @@
   \input{tikz/ckt_lib.tex}
   \input{tikz/sc_lib.tex}
 
-  \draw (0,0) -- (0,-0.4) \vground;
+  \draw (0,0) -- (0,-0.2) \vground;
   \draw (0,0) -- (0.4,0) \hcapacitor{$C_2$} -- (3.0,0) \cicOtaSSWP{$+$}{$-$};
   % A step in the triangle: this one compares, it does not amplify
   \draw (4.0,-0.6) -- (4.25,-0.6) -- (4.25,-0.2) -- (4.5,-0.2);
-  \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
+  \draw (cicOtaS_inn) -- ++(0,-0.2) \vground;
   \node[anchor=north] at (2.5,-0.05) {$V_x$};
 
-  \draw (2.5,0) -- (2.5,2.0) -- (3.4,2.0) \hcapacitor{$C_1$} -- (8.8,2.0);
+  \draw (2.5,0) -- (2.5,1.3) -- (3.4,1.3) \hcapacitor{$C_1$} -- (9.0,1.3);
   \fill (2.5,0) circle (0.075);
-  \fill (7.0,2.0) circle (0.075);
+  \fill (7.1,1.3) circle (0.075);
 
   % The current source, gated by the comparator
   \begin{scope}[red]
-    \draw (7.0,4.0) to [I] (7.0,2.0);
-    \draw (7.0,4.0) \vsupply;
-    \node[anchor=west] at (7.45,3.0) {$I_x$};
-    \draw (cicOtaS_out) -- (6.1,-0.4) -- (6.1,3.0);
-    \draw[->] (6.1,3.0) -- (6.6,3.0);
+    \draw (7.1,2.7) to [I] (7.1,1.3);
+    \draw (7.1,2.7) \vsupply;
+    \node[anchor=west] at (7.5,2.0) {$I_x$};
+    \draw (cicOtaS_out) -- (6.1,-0.4) -- (6.1,2.0);
+    \draw[->] (6.1,2.0) -- (6.66,2.0);
   \end{scope}
 
   % The load and its sampling switch
-  \fill (8.3,2.0) circle (0.075);
-  \scPort{8.86,2.0}{west}{\;$V_o$}
-  \draw (8.3,0.4) \vcapacitor{$C_L$};
-  \draw (8.3,0.4) -- (8.3,0.1);
-  \scSwV{8.3}{0.1}{$S$}
-  \draw (8.3,-0.9) \vground;
-  \draw[red, dashed, ->] (6.1,-0.4) -- (7.8,-0.4);
+  \fill (8.4,1.3) circle (0.075);
+  \scPort{9.06,1.3}{west}{\;$V_o$}
+  \draw (8.4,-0.3) \vcapacitor{};
+  \node[anchor=west] at (8.63,0.5) {$C_L$};
+  \scSwV{8.4}{-0.3}{$S$}
+  \draw (8.4,-1.3) \vground;
+  \draw[red, dashed, ->] (6.1,-0.4) -- (7.95,-0.4);
   \fill (6.1,-0.4) circle (0.075);
 
   % Waveforms
-  \begin{scope}[shift={(12.0,0.4)}]
-    \draw[->] (0,1.6) -- (5.8,1.6) node[anchor=west] {$t$};
-    \draw[->] (0,1.4) -- (0,4.0) node[anchor=south] {$V_o$};
-    \draw[very thick] (0,2.2) -- (0.5,2.2) -- (0.5,1.6) -- (0.9,1.6) -- (3.9,3.55) -- (5.5,3.55);
-    \draw[dashed, thin] (0,3.25) -- (5.5,3.25);
-
-    \draw[->] (0,-1.9) -- (5.8,-1.9) node[anchor=west] {$t$};
-    \draw[->] (0,-2.1) -- (0,0.4) node[anchor=south] {$V_x$};
-    \draw[very thick] (0,-0.5) -- (0.5,-0.5) -- (0.5,-1.6) -- (0.9,-1.6) -- (3.9,-0.3) -- (5.5,-0.3);
-    \draw[dashed, thin] (0,-0.5) -- (5.5,-0.5);
-    \node[anchor=east] at (-0.05,-0.5) {$V_{CM}$};
-    \draw[red, dashed, thin] (3.44,-1.9) -- (3.44,3.8);
-    \draw[red, dashed, thin] (3.9,-1.9) -- (3.9,3.8);
-    \node[red, anchor=north] at (3.67,-1.95) {$t_d$};
+  \begin{scope}[shift={(0.5,-2.8)}]
+    \draw[->] (0,0) -- (8.8,0) node[anchor=west] {$t$};
+    \draw[->] (0,-0.15) -- (0,1.5) node[anchor=east] {$V_o$};
+    \draw[very thick] (0,0.36) -- (0.8,0.36) -- (0.8,0) -- (1.4,0) -- (6.2,1.2) -- (8.4,1.2);
+    \draw[dashed, thin] (0,1.02) -- (8.4,1.02);
+    \draw[->] (0,-1.9) -- (8.8,-1.9) node[anchor=west] {$t$};
+    \draw[->] (0,-2.05) -- (0,-0.4) node[anchor=east] {$V_x$};
+    \draw[very thick] (0,-0.95) -- (0.8,-0.95) -- (0.8,-1.7) -- (1.4,-1.7) -- (6.2,-0.82) -- (8.4,-0.82);
+    \draw[dashed, thin] (0,-0.95) -- (8.4,-0.95);
+    \node[anchor=east] at (-0.03,-0.95) {$V_{CM}$};
+    \draw[red, dashed, thin] (5.49,-1.9) -- (5.49,1.4);
+    \draw[red, dashed, thin] (6.2,-1.9) -- (6.2,1.4);
+    \node[red, anchor=north] at (5.845,-1.92) {$t_d$};
   \end{scope}
 
 \end{circuitikz}

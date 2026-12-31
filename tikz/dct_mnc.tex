@@ -1,0 +1,77 @@
+\input{tikz/fig_header.tex}
+
+% Cancellation of the noise from mismatch in a pipeline converter, after Siragusa
+% (JSSC 2004), drawn for one of the pseudo-random sequences, s_k.
+%
+% Top: the sequence s_k selects the elements in the DAC of stage 1. The mismatch
+% then adds the noise Delta_k s_k to the residue, and the later stages digitize the
+% residue with the noise. The digital code is multiplied by s_k and averaged, which gives the
+% estimate of Delta_k. The estimate is multiplied by s_k again, and subtracted from the code. The original has
+% one of these paths for each of nine sequences.
+%
+% Bottom: the estimate against the number of samples n, calculated for a residue with a uniform
+% distribution between -1 and 1, a mismatch Delta_k of 0.2 and a random sequence of +1 and
+% -1. The dashed line is Delta_k. The gray curves are the standard
+% deviation, 0.2 +/- 0.577/sqrt(n). The residue is noise in the average, and the error decreases with the
+% square root of the number of samples.
+%
+% The estimation and the subtraction are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw[->] (0.06,0) -- (0.5,0);
+  \draw (0.5,-0.6) rectangle (2.3,0.6);
+  \node[align=center] at (1.4,0) {Stage 1\\with DAC};
+  \draw[->] (2.3,0) -- (2.9,0);
+  \draw (2.9,-0.6) rectangle (4.5,0.6);
+  \node[align=center] at (3.7,0) {Later\\stages};
+  \draw[->] (4.5,0) -- (8.65,0);
+  \begin{scope}[red]
+    \sfgSum{8.9}{0}
+    \node[anchor=east] at (8.85,-0.5) {$-$};
+    \draw[->] (5.0,0) -- (5.0,-1.35);
+    \sfgMix{5.0}{-1.6}
+    \draw[->] (5.25,-1.6) -- (5.7,-1.6);
+    \draw (5.7,-2.05) rectangle (7.2,-1.15);
+    \node at (6.45,-1.6) {Average};
+    \draw[->] (7.2,-1.6) -- (7.95,-1.6);
+    \node[anchor=south] at (7.55,-1.55) {$\Delta_k$};
+    \sfgMix{8.2}{-1.6}
+    \draw[->] (8.45,-1.6) -- (8.9,-1.6) -- (8.9,-0.25);
+  \end{scope}
+  \fill (5.0,0) circle (0.075);
+  \draw (9.15,0) -- (9.6,0);
+  \scPort{9.66,0}{west}{\;$D$}
+  \scPort{0,-2.6}{east}{$s_k$\;}
+  \draw (0.06,-2.6) -- (8.2,-2.6);
+  \draw[->] (1.4,-2.6) -- (1.4,-0.6);
+  \draw[->] (5.0,-2.6) -- (5.0,-1.85);
+  \draw[->] (8.2,-2.6) -- (8.2,-1.85);
+  \fill (1.4,-2.6) circle (0.075);
+  \fill (5.0,-2.6) circle (0.075);
+
+  % ---- calculated estimate: factor 2 in n = 0.72, 0.1 = 0.6 ----
+  \begin{scope}[shift={(0.3,-6.3)}, x=0.72cm, y=6.0cm]
+    \begin{scope}
+      \clip (0,0) rectangle (12.2,0.46);
+      \draw[gray] plot[domain=1:12, samples=60] (\x,{0.2+0.577*exp(-0.34657*\x)});
+      \draw[gray] plot[domain=1:12, samples=60] (\x,{0.2-0.577*exp(-0.34657*\x)});
+    \end{scope}
+    \draw[->] (0,0) -- (12.7,0) node[anchor=west] {$n$};
+    \draw[->] (0,0) -- (0,0.5) node[anchor=west] {$\Delta_k$};
+    \foreach \k/\l in {0/1,4/16,8/256,12/4096} \draw (\k,0) -- (\k,-0.013) node[anchor=north] {\l};
+    \foreach \y in {0,0.2,0.4} \draw (0,\y) -- (-0.11,\y) node[anchor=east] {\y};
+    \draw[dashed] (0,0.2) -- (12.4,0.2);
+    \draw[red, very thick]
+    (0.000,0.385) -- (1.000,0.163) -- (1.585,0.091) -- (2.000,0.171) -- (2.585,0.158) -- (3.000,0.184) -- (3.459,0.163) -- (4.000,0.124) -- (4.524,0.116)
+     -- (5.000,0.159) -- (5.492,0.126) -- (6.000,0.212) -- (6.508,0.217) -- (7.000,0.217) -- (7.500,0.207) -- (8.000,0.228) -- (8.500,0.213) -- (9.000,0.201)
+     -- (9.500,0.177) -- (10.000,0.189) -- (10.500,0.195) -- (11.000,0.194) -- (11.500,0.196) -- (12.000,0.208);
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

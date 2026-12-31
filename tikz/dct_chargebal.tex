@@ -12,6 +12,9 @@
 % two taps on a resistor ladder. The third pair is two taps on the same
 % ladder, coupled with a capacitor of C/16, red. The same voltages then count 16
 % times less, and give the lower four bits without more resistors.
+%
+% The output of the inverter goes down to a latch, and from there to the SAR logic.
+% The sum of the charges is written in the upper right corner.
 
 \begin{circuitikz}[american, thick, transform shape]
 
@@ -32,24 +35,25 @@
   \dctPairIn{4.6}{$V_{i+}$}{$V_{i-}$}
   \dctPairIn{2.3}{$V_{a}$}{$V_{b}$}
   \dctPairIn{0}{$V_{c}$}{$V_{d}$}
-  \draw (2.2,4.05) \hcapacitor{$C$} -- (4.2,4.05) -- (4.2,1.75);
-  \draw (2.2,1.75) \hcapacitor{$C$} -- (4.2,1.75);
-  \draw[red] (2.2,-0.55) \hcapacitor{$C/16$} -- (4.2,-0.55) -- (4.2,1.75);
-  \fill (4.2,1.75) circle (0.075);
+  \draw (2.2,4.05) \hcapacitor{$C$} -- (4.1,4.05) -- (4.1,1.75);
+  \draw (2.2,1.75) \hcapacitor{$C$} -- (4.1,1.75);
+  \draw[red] (2.2,-0.55) \hcapacitor{$C/16$} -- (4.1,-0.55) -- (4.1,1.75);
+  \fill (4.1,1.75) circle (0.075);
 
-  \draw (4.2,1.75) -- (5.4,1.75) \cicInv{INV} -- (7.8,1.75);
-  \draw (5.0,1.75) -- (5.0,3.0) -- (5.7,3.0);
-  \scSwH{5.7}{3.0}{$\phi_1$}
-  \draw (6.7,3.0) -- (7.3,3.0) -- (7.3,1.75);
-  \fill (5.0,1.75) circle (0.075);
-  \fill (7.3,1.75) circle (0.075);
-  \node[anchor=north] at (4.8,1.7) {X};
-  \draw (7.8,1.2) rectangle (9.3,2.3);
-  \node at (8.55,1.75) {Latch};
-  \draw[->] (9.3,1.75) -- (10.0,1.75);
-  \node[anchor=west] at (10.0,1.75) {SAR logic};
+  \draw (4.1,1.75) -- (5.3,1.75) \cicInv{INV} -- (7.8,1.75) -- (7.8,0.55);
+  \draw (4.9,1.75) -- (4.9,3.0) -- (5.6,3.0);
+  \scSwH{5.6}{3.0}{$\phi_1$}
+  \draw (6.6,3.0) -- (7.2,3.0) -- (7.2,1.75);
+  \fill (4.9,1.75) circle (0.075);
+  \fill (7.2,1.75) circle (0.075);
+  \node[anchor=north] at (4.5,1.7) {X};
+  \draw (6.95,-0.55) rectangle (8.65,0.55);
+  \node at (7.8,0) {Latch};
+  \draw[->] (6.95,0) -- (6.2,0);
+  \node[anchor=east] at (6.2,0) {SAR logic};
 
-  \node[anchor=west] at (4.9,-0.55) {$\Delta Q = C(V_{i-}-V_{i+}) + C(V_b - V_a) + \frac{C}{16}(V_d - V_c)$};
+  \node[anchor=west] at (4.35,4.65) {$\Delta Q = C(V_{i-}-V_{i+})$};
+  \node[anchor=west] at (4.85,4.05) {${} + C(V_b - V_a) + \frac{C}{16}(V_d - V_c)$};
 
 \end{circuitikz}
 \end{document}

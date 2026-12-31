@@ -1,0 +1,69 @@
+\input{tikz/fig_header.tex}
+
+% Two comb filters for decimation by 64, after Fujimori (JSSC 1997). The four
+% rows are the four sample rates, from 128 f_s at the modulator to 2 f_s at the
+% output. A block is in the row of the sample rate it runs at. The arrows
+% between the rows reduce the sample rate.
+%
+% Left: one comb filter. It has eleven accumulators at the full sample rate, and
+% eleven differences at the output rate. The word grows by 11 log2(64) = 66 bits.
+% Right: the filter in several stages. It has five accumulators at the full
+% sample rate, and decimation by 16. The other orders are added at 8 f_s and
+% 4 f_s, with two and eight factors of (1 + z^-1), followed by a decimation by
+% two each. Five differences at the output rate end the filter. The word grows
+% by 5 log2(64) + 2 + 8 = 40 bits.
+%
+% The word growth is calculated from the gain at DC. The blocks at the full
+% sample rate are red, since they run fastest.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+
+  % rows
+  \foreach \y/\l in {5.1/$128 f_{s}$,3.4/$8 f_{s}$,1.7/$4 f_{s}$,0/$2 f_{s}$} {
+    \node[anchor=east] at (-0.1,\y) {\l};
+    \draw[gray, dashed] (0,\y) -- (0.85,\y);
+  }
+  \foreach \y in {5.1,0} { \draw[gray, dashed] (3.55,\y) -- (5.65,\y); }
+  \foreach \y in {3.4,1.7} {
+    \draw[gray, dashed] (0.85,\y) -- (2.1,\y);
+    \draw[gray, dashed] (2.3,\y) -- (5.65,\y);
+  }
+
+  % left: one stage
+  \begin{scope}[shift={(2.2,0)}]
+    \draw[->] (0,6.35) -- (0,5.75);
+    \draw[red] (-1.35,4.45) rectangle (1.35,5.75);
+    \node[red] at (0,5.1) {$\left(\dfrac{1}{1-z^{-1}}\right)^{\!11}$};
+    \draw[->] (0,4.45) -- (0,0.45);
+    \node[anchor=west] at (0.05,2.55) {$\downarrow 64$};
+    \draw (-1.35,-0.45) rectangle (1.35,0.45);
+    \node at (0,0) {$(1-z^{-1})^{11}$};
+    \draw[->] (0,-0.45) -- (0,-1.05);
+    \node[anchor=north] at (0,-1.1) {$+66$ bits};
+  \end{scope}
+
+  % right: several stages
+  \begin{scope}[shift={(7.0,0)}]
+    \draw[->] (0,6.35) -- (0,5.75);
+    \draw[red] (-1.35,4.45) rectangle (1.35,5.75);
+    \node[red] at (0,5.1) {$\left(\dfrac{1}{1-z^{-1}}\right)^{\!5}$};
+    \draw[->] (0,4.45) -- (0,3.85);
+    \node[anchor=west] at (0.05,4.2) {$\downarrow 16$};
+    \draw (-1.35,2.95) rectangle (1.35,3.85);
+    \node at (0,3.4) {$(1+z^{-1})^{2}$};
+    \draw[->] (0,2.95) -- (0,2.15);
+    \node[anchor=west] at (0.05,2.57) {$\downarrow 2$};
+    \draw (-1.35,1.25) rectangle (1.35,2.15);
+    \node at (0,1.7) {$(1+z^{-1})^{8}$};
+    \draw[->] (0,1.25) -- (0,0.45);
+    \node[anchor=west] at (0.05,0.87) {$\downarrow 2$};
+    \draw (-1.35,-0.45) rectangle (1.35,0.45);
+    \node at (0,0) {$(1-z^{-1})^{5}$};
+    \draw[->] (0,-0.45) -- (0,-1.05);
+    \node[anchor=north] at (0,-1.1) {$+40$ bits};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,67 @@
+\input{tikz/fig_header.tex}
+
+% A differential and a pseudo-differential amplifier, and the common mode error
+% in a pipeline with pseudo-differential stages, after Miyazaki (JSSC 2003).
+%
+% Above, to the left, is a differential pair with a tail current source. The
+% tail current limits the current to the load, and the source needs voltage
+% headroom.
+%
+% Above, to the right, are two single-ended amplifiers with opposite signals. The
+% sources are connected directly to ground, red. The tail current source is
+% removed, and the headroom and the slew rate limit with it. The current of
+% each transistor is then given by its own input voltage, so a common mode at the
+% input is amplified in the same way as the signal.
+%
+% Below is the common mode error after each stage, for an error of 10 mV at the
+% input and a gain of two in each stage. After six stages it is 640 mV.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- both: x of the left device, name ----
+  \foreach \x/\n in {0.9/A, 6.4/B} {
+    \draw (\x,1.4) to [Tnmos, n=\n L] (\x,3.0) -- (\x,3.4);
+    \draw (\x+2.4,1.4) to [Tnmos, n=\n R, mirror] (\x+2.4,3.0) -- (\x+2.4,3.4);
+    \draw (\x,4.5) to [I] (\x,3.4);
+    \draw (\x+2.4,4.5) to [I] (\x+2.4,3.4);
+    \draw (\x-0.4,4.5) -- (\x+2.8,4.5);
+    \fill (\x,4.5) circle (0.075);
+    \fill (\x+2.4,4.5) circle (0.075);
+    \node[anchor=south] at (\x+1.2,4.5) {$V_{DD}$};
+    \scPort{\x-1.04,2.2}{south}{$V_{i+}$}
+    \scPort{\x+3.44,2.2}{south}{$V_{i-}$}
+    \fill (\x,3.2) circle (0.075);
+    \fill (\x+2.4,3.2) circle (0.075);
+    \draw (\x,3.2) -- (\x+0.44,3.2);
+    \draw (\x+2.4,3.2) -- (\x+1.96,3.2);
+    \scPort{\x+0.5,3.2}{south}{}
+    \scPort{\x+1.9,3.2}{south}{}
+    \node at (\x+1.2,3.2) {$V_{o}$};
+  }
+  % ---- tail ----
+  \draw (0.9,1.4) -- (3.3,1.4);
+  \fill (2.1,1.4) circle (0.075);
+  \draw (2.1,1.4) to [I] (2.1,0.2) \vground;
+  % ---- no tail ----
+  \begin{scope}[red]
+    \draw (6.4,1.4) -- (6.4,1.1) \vground;
+    \draw (8.8,1.4) -- (8.8,1.1) \vground;
+  \end{scope}
+
+  % ---- common mode error, 100 mV = 0.28 cm ----
+  \begin{scope}[shift={(2.2,-2.4)}, x=1.25cm, y=0.0028cm]
+    \draw[->] (-0.6,0) -- (6.8,0);
+    \foreach \k/\v in {0/10,1/20,2/40,3/80,4/160,5/320,6/640} {
+      \draw[fill=gray!45] (\k-0.28,0) rectangle (\k+0.28,\v);
+      \node[anchor=south] at (\k,\v) {\v};
+      \node[anchor=north] at (\k,0) {\k};
+    }
+    \node[anchor=north] at (3,-155) {stage};
+    \node[align=left, anchor=west] at (-0.6,520) {common mode error [mV]};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

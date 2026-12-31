@@ -1,6 +1,6 @@
 \input{tikz/fig_header.tex}
 
-% The split ADC of McNeill, Coln (JSSC 2005). One converter is cut
+% The split ADC of McNeill (JSSC 2005). One converter is cut
 % in two halves that sample the same input. The mean of the two is the output.
 % The difference should be zero. If it is not, at least one half has wrong
 % calibration constants, and the estimator adjusts both until the difference
@@ -13,38 +13,36 @@
 
   \input{tikz/sfg_lib.tex}
 
-  \draw (-1.0,0) node[anchor=east] {$V_{in}$} -- (0,0);
-  \draw[->] (0,0) -- (0,1.5) -- (1.0,1.5);
-  \draw[->] (0,0) -- (0,-1.5) -- (1.0,-1.5);
-  \sfgDot{0}{0}
-  \sfgBox{2.0}{1.5}{ADC A}
-  \sfgBox{2.0}{-1.5}{ADC B}
-  \draw[->] (3.0,1.5) -- (4.0,1.5);
-  \draw[->] (3.0,-1.5) -- (4.0,-1.5);
-  \sfgBox{5.0}{1.5}{Correct}
-  \sfgBox{5.0}{-1.5}{Correct}
-
-  \sfgSum{8.0}{1.5}
-  \sfgSum{8.0}{-1.5}
-  \draw[->] (6.0,1.5) -- (7.75,1.5);
-  \draw[->] (6.0,-1.5) -- (7.75,-1.5);
-  \draw[->] (6.5,1.5) -- (6.5,0.35) -- (8.0,-0.35) -- (8.0,-1.25);
-  \draw[->] (6.5,-1.5) -- (6.5,-0.35) -- (8.0,0.35) -- (8.0,1.25);
-  \sfgDot{6.5}{1.5}
-  \sfgDot{6.5}{-1.5}
-  \node[anchor=north] at (7.5,-1.55) {$-$};
-
-  \draw[->] (8.25,1.5) -- (9.3,1.5);
-  \sfgBox{10.3}{1.5}{$\times\frac{1}{2}$}
-  \draw[->] (11.3,1.5) -- (12.0,1.5) node[anchor=west] {$D_{out}$};
+  \draw (-0.4,0) node[anchor=east] {$V_{in}$} -- (0.1,0);
+  \draw[->] (0.1,0) -- (0.1,2.2) -- (0.7,2.2);
+  \draw[->] (0.1,0) -- (0.1,-2.2) -- (0.7,-2.2);
+  \sfgDot{0.1}{0}
+  \foreach \y/\n in {2.2/A, -2.2/B} {
+    \draw (0.7,\y-0.7) rectangle (2.2,\y+0.7);
+    \node at (1.45,\y) {ADC \n};
+    \draw[->] (2.2,\y) -- (3.0,\y);
+    \draw (3.0,\y-0.7) rectangle (4.6,\y+0.7);
+    \node at (3.8,\y) {Correct};
+    \draw[->] (4.6,\y) -- (6.25,\y);
+    \sfgDot{5.1}{\y}
+    \sfgSum{6.5}{\y}
+  }
+  \draw[->] (5.1,2.2) -- (5.1,0.6) -- (6.5,-0.6) -- (6.5,-1.95);
+  \draw[->] (5.1,-2.2) -- (5.1,-0.6) -- (6.5,0.6) -- (6.5,1.95);
+  \node[anchor=north] at (6.0,-2.25) {$-$};
+  \draw[->] (6.75,2.2) -- (7.4,2.2);
+  \draw (7.4,1.5) rectangle (8.6,2.9);
+  \node at (8.0,2.2) {$\times\frac{1}{2}$};
+  \draw[->] (8.6,2.2) -- (9.2,2.2) node[anchor=west] {$D_{out}$};
 
   \begin{scope}[red]
-    \draw[->] (8.25,-1.5) -- (9.3,-1.5) node[midway, above] {$\Delta$};
-    \sfgBox{10.3}{-1.5}{Estimate}
-    \draw (10.3,-2.15) -- (10.3,-2.9) -- (5.0,-2.9);
-    \draw[->] (5.0,-2.9) -- (5.0,-2.15);
-    \draw[->] (5.0,-2.9) -- (3.5,-2.9) -- (3.5,0) -- (5.0,0) -- (5.0,0.85);
-    \sfgDot{5.0}{-2.9}
+    \draw[->] (6.75,-2.2) -- (7.4,-2.2) node[midway, above] {$\Delta$};
+    \draw (7.4,-2.9) rectangle (9.2,-1.5);
+    \node at (8.3,-2.2) {Estimate};
+    \draw (8.3,-2.9) -- (8.3,-3.6) -- (3.8,-3.6);
+    \draw[->] (3.8,-3.6) -- (3.8,-2.9);
+    \draw[->] (3.8,-3.6) -- (2.6,-3.6) -- (2.6,0) -- (3.8,0) -- (3.8,1.5);
+    \sfgDot{3.8}{-3.6}
   \end{scope}
 
 \end{tikzpicture}

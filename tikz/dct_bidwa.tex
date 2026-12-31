@@ -1,7 +1,8 @@
 \input{tikz/fig_header.tex}
 
 % Two variants of element rotation, each with two pointers, for an eight
-% element DAC and the codes 2, 5, 4, 7, 6, 3. One row is one sample. Blue
+% element DAC and the codes 2, 5, 4, 7, 6, 3. The two variants are drawn above
+% each other. One row is one sample. Blue
 % cells are used, and red marks the element where the sample starts.
 %
 % (a) Bidirectional rotation, after Fujimori (JSSC 2000). Odd samples
@@ -19,15 +20,16 @@
 
 \begin{tikzpicture}[thick]
 
-  \def\s{0.62}
-  \newcommand{\dctCell}[4]{% x shift, element, sample, fill
-    \fill[#4] ({#1+(#2-1)*\s},{-(#3-1)*\s}) rectangle ({#1+#2*\s},{-#3*\s});
+  \def\s{0.98}
+  \def\h{0.48}
+  \newcommand{\dctCell}[3]{% element, sample, fill
+    \fill[#3] ({(#1-1)*\s},{-(#2-1)*\h}) rectangle ({#1*\s},{-#2*\h});
   }
-  \newcommand{\dctLines}[1]{%
-    \draw[step=\s, shift={(#1,0)}, thin] (0,{-6*\s}) grid ({8*\s},0);
-    \draw (#1,{-6*\s}) rectangle ({#1+8*\s},0);
+  \newcommand{\dctLines}{%
+    \draw[xstep=\s, ystep=\h, thin] (0,{-6*\h}) grid ({8*\s},0);
+    \draw (0,{-6*\h}) rectangle ({8*\s},0);
     \foreach \c [count=\n] in {2,5,4,7,6,3} {
-      \node[anchor=east] at ({#1-0.15},{-(\n-0.5)*\s}) {\small \c};
+      \node[anchor=east] at (-0.12,{-(\n-0.5)*\h}) {\c};
     }
   }
 
@@ -35,36 +37,38 @@
   \foreach \st/\c/\d [count=\n] in {1/2/1, 8/5/-1, 3/4/1, 3/7/-1, 7/6/1, 4/3/-1} {
     \foreach \k in {1,...,\c} {
       \pgfmathtruncatemacro{\e}{mod(\st-1+\d*(\k-1)+16,8)+1}
-      \dctCell{0}{\e}{\n}{blue!55}
+      \dctCell{\e}{\n}{blue!55}
     }
-    \dctCell{0}{\st}{\n}{red!80}
-    \draw[->] ({4*\s+4.9*\s-0.45*\s*\d+0.35},{-(\n-0.5)*\s}) -- ++({0.9*\s*\d},0);
+    \dctCell{\st}{\n}{red!80}
+    \draw[->] ({8*\s+0.6-0.4*\d},{-(\n-0.5)*\h}) -- ++({0.8*\d},0);
   }
-  \dctLines{0}
-  \foreach \e in {1,...,8} { \node[anchor=south] at ({(\e-0.5)*\s},0.05) {\small \e}; }
-  \node[anchor=north] at ({4*\s},{-6*\s-0.15}) {(a) right and left rotation};
-  \node[rotate=90, anchor=south] at (-0.6,{-3*\s}) {code per sample};
+  \dctLines
+  \foreach \e in {1,...,8} { \node[anchor=south] at ({(\e-0.5)*\s},0.03) {\e}; }
+  \node[anchor=north] at ({4*\s},{-6*\h-0.05}) {(a) right and left rotation};
+  \node[rotate=90, anchor=south] at (-0.55,{-3*\h}) {code per sample};
 
   % ---- (b) start in A, code A, start in B, code B ----
-  \def\xb{8.0}
-  \foreach \sa/\ca/\sb/\cb [count=\n] in {1/1/1/1, 2/3/2/2, 1/2/4/2, 3/4/2/3, 3/3/1/3, 2/2/4/1} {
-    \foreach \k in {1,...,\ca} {
-      \pgfmathtruncatemacro{\e}{mod(\sa+\k-2,4)+1}
-      \dctCell{\xb}{\e}{\n}{blue!55}
+  \begin{scope}[shift={(0,-4.45)}]
+    \foreach \sa/\ca/\sb/\cb [count=\n] in {1/1/1/1, 2/3/2/2, 1/2/4/2, 3/4/2/3, 3/3/1/3, 2/2/4/1} {
+      \foreach \k in {1,...,\ca} {
+        \pgfmathtruncatemacro{\e}{mod(\sa+\k-2,4)+1}
+        \dctCell{\e}{\n}{blue!55}
+      }
+      \foreach \k in {1,...,\cb} {
+        \pgfmathtruncatemacro{\e}{mod(\sb+\k-2,4)+5}
+        \dctCell{\e}{\n}{blue!55}
+      }
+      \dctCell{\sa}{\n}{red!80}
+      \pgfmathtruncatemacro{\e}{\sb+4}
+      \dctCell{\e}{\n}{red!80}
     }
-    \foreach \k in {1,...,\cb} {
-      \pgfmathtruncatemacro{\e}{mod(\sb+\k-2,4)+5}
-      \dctCell{\xb}{\e}{\n}{blue!55}
-    }
-    \dctCell{\xb}{\sa}{\n}{red!80}
-    \pgfmathtruncatemacro{\e}{\sb+4}
-    \dctCell{\xb}{\e}{\n}{red!80}
-  }
-  \dctLines{\xb}
-  \draw[very thick] ({\xb+4*\s},0.6) -- ({\xb+4*\s},{-6*\s});
-  \node[anchor=south] at ({\xb+2*\s},0.05) {half A};
-  \node[anchor=south] at ({\xb+6*\s},0.05) {half B};
-  \node[anchor=north] at ({\xb+4*\s},{-6*\s-0.15}) {(b) one pointer for each half};
+    \dctLines
+    \draw[very thick] ({4*\s},0.45) -- ({4*\s},{-6*\h});
+    \node[anchor=south] at ({2*\s},0.03) {half A};
+    \node[anchor=south] at ({6*\s},0.03) {half B};
+    \node[anchor=north] at ({4*\s},{-6*\h-0.05}) {(b) one pointer for each half};
+    \node[rotate=90, anchor=south] at (-0.55,{-3*\h}) {code per sample};
+  \end{scope}
 
 \end{tikzpicture}
 \end{document}

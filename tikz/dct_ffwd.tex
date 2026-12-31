@@ -6,36 +6,41 @@
 % quantization noise, and the integrators do not process the signal. Their swing gets small, and
 % their distortion acts on noise. The multi-bit ADC must now add the input itself.
 %
+% The two integrators are in the top row. The output of the first integrator also
+% goes to the second summing node, with a gain of 2. The ADC is below the second summing
+% node, and the DAC goes back along the bottom to the first.
+%
 % The extra path is red.
 
 \begin{tikzpicture}[thick]
 
   \input{tikz/sfg_lib.tex}
 
-  \draw[->] (-1.4,0) node[anchor=east] {$V_{in}$} -- (0.75,0);
-  \sfgDot{-0.4}{0}
-  \sfgSum{1.0}{0}
-  \draw[->] (1.25,0) -- (2.4,0) node[midway, above] {noise};
-  \draw (2.4,-0.65) rectangle (4.4,0.65);
-  \node at (3.4,0) {$\dfrac{z^{-1}}{1-z^{-1}}$};
-  \draw[->] (4.4,0) -- (5.6,0);
-  \sfgDot{5.0}{0}
-  \draw (5.6,-0.65) rectangle (7.6,0.65);
-  \node at (6.6,0) {$\dfrac{z^{-1}}{1-z^{-1}}$};
-  \draw[->] (7.6,0) -- (8.75,0);
-  \sfgSum{9.0}{0}
-  \draw[->] (9.25,0) -- (10.2,0);
-  \draw (10.2,-0.65) rectangle (11.8,0.65);
-  \node at (11.0,0) {ADC};
-  \draw[->] (11.8,0) -- (13.6,0) node[anchor=west] {$D$};
-  \sfgDot{12.7}{0}
-  \draw[->] (5.0,0) -- (5.0,1.2) -- (8.7,1.2) node[midway, above] {2} -- (8.85,0.22);
-  \draw[red, ->] (-0.4,0) -- (-0.4,2.4) -- (9.0,2.4) node[midway, above] {input feedforward} -- (9.0,0.25);
-  \draw[->] (12.7,0) -- (12.7,-1.8) -- (7.6,-1.8);
-  \draw (5.6,-2.4) rectangle (7.6,-1.2);
-  \node at (6.6,-1.8) {DAC};
-  \draw[->] (5.6,-1.8) -- (1.0,-1.8) -- (1.0,-0.25);
-  \node[anchor=west] at (1.05,-0.5) {$-$};
+  \draw[->] (-0.6,0) node[anchor=east] {$V_{in}$} -- (0.65,0);
+  \sfgDot{-0.05}{0}
+  \sfgSum{0.9}{0}
+  \draw[->] (1.15,0) -- (2.2,0) node[midway, above] {noise};
+  \draw (2.2,-0.65) rectangle (4.1,0.65);
+  \node at (3.15,0) {$\dfrac{z^{-1}}{1-z^{-1}}$};
+  \draw[->] (4.1,0) -- (5.1,0);
+  \sfgDot{4.6}{0}
+  \draw (5.1,-0.65) rectangle (7.0,0.65);
+  \node at (6.05,0) {$\dfrac{z^{-1}}{1-z^{-1}}$};
+  \draw[->] (7.0,0) -- (7.95,0);
+  \sfgSum{8.2}{0}
+  \draw[->] (8.2,-0.25) -- (8.2,-1.2);
+  \draw (7.4,-2.4) rectangle (9.0,-1.2);
+  \node at (8.2,-1.8) {ADC};
+  \draw (8.2,-2.4) -- (8.2,-3.5);
+  \sfgDot{8.2}{-3.5}
+  \draw[->] (8.2,-3.5) -- (9.4,-3.5) node[anchor=west] {$D$};
+  \draw[->] (4.6,0) -- (4.6,1.2) -- (7.6,1.2) node[midway, above] {2} -- (8.02,0.2);
+  \draw[red, ->] (-0.05,0) -- (-0.05,2.2) -- (8.2,2.2) node[midway, above] {input feedforward} -- (8.2,0.25);
+  \draw[->] (8.2,-3.5) -- (5.6,-3.5);
+  \draw (3.6,-4.1) rectangle (5.6,-2.9);
+  \node at (4.6,-3.5) {DAC};
+  \draw[->] (3.6,-3.5) -- (0.9,-3.5) -- (0.9,-0.25);
+  \node[anchor=west] at (0.95,-0.5) {$-$};
 
 \end{tikzpicture}
 \end{document}

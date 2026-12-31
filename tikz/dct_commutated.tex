@@ -1,7 +1,8 @@
 \input{tikz/fig_header.tex}
 
 % The residue of a 1 bit pipeline stage with mismatched capacitors, with a fixed and
-% with a commutated feedback capacitor, after Yu (JSSC 1996). Both axes run
+% with a commutated feedback capacitor, after Yu (JSSC 1996). The two plots are above
+% each other, and both axes run
 % from zero to V_R. The mismatch is drawn large, C_1 = 1.2 C_2.
 %
 % (a) C_1 is the feedback capacitor for both decisions. The slope is (C_1+C_2)/C_1 on
@@ -16,36 +17,36 @@
 % (C_1+C_2)/C_1 V_in - D (C_2/C_1) V_R, and for C_2 in feedback C_1 and C_2 change
 % places. The thin dashed lines are the residue without mismatch.
 
-\begin{tikzpicture}[thick, x=4.4cm, y=3.2cm]
+\begin{tikzpicture}[thick, x=6.2cm, y=2.5cm]
 
   \newcommand{\dctResAxes}[1]{%
     \draw[gray, thin, dashed] (0,0) -- (0.5,1) -- (0.5,0) -- (1,1);
     \draw[->] (0,0) -- (1.1,0) node[anchor=west] {$V_{in}$};
-    \draw[->] (0,-0.18) -- (0,1.18) node[anchor=south] {$V_{res}$};
+    \draw[->] (0,-0.15) -- (0,1.22) node[anchor=east] {$V_{res}$};
     \foreach \x/\l in {0.5/{V_R/2}, 1/{V_R}} {
-      \draw (\x,0.02) -- (\x,-0.02);
-      \node[anchor=north] at (\x,-0.12) {$\l$};
+      \draw (\x,0.025) -- (\x,-0.025);
+      \node[anchor=north] at (\x,-0.13) {$\l$};
     }
-    \draw (-0.015,1) -- (0.015,1);
-    \node[anchor=east] at (-0.02,1) {$V_R$};
-    \node[anchor=north] at (0.5,-0.35) {#1};
+    \draw (-0.01,1) -- (0.01,1);
+    \node[anchor=east] at (-0.015,0.96) {$V_R$};
+    \node[anchor=west, align=left] at (1.13,0.6) {#1};
   }
 
-  \dctResAxes{(a) $C_1$ in feedback}
+  \dctResAxes{(a) $C_1$ in\\feedback}
   \draw[very thick] (0,0) -- (0.5,0.9167) -- (0.5,0.0833) -- (1,1);
-  \node[anchor=east] at (0.25,0.62) {$C_1$};
-  \node[anchor=west] at (0.82,0.5) {$C_1$};
-  \draw[<->] (0.57,0.0833) -- (0.57,0.9167);
-  \node[anchor=west] at (0.57,0.85) {$0.83\,V_R$};
+  \node[anchor=east] at (0.26,0.62) {$C_1$};
+  \node[anchor=west] at (0.81,0.5) {$C_1$};
+  \draw[<->] (0.55,0.0833) -- (0.55,0.9167);
+  \node[anchor=west] at (0.55,0.8) {$0.83\,V_R$};
 
-  \begin{scope}[shift={(1.75,0)}]
-    \dctResAxes{(b) feedback set by $D$}
+  \begin{scope}[shift={(0,-1.72)}]
+    \dctResAxes{(b) feedback\\set by $D$}
     \draw[very thick] (0,0) -- (0.5,0.9167);
     \draw[very thick, red] (0.5,0.9167) -- (0.5,-0.1) -- (1,1);
-    \node[anchor=east] at (0.25,0.62) {$C_1$};
-    \node[red, anchor=west] at (0.82,0.5) {$C_2$};
-    \draw[<->] (0.57,-0.1) -- (0.57,0.9167);
-    \node[anchor=west] at (0.57,0.85) {$1.02\,V_R$};
+    \node[anchor=east] at (0.26,0.62) {$C_1$};
+    \node[red, anchor=west] at (0.81,0.5) {$C_2$};
+    \draw[<->] (0.55,-0.1) -- (0.55,0.9167);
+    \node[anchor=west] at (0.55,0.8) {$1.02\,V_R$};
   \end{scope}
 
 \end{tikzpicture}

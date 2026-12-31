@@ -2,8 +2,8 @@
 
 % What one wrong decision does to a successive approximation search.
 % The input is 8.4 LSB and the first comparison, against 8, comes out wrong
-% because the DAC had not settled. Left: with steps 8, 4, 2, 1 the largest
-% value still within reach is 7. Right: with one extra step of 2 the search
+% because the DAC had not settled. Top: with steps 8, 4, 2, 1 the largest
+% value still within reach is 7. Bottom: with one extra step of 2 the search
 % gets back to 8, the right answer. x is the decision number, y the value the
 % DAC has kept so far.
 %
@@ -13,7 +13,7 @@
 \begin{tikzpicture}[thick]
 
 \begin{groupplot}[
-  group style={group size=2 by 1, horizontal sep=1.7cm, vertical sep=1.5cm},
+  group style={group size=1 by 2, horizontal sep=1.7cm, vertical sep=0.8cm},
   scale only axis,
   grid=both,
   grid style={gray!22, very thin},
@@ -25,23 +25,23 @@
   legend style={font=\small, draw=gray!50, fill=white, fill opacity=0.85, text opacity=1}
 ]
 \nextgroupplot[
-  width=6.0cm,
-  height=4.5cm,
-  xlabel={Decision},
+  width=9.0cm,
+  height=2.9cm,
   ylabel={Kept value [LSB]},
   title={Steps 8, 4, 2, 1},
   xmin=0,
   xmax=6,
   ymin=0,
-  ymax=10
+  ymax=10,
+  xticklabels=\empty
 ]
 \addplot[blue, very thick, mark=none] coordinates {(0,0) (1,0) (1,0) (2,0) (2,4) (3,4) (3,6) (4,6) (4,7) (5,7)};
 \draw[red, dashed, thick] ({rel axis cs:0,0} |- {axis cs:0,8.4}) -- ({rel axis cs:1,0} |- {axis cs:0,8.4});
 \node[anchor=south west, red, scale=0.85, align=left] at (axis cs:0.15,8.45) {input 8.4};
 \node[anchor=north west, blue, scale=0.85, align=left] at (axis cs:4.05,6.85) {7};
 \nextgroupplot[
-  width=6.0cm,
-  height=4.5cm,
+  width=9.0cm,
+  height=2.9cm,
   xlabel={Decision},
   ylabel={Kept value [LSB]},
   title={Steps 8, 4, 2, 2, 1},

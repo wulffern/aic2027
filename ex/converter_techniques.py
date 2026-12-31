@@ -55,14 +55,15 @@ assert binary[-1] == 7 and redundant[-1] == 8 and sar(X, BINARY, None)[-1] == 8
 
 fig = Figure("""What one wrong decision does to a successive approximation search.
 The input is 8.4 LSB and the first comparison, against 8, comes out wrong
-because the DAC had not settled. Left: with steps 8, 4, 2, 1 the largest
-value still within reach is 7. Right: with one extra step of 2 the search
+because the DAC had not settled. Top: with steps 8, 4, 2, 1 the largest
+value still within reach is 7. Bottom: with one extra step of 2 the search
 gets back to 8, the right answer. x is the decision number, y the value the
-DAC has kept so far.""", columns=2)
+DAC has kept so far.""", columns=1, vsep=0.8)
 for title, tr, w in (("Steps 8, 4, 2, 1", binary, BINARY),
                      ("Steps 8, 4, 2, 2, 1", redundant, REDUNDANT)):
-    ax = fig.axes(title=title, xlabel="Decision", ylabel="Kept value [LSB]",
-                  xlim=(0, 6), ylim=(0, 10), width=6.0, height=4.5)
+    ax = fig.axes(title=title, xlabel="Decision" if tr is redundant else None, ylabel="Kept value [LSB]",
+                  xlim=(0, 6), ylim=(0, 10), width=9.0, height=2.9,
+                  options=[] if tr is redundant else ["xticklabels=\\empty"])
     ax.plot(*steps(tr), colour="blue", decimate=False)
     ax.hline(X, colour="red")
     ax.annotate(0.15, 8.45, "input 8.4", colour="red")
@@ -87,17 +88,17 @@ def residue15(v, off_lo, off_hi):
 
 fig = Figure("""Residue against input for one pipeline stage, both axes in units of V_R.
 Black is the ideal stage, red has comparator offset of 0.12 V_R. The next
-stage accepts -1 to +1, marked with dashed lines. Left: one comparator at 0.
+stage accepts -1 to +1, marked with dashed lines. Top: one comparator at 0.
 The ideal residue already touches the limit at the decision level, and the
-offset takes it to 1.24. Right: two comparators at +-0.25. The ideal residue
+offset takes it to 1.24. Bottom: two comparators at +-0.25. The ideal residue
 is 0.5 at the decision levels, and with offset it stays inside the range.
-The offset only moves where the jump happens, and the next stage sorts it
-out.""", columns=2)
+The offset moves the position of the step.""", columns=1, vsep=0.8)
 for title, ideal, real in (
         ("1 bit, one comparator", residue1(v, 0), residue1(v, 0.12)),
         ("1.5 bit, two comparators", residue15(v, 0, 0), residue15(v, 0.12, 0.12))):
-    ax = fig.axes(title=title, xlabel="$V_{in}/V_R$", ylabel="$V_{res}/V_R$",
-                  xlim=(-1, 1), ylim=(-1.5, 1.5), width=6.0, height=5.0)
+    ax = fig.axes(title=title, xlabel="$V_{in}/V_R$" if title[1] == "." else None, ylabel="$V_{res}/V_R$",
+                  xlim=(-1, 1), ylim=(-1.5, 1.5), width=9.0, height=2.9,
+                  options=[] if title[1] == "." else ["xticklabels=\\empty"])
     ax.plot(v, real, colour="red", decimate=False)
     ax.plot(v, ideal, colour="black", decimate=False, style="thick")
     ax.hline(1)
@@ -153,14 +154,15 @@ assert np.max(np.abs(raw)) > 5*np.max(np.abs(cal))
 
 fig = Figure("""Integral non-linearity in 12 bit LSB against input, for a modelled
 pipeline with three 1.5 bit stages of gain 1.98 and an ideal 9 bit back end.
-Left: the decisions are summed with the weights the designer intended, gain
-2, and the INL jumps where the first stages change decision. Right: the same
+Top: the decisions are summed with the weights the designer intended, gain
+2, and the INL jumps where the first stages change decision. Bottom: the same
 decisions summed with the weights the circuit has. The jumps are gone. The
-analog circuit is identical in both.""", columns=2)
+analog circuit is identical in both.""", columns=1, vsep=0.8)
 top = np.ceil(np.max(np.abs(raw))/2)*2
 for title, x, y, c in (("Weights as designed", x0, raw, "red"),
                        ("Weights as measured", x1, cal, "blue")):
-    ax = fig.axes(title=title, xlabel="$V_{in}/V_R$", ylabel="INL [LSB]",
-                  xlim=(-1, 1), ylim=(-top, top), width=6.0, height=4.5)
+    ax = fig.axes(title=title, xlabel="$V_{in}/V_R$" if c == "blue" else None, ylabel="INL [LSB]",
+                  xlim=(-1, 1), ylim=(-top, top), width=9.0, height=2.9,
+                  options=[] if c == "blue" else ["xticklabels=\\empty"])
     ax.plot(x, y, colour=c, style="thick", decimate=False)
 fig.save("dct_calib")

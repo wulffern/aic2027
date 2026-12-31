@@ -2,38 +2,53 @@
 
 % A binary capacitor array split in two by a bridge capacitor, after Yee
 % (JSSC 1979). Six bits need 32 C for the largest capacitor in a normal
-% array. Here the three low bits sit in an array of their own, with 8 C in total.
-% The bridge C_B in series with 8 C looks like exactly one C from the
-% right side, so the whole left array counts as one unit of the right one.
+% array. Here the three low bits b_0 to b_2 sit in an array of their own, drawn on
+% top, with 8 C in total. The three high bits b_3 to b_5 are in the lower array, on
+% the input of the amplifier. The bridge C_B connects the top plates of the two arrays.
+% C_B in series with 8 C looks like exactly one C from the
+% lower array, so the whole upper array counts as one unit of the lower one.
 % Largest capacitor 4 C.
 %
 % The bridge is red. It is 8/7 C, not a whole number of units, and parasitic capacitance on the
-% left plate changes the weight of the left array.
+% top plate of the low bits changes the weight of the low bits.
 
 \begin{circuitikz}[american, thick, transform shape]
 
   \input{tikz/ckt_lib.tex}
   \input{tikz/sc_lib.tex}
 
-  \draw (0,0) -- (5.4,0);
-  \draw[red] (5.4,0) \hcapacitor{$C_B$};
-  \draw (7.0,0) -- (12.9,0);
-  \foreach \x/\l/\b in {0/$C$/, 1.7/$C$/b_0, 3.4/$2C$/b_1, 5.1/$4C$/b_2, 7.9/$C$/b_3, 9.6/$2C$/b_4, 11.3/$4C$/b_5} {
-    \draw (\x,0) -- (\x,-0.3);
-    \draw (\x,-1.9) \vcapacitor{};
-    \node[anchor=west] at (\x+0.25,-1.1) {\l};
-    \draw (\x,-1.9) -- (\x,-2.3);
+  % ---- low bits ----
+  \draw (0,0) -- (6.2,0) -- (6.2,-0.55);
+  \foreach \x/\l in {0/$C$, 1.6/$C$, 3.2/$2C$, 4.8/$4C$} {
+    \draw (\x,-1.6) \vcapacitor{};
+    \node[anchor=west] at (\x+0.22,-0.8) {\l};
   }
-  \foreach \x in {1.7,3.4,5.1,7.9,9.6,11.3} \fill (\x,0) circle (0.075);
-  \draw (0,-2.3) \vground;
-  \foreach \x/\b in {1.7/b_0, 3.4/b_1, 5.1/b_2, 7.9/b_3, 9.6/b_4, 11.3/b_5} {
-    \scPort{\x,-2.36}{north}{$\b$}
+  \foreach \x in {1.6,3.2,4.8} { \fill (\x,0) circle (0.075); }
+  \draw (0,-1.6) \vground;
+  \foreach \x/\b in {1.6/b_0, 3.2/b_1, 4.8/b_2} {
+    \draw (\x,-1.6) -- (\x,-1.74);
+    \scPort{\x,-1.8}{north}{$\b$}
   }
-  \draw (12.9,0) -- (13.4,0) \cicOtaSSWP{$-$}{$+$};
+  \draw[decorate, decoration={brace, amplitude=5pt}] (-0.3,0.25) -- (5.5,0.25)
+    node[midway, anchor=south, yshift=5pt] {together with $C_B$, one $C$ seen from below};
+
+  % ---- bridge ----
+  \draw[red] (6.2,-2.15) \vcapacitor{};
+  \node[red, anchor=west] at (6.45,-1.35) {$C_B$};
+  \draw (6.2,-2.15) -- (6.2,-3.5);
+
+  % ---- high bits ----
+  \draw (1.6,-3.5) -- (6.7,-3.5) \cicOtaSSWP{$-$}{$+$};
+  \fill (6.2,-3.5) circle (0.075);
+  \foreach \x/\l/\b in {1.6/$C$/b_3, 3.2/$2C$/b_4, 4.8/$4C$/b_5} {
+    \draw (\x,-5.1) \vcapacitor{};
+    \node[anchor=west] at (\x+0.22,-4.3) {\l};
+    \draw (\x,-5.1) -- (\x,-5.24);
+    \scPort{\x,-5.3}{north}{$\b$}
+  }
+  \foreach \x in {3.2,4.8} { \fill (\x,-3.5) circle (0.075); }
   \draw (cicOtaS_inn) -- ++(0,-0.4) \vground;
-  \draw[->] (cicOtaS_out) -- ++(0.7,0) node[anchor=west] {$V_o$};
-  \draw[decorate, decoration={brace, mirror, amplitude=5pt}] (-0.4,-3.4) -- (5.9,-3.4)
-    node[midway, anchor=north, yshift=-6pt] {together with $C_B$, one $C$ seen from the right};
+  \draw[->] (cicOtaS_out) -- ++(0.5,0) node[anchor=west] {$V_o$};
 
 \end{circuitikz}
 \end{document}

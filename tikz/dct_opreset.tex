@@ -1,0 +1,90 @@
+\input{tikz/fig_header.tex}
+
+% Two switched-capacitor integrators with opamp reset, after Keskin (JSSC 2002).
+% The positive inputs are at the voltage V_A.
+%
+% A red switch across each amplifier connects it in unity gain feedback during
+% the reset, so the output is at V_A. The integrating capacitor is disconnected
+% by a second switch, and holds its charge. The amplifiers are never turned off.
+%
+% In phase 1 the first output V_1 is valid, and the second amplifier is in reset.
+% The capacitor C_1 between the stages samples V_1 - V_A, because the second
+% amplifier holds its input at V_A. In phase 2 the first amplifier is in reset, and
+% its output goes to V_A. C_1 is discharged into the second integrator, and V_2 is
+% valid. The output of the first amplifier replaces the switch that would
+% connect C_1 to a fixed voltage, so there is no switch in series with the signal.
+%
+% The waveforms are calculated with equal capacitors, exponential settling with
+% a time constant of 0.12 of a phase, and the values 0.55, -0.35 and 0.45 for
+% V_1 - V_A. V_2 accumulates to 0.55, 0.20 and 0.65. The parts in red are the reset.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- two stages: x, y, phase of the capacitor, phase of the reset, output ----
+  \foreach \x/\y/\p/\r in {0.9/0/1/2, 6.1/-0.4/2/1} {
+    \draw (\x,\y) \cicOtaSSWP{$-$}{$+$};
+    \draw (\x,\y-0.8) -- (\x-0.1,\y-0.8) -- (\x-0.1,\y-1.1);
+    \scPort{\x-0.1,\y-1.16}{north}{$V_{A}$}
+    \draw (\x-0.4,\y) -- (\x,\y);
+    \draw (\x-0.2,\y) -- (\x-0.2,\y+1.3);
+    \scSwH{\x-0.2}{\y+1.3}{$\phi_{\p}$}
+    \draw (\x+0.8,\y+1.3) \hcapacitor{$C_{2}$} -- (\x+2.9,\y+1.3);
+    \draw (\x+2.6,\y-0.4) -- (\x+3.0,\y-0.4);
+    \draw (\x+2.9,\y-0.4) -- (\x+2.9,\y+1.3);
+    \begin{scope}[red]
+      \draw (\x-0.2,\y+1.3) -- (\x-0.2,\y+2.5) -- (\x+0.8,\y+2.5);
+      \scSwH{\x+0.8}{\y+2.5}{$\phi_{\r}$}
+      \draw (\x+1.8,\y+2.5) -- (\x+2.9,\y+2.5) -- (\x+2.9,\y+1.3);
+    \end{scope}
+    \fill (\x-0.2,\y) circle (0.075);
+    \fill (\x-0.2,\y+1.3) circle (0.075);
+    \fill (\x+2.9,\y+1.3) circle (0.075);
+    \fill (\x+2.9,\y-0.4) circle (0.075);
+  }
+  \draw[dotted] (0.0,0) -- (0.5,0);
+  \draw (3.9,-0.4) \hcapacitor{$C_{1}$} -- (5.7,-0.4);
+  \node[anchor=north] at (3.85,-0.45) {$V_{1}$};
+  \draw (9.1,-0.8) -- (9.4,-0.8);
+  \scPort{9.46,-0.8}{north}{$V_{2}$}
+
+  % ---- calculated waveforms: 1 phase = 1.42 cm ----
+  \begin{scope}[shift={(0.7,-3.3)}, x=1.42cm, y=1.15cm]
+    \foreach \k in {0,...,6} { \draw[thin, dashed, gray] (\k,0.95) -- (\k,-1.9); }
+    \foreach \k/\p in {0/1,1/2,2/1,3/2,4/1,5/2} { \node at (\k+0.5,0.95) {$\phi_{\p}$}; }
+    \foreach \y/\n in {0/1,-1.65/2} {
+      \draw[->] (0,\y) -- (6.3,\y) node[anchor=west] {$t$};
+      \node[anchor=east] at (-0.05,\y) {$V_{A}$};
+      \node[anchor=east] at (-0.05,\y+0.5) {$V_{\n}$};
+    }
+    \draw[very thick] plot coordinates {(0.00,0.000) (0.05,0.187) (0.10,0.311) (0.16,0.405)
+      (0.23,0.469) (0.32,0.512) (0.43,0.535) (0.58,0.546) (1.00,0.550)};
+    \draw[very thick, red] plot coordinates {(1.00,0.550) (1.05,0.363) (1.10,0.239) (1.16,0.145)
+      (1.23,0.081) (1.32,0.038) (1.43,0.015) (1.58,0.004) (2.00,0.000)};
+    \draw[very thick] plot coordinates {(2.00,0.000) (2.05,-0.119) (2.10,-0.198) (2.16,-0.258)
+      (2.23,-0.299) (2.32,-0.326) (2.43,-0.340) (2.58,-0.347) (3.00,-0.350)};
+    \draw[very thick, red] plot coordinates {(3.00,-0.350) (3.05,-0.231) (3.10,-0.152) (3.16,-0.092)
+      (3.23,-0.051) (3.32,-0.024) (3.43,-0.010) (3.58,-0.003) (4.00,0.000)};
+    \draw[very thick] plot coordinates {(4.00,0.000) (4.05,0.153) (4.10,0.254) (4.16,0.331)
+      (4.23,0.384) (4.32,0.419) (4.43,0.437) (4.58,0.446) (5.00,0.450)};
+    \draw[very thick, red] plot coordinates {(5.00,0.450) (5.05,0.297) (5.10,0.196) (5.16,0.119)
+      (5.23,0.066) (5.32,0.031) (5.43,0.013) (5.58,0.004) (6.00,0.000)};
+    \begin{scope}[shift={(0,-1.65)}]
+      \draw[very thick, red] (0,0) -- (1,0);
+      \draw[very thick] plot coordinates {(1.00,0.000) (1.05,0.187) (1.10,0.311) (1.16,0.405)
+        (1.23,0.469) (1.32,0.512) (1.43,0.535) (1.58,0.546) (2.00,0.550)};
+      \draw[very thick, red] plot coordinates {(2.00,0.550) (2.05,0.363) (2.10,0.239) (2.16,0.145)
+        (2.23,0.081) (2.32,0.038) (2.43,0.015) (2.58,0.004) (3.00,0.000)};
+      \draw[very thick] plot coordinates {(3.00,0.000) (3.05,0.068) (3.10,0.113) (3.16,0.147)
+        (3.23,0.171) (3.32,0.186) (3.43,0.194) (3.58,0.198) (4.00,0.200)};
+      \draw[very thick, red] plot coordinates {(4.00,0.200) (4.05,0.132) (4.10,0.087) (4.16,0.053)
+        (4.23,0.029) (4.32,0.014) (4.43,0.006) (4.58,0.002) (5.00,0.000)};
+      \draw[very thick] plot coordinates {(5.00,0.000) (5.05,0.221) (5.10,0.368) (5.16,0.479)
+        (5.23,0.554) (5.32,0.605) (5.43,0.632) (5.58,0.645) (6.00,0.650)};
+    \end{scope}
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

@@ -1,8 +1,9 @@
 \input{tikz/fig_header.tex}
 
 % The converter in each pixel of the image sensor of Kleinfelder (JSSC
-% 2001), with two of the 352 x 288 pixels. One voltage ramp and one Gray code
-% counter, red, are shared by all pixels.
+% 2001), with two of the 352 x 288 pixels, one above the other. One voltage ramp and one
+% Gray code counter, red, are shared by all pixels. The ramp runs down the left side and the
+% counter value down the right side.
 %
 % Each pixel, a dashed frame, has a comparator and a memory of eight bits. The
 % ramp goes to the inverting input of the comparator, and the pixel voltage
@@ -16,39 +17,41 @@
   \input{tikz/ckt_lib.tex}
   \input{tikz/sc_lib.tex}
 
-  \newcommand{\dctPix}[2]{% x shift, index
-    \begin{scope}[shift={(#1,0)}]
-      \draw[gray, dashed, thin] (-0.9,-1.4) rectangle (3.9,1.2);
-      \draw (0.3,-0.8) -- (0.3,0.8) -- (1.6,0) -- cycle;
-      \node[anchor=west] at (0.28,0.4) {$-$};
-      \node[anchor=west] at (0.28,-0.4) {$+$};
-      \draw[red] (-0.4,2.0) -- (-0.4,0.4) -- (0.3,0.4);
-      \fill[red] (-0.4,2.0) circle (0.075);
-      \draw (0.0,-0.4) -- (0.3,-0.4);
-      \node[anchor=east] at (0.0,-0.4) {$V_{#2}$};
-      \draw (1.6,0) -- (2.2,0);
-      \draw (2.2,-0.6) rectangle (3.6,0.6);
-      \node[align=center] at (2.9,0) {8-bit\\memory};
-      \draw[red] (2.9,-0.6) -- (2.9,-2.2);
-      \fill[red] (2.9,-2.2) circle (0.075);
-      \draw (2.8,-1.85) -- (3.0,-1.65);
-      \node[anchor=west] at (3.0,-1.75) {\small 8};
+  \newcommand{\dctPix}[2]{% y shift, index
+    \begin{scope}[shift={(0,#1)}]
+      \draw[gray, dashed, thin] (0.6,-1.05) rectangle (6.8,1.05);
+      \draw (2.0,-0.8) -- (2.0,0.8) -- (3.3,0) -- cycle;
+      \node[anchor=west] at (1.98,0.4) {$-$};
+      \node[anchor=west] at (1.98,-0.4) {$+$};
+      \draw[red] (0,0.4) -- (2.0,0.4);
+      \fill[red] (0,0.4) circle (0.075);
+      \draw (1.6,-0.4) -- (2.0,-0.4);
+      \node[anchor=east] at (1.6,-0.4) {$V_{#2}$};
+      \draw (3.3,0) -- (4.5,0);
+      \draw (4.5,-0.65) rectangle (6.1,0.65);
+      \node[align=center] at (5.3,0) {8-bit\\memory};
+      \draw[red] (6.1,0) -- (8.0,0);
+      \fill[red] (8.0,0) circle (0.075);
+      \draw[red] (7.25,-0.12) -- (7.45,0.12);
+      \node[anchor=south, red] at (7.35,0.1) {8};
     \end{scope}
   }
   \dctPix{0}{1}
-  \dctPix{5.4}{2}
-  \node at (9.9,0) {$\cdots$};
+  \dctPix{-2.5}{2}
+  \node at (3.7,-3.9) {$\vdots$};
 
   % Shared ramp and counter
   \begin{scope}[red]
-    \draw (-3.4,1.4) rectangle (-1.8,2.6);
-    \draw (-3.1,1.7) -- (-2.2,2.3) -- (-2.2,1.7);
-    \draw (-1.8,2.0) -- (10.3,2.0);
-    \draw (-3.4,-2.8) rectangle (-1.8,-1.6);
-    \node[align=center] at (-2.6,-2.2) {Gray\\counter};
-    \draw (-1.8,-2.2) -- (10.3,-2.2);
+    \draw (-0.8,1.6) rectangle (0.8,2.8);
+    \draw (-0.5,1.9) -- (0.4,2.5) -- (0.4,1.9);
+    \draw (0,1.6) -- (0,-3.7);
+    \draw[dotted] (0,-3.7) -- (0,-4.2);
+    \draw (7.2,1.6) rectangle (8.8,2.8);
+    \node[align=center] at (8.0,2.2) {Gray\\counter};
+    \draw (8.0,1.6) -- (8.0,-3.7);
+    \draw[dotted] (8.0,-3.7) -- (8.0,-4.2);
   \end{scope}
-  \node[anchor=south, red] at (-2.6,2.6) {ramp};
+  \node[anchor=west, red] at (0.85,2.2) {ramp};
 
 \end{circuitikz}
 \end{document}

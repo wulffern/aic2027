@@ -1,0 +1,74 @@
+\input{tikz/fig_header.tex}
+
+% A two-tap analog filter before the converter in a receiver for a coaxial
+% cable, after Hadji-Abdolhamid (ESSCIRC 2003).
+%
+% Top: one sample-and-hold gives the present sample, and the other gives the
+% last sample. Two transconductors with gain G and alpha times G convert them to
+% currents, which are subtracted. The converter then digitizes the difference,
+% and a digital equalizer removes the rest of the interference between
+% symbols. The interleaving of the sample-and-holds is not drawn.
+%
+% Bottom: the response to one symbol, in one sample per symbol, at the input of the
+% converter. The largest sample is scaled to one. It is calculated for a cable
+% with a loss that is proportional to the square root of the frequency, 32 dB
+% at 155 MHz, and 311 Msymbols/s. Gray is without the filter. The response has a
+% long tail, and the sum of the other samples is 4.8 times the largest one. Red is with
+% the filter and alpha = 0.89. The sum of the magnitudes of the other samples is 0.86.
+%
+% The filter and the result with it are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+  \input{tikz/sfg_lib.tex}
+
+  \scPort{0,0}{south}{$V_{in}$}
+  \draw (0.06,0) -- (0.5,0);
+  \fill (0.5,0) circle (0.075);
+  \draw[->] (0.5,0) -- (0.5,0.8) -- (1.0,0.8);
+  \draw[->] (0.5,0) -- (0.5,-0.8) -- (1.0,-0.8);
+  \begin{scope}[red]
+    \draw (1.0,0.4) rectangle (2.2,1.2);
+    \node at (1.6,0.8) {S/H};
+    \draw (1.0,-1.2) rectangle (2.2,-0.4);
+    \node at (1.6,-0.8) {S/H};
+    \draw[->] (2.2,0.8) -- (3.7,0.8);
+    \draw[->] (2.2,-0.8) -- (3.7,-0.8);
+    \node[anchor=south] at (2.9,0.8) {$v[n]$};
+    \node[anchor=south] at (2.9,-0.8) {$v[n{-}1]$};
+    \draw (3.7,0.4) rectangle (4.7,1.2);
+    \node at (4.2,0.8) {$G$};
+    \draw (3.7,-1.2) rectangle (4.7,-0.4);
+    \node at (4.2,-0.8) {$\alpha G$};
+    \draw[->] (4.7,0.8) -- (5.3,0.8) -- (5.3,0.25);
+    \draw[->] (4.7,-0.8) -- (5.3,-0.8) -- (5.3,-0.25);
+    \sfgSum{5.3}{0}
+    \node[anchor=west] at (5.3,-0.5) {$-$};
+  \end{scope}
+  \draw[->] (5.55,0) -- (6.2,0);
+  \draw (6.2,-0.45) rectangle (7.4,0.45);
+  \node at (6.8,0) {ADC};
+  \draw[->] (7.4,0) -- (7.9,0);
+  \draw (7.9,-0.6) rectangle (9.7,0.6);
+  \node[align=center] at (8.8,0) {Digital\\equalizer};
+  \draw[->] (9.7,0) -- (10.3,0) node[anchor=west] {$D$};
+
+  % ---- calculated responses: one symbol = 0.68 cm, 1 = 2.7 cm ----
+  \begin{scope}[shift={(0.6,-5.2)}, x=0.68cm, y=2.7cm]
+    \draw[->] (-0.6,0) -- (14.6,0) node[anchor=west] {$n$};
+    \draw[->] (-0.6,-0.2) -- (-0.6,1.2);
+    \draw (-0.6,1) -- (-0.75,1) node[anchor=east] {$1$};
+    \draw (-0.6,0) -- (-0.75,0) node[anchor=east] {$0$};
+    \foreach \n/\p/\q in {0/0.01/0.01,1/0.77/1,2/1/0.41,3/0.79/-0.13,4/0.62/-0.12,5/0.49/-0.08,6/0.40/-0.05,7/0.33/-0.03,8/0.28/-0.02,9/0.24/-0.01,10/0.21/-0.01,11/0.19/0,12/0.17/0,13/0.15/0} {
+      \draw[gray, line width=4.5pt] ({\n-0.15},0) -- ({\n-0.15},\p);
+      \draw[red, line width=4.5pt] ({\n+0.15},0) -- ({\n+0.15},\q);
+    }
+    \draw (-0.6,0) -- (14.3,0);
+    \node[anchor=west, gray] at (5.0,0.75) {without filter};
+    \node[anchor=north west, red] at (5.0,-0.06) {with filter};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

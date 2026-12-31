@@ -1,11 +1,11 @@
 \input{tikz/fig_header.tex}
 
 % A converter with one comparator per bit, after the serial-ripple converter in
-% Moreland (JSSC 2000), drawn for four bits. The input passes three
-% folding stages in series and ends in a comparator. Each stage gives one bit,
+% Moreland (JSSC 2000), drawn for four bits. The input comes in at the top, passes three
+% folding stages in series, downward, and ends in a comparator. Each stage gives one bit,
 % the sign of its input, and a folded output.
 %
-% Below each stage is the signal at its input against V_in, and below that the
+% To the left of each stage is the signal at its input against V_in, and to the right the
 % bit. The first signal is V_in, from -V_R to V_R. A stage with a gain of one
 % folds the signal around zero and centers it, so V_1 = V_R/2 - |V_in|,
 % V_2 = V_R/4 - |V_1| and V_3 = V_R/8 - |V_2|. The amplitude is halved in each
@@ -15,62 +15,58 @@
 
 \begin{tikzpicture}[thick]
 
-  \def\dx{3.7}
-  \def\ys{1.05}
-
+  \def\ys{0.8}
   % The chain
-  \draw (-0.9,3.4) -- (0.6,3.4);
-  \draw (-0.96,3.4) circle (0.06);
-  \node[anchor=east] at (-1.0,3.4) {$V_{in}$};
+  \draw (5.0,1.35) circle (0.06);
+  \node[anchor=west] at (5.1,1.35) {$V_{in}$};
+  \draw (5.0,1.29) -- (5.0,0.55);
   \foreach \k/\b in {0/3,1/2,2/1,3/0} {
-    \pgfmathsetmacro{\x}{\dx*\k+0.6}
-    \draw (\x,2.8) rectangle (\x+1.4,4.0);
-    \draw[->] (\x+0.7,2.8) -- (\x+0.7,2.1);
-    \node[anchor=west] at (\x+0.75,2.4) {$b_{\b}$};
+    \pgfmathsetmacro{\y}{-1.9*\k}
+    \draw (4.3,\y-0.55) rectangle (5.7,\y+0.55);
+    \draw[->] (5.7,\y) -- (6.9,\y) node[midway, above] {$b_{\b}$};
   }
   \foreach \k/\s in {0/1,1/2,2/3} {
-    \pgfmathsetmacro{\x}{\dx*\k+0.6}
-    \draw[red] (\x+0.25,3.1) -- (\x+0.7,3.7) -- (\x+1.15,3.1);
-    \draw (\x+1.4,3.4) -- (\x+\dx,3.4) node[midway, above] {$V_{\s}$};
+    \pgfmathsetmacro{\y}{-1.9*\k}
+    \draw[red] (4.55,\y-0.3) -- (5.0,\y+0.3) -- (5.45,\y-0.3);
+    \draw (5.0,\y-0.55) -- (5.0,\y-1.35);
+    \node[anchor=west] at (5.05,\y-0.95) {$V_{\s}$};
   }
-  \draw (3*\dx+0.85,3.15) -- (3*\dx+1.3,3.15) -- (3*\dx+1.3,3.65) -- (3*\dx+1.75,3.65);
+  \draw (4.55,-5.95) -- (5.0,-5.95) -- (5.0,-5.45) -- (5.45,-5.45);
 
   % The signal in front of each stage
   \foreach \k in {0,1,2,3} {
-    \draw[->] (\dx*\k,0) -- (\dx*\k+2.9,0);
-    \draw (\dx*\k,-1.15) -- (\dx*\k,1.2);
+    \pgfmathsetmacro{\y}{-1.9*\k}
+    \draw[->] (0,\y) -- (3.6,\y);
+    \draw (0,\y-0.85) -- (0,\y+0.85);
   }
-  \node[anchor=west] at (3*\dx+2.9,0) {$V_{in}$};
-
-  \draw (0,-\ys) -- (2.6,\ys);
+  \node[anchor=south] at (3.5,0.05) {$V_{in}$};
+  \draw (0,-\ys) -- (3.2,\ys);
   \begin{scope}[red]
-    \draw[shift={(\dx,0)}] (0,-0.5*\ys) -- (1.3,0.5*\ys) -- (2.6,-0.5*\ys);
-    \draw[shift={(2*\dx,0)}] (0,-0.25*\ys) -- (0.65,0.25*\ys) -- (1.3,-0.25*\ys) -- (1.95,0.25*\ys) -- (2.6,-0.25*\ys);
-    \draw[shift={(3*\dx,0)}] (0,-0.125*\ys) -- (0.325,0.125*\ys) -- (0.65,-0.125*\ys) -- (0.975,0.125*\ys) -- (1.3,-0.125*\ys)
-      -- (1.625,0.125*\ys) -- (1.95,-0.125*\ys) -- (2.275,0.125*\ys) -- (2.6,-0.125*\ys);
+    \draw[shift={(0,-1.9)}] (0,-0.5*\ys) -- (1.6,0.5*\ys) -- (3.2,-0.5*\ys);
+    \draw[shift={(0,-3.8)}] (0,-0.25*\ys) -- (0.8,0.25*\ys) -- (1.6,-0.25*\ys) -- (2.4,0.25*\ys) -- (3.2,-0.25*\ys);
+    \draw[shift={(0,-5.7)}] (0,-0.125*\ys) -- (0.4,0.125*\ys) -- (0.8,-0.125*\ys) -- (1.2,0.125*\ys) -- (1.6,-0.125*\ys)
+      -- (2.0,0.125*\ys) -- (2.4,-0.125*\ys) -- (2.8,0.125*\ys) -- (3.2,-0.125*\ys);
   \end{scope}
-  \fill (1.3,0) circle (0.06);
-  \foreach \u in {0.65,1.95} { \fill (\dx+\u,0) circle (0.06); }
-  \foreach \u in {0.325,0.975,1.625,2.275} { \fill (2*\dx+\u,0) circle (0.06); }
-  \foreach \u in {0.1625,0.4875,0.8125,1.1375,1.4625,1.7875,2.1125,2.4375} { \fill (3*\dx+\u,0) circle (0.05); }
-
+  \fill (1.6,0) circle (0.06);
+  \foreach \u in {0.8,2.4} { \fill (\u,-1.9) circle (0.06); }
+  \foreach \u in {0.4,1.2,2.0,2.8} { \fill (\u,-3.8) circle (0.06); }
+  \foreach \u in {0.2,0.6,1.0,1.4,1.8,2.2,2.6,3.0} { \fill (\u,-5.7) circle (0.05); }
   % Amplitudes
-  \foreach \k/\a/\l in {0/1/{V_R},1/0.5/{\frac{V_R}{2}},2/0.25/{\frac{V_R}{4}},3/0.125/{\frac{V_R}{8}}} {
-    \draw (\dx*\k-0.07,\a*\ys) -- (\dx*\k+0.07,\a*\ys);
-    \node[anchor=east] at (\dx*\k-0.05,\a*\ys) {\small $\l$};
+  \foreach \k/\a/\l in {0/1/{V_R},1/0.5/{V_R/2},2/0.25/{V_R/4},3/0.125/{V_R/8}} {
+    \draw (-0.07,\a*\ys-1.9*\k) -- (0.07,\a*\ys-1.9*\k);
+    \node[anchor=east] at (-0.05,\a*\ys-1.9*\k) {$\l$};
   }
 
   % The bits
-  \begin{scope}[shift={(0,-2.3)}]
-    \draw (0,0) -- (1.3,0) -- (1.3,0.6) -- (2.6,0.6);
-    \draw[shift={(\dx,0)}] (0,0) -- (0.65,0) -- (0.65,0.6) -- (1.95,0.6) -- (1.95,0) -- (2.6,0);
-    \draw[shift={(2*\dx,0)}] (0,0) -- (0.325,0) -- (0.325,0.6) -- (0.975,0.6) -- (0.975,0)
-      -- (1.625,0) -- (1.625,0.6) -- (2.275,0.6) -- (2.275,0) -- (2.6,0);
-    \draw[shift={(3*\dx,0)}] (0,0) -- (0.1625,0) -- (0.1625,0.6) -- (0.4875,0.6) -- (0.4875,0)
-      -- (0.8125,0) -- (0.8125,0.6) -- (1.1375,0.6) -- (1.1375,0)
-      -- (1.4625,0) -- (1.4625,0.6) -- (1.7875,0.6) -- (1.7875,0)
-      -- (2.1125,0) -- (2.1125,0.6) -- (2.4375,0.6) -- (2.4375,0) -- (2.6,0);
-    \foreach \k/\b in {0/3,1/2,2/1,3/0} { \node[anchor=east] at (\dx*\k-0.05,0.3) {$b_{\b}$}; }
+  \begin{scope}[shift={(7.1,-0.35)}]
+    \draw (0,0) -- (1.6,0) -- (1.6,0.7) -- (3.2,0.7);
+    \draw[shift={(0,-1.9)}] (0,0) -- (0.8,0) -- (0.8,0.7) -- (2.4,0.7) -- (2.4,0) -- (3.2,0);
+    \draw[shift={(0,-3.8)}] (0,0) -- (0.4,0) -- (0.4,0.7) -- (1.2,0.7) -- (1.2,0)
+      -- (2.0,0) -- (2.0,0.7) -- (2.8,0.7) -- (2.8,0) -- (3.2,0);
+    \draw[shift={(0,-5.7)}] (0,0) -- (0.2,0) -- (0.2,0.7) -- (0.6,0.7) -- (0.6,0)
+      -- (1.0,0) -- (1.0,0.7) -- (1.4,0.7) -- (1.4,0)
+      -- (1.8,0) -- (1.8,0.7) -- (2.2,0.7) -- (2.2,0)
+      -- (2.6,0) -- (2.6,0.7) -- (3.0,0.7) -- (3.0,0) -- (3.2,0);
   \end{scope}
 
 \end{tikzpicture}

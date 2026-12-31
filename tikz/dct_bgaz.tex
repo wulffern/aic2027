@@ -1,0 +1,86 @@
+\input{tikz/fig_header.tex}
+
+% Background auto-zero in a flash converter, after Tsukamoto (JSSC 1998), drawn
+% with four comparators for the three levels V_1, V_2 and V_3 of a resistor string.
+% Each comparator can be connected to the level below it or the level above
+% it.
+%
+% Left: the comparators C_1 to C_4 have the same input V_in. The switches are
+% drawn for the second interval. C_1 uses V_1, C_2 is auto-zeroed to V_2 (red), C_3
+% uses V_2 and C_4 uses V_3.
+%
+% Right: what each comparator does over time, on the same row as the
+% comparator. Red is auto-zero. The number is the level that the comparator is used
+% for. In each interval one comparator is auto-zeroed, and the other three cover
+% the levels 1, 2 and 3. First C_1 is auto-zeroed to V_1, and takes over that level
+% from C_2. Then C_2 is auto-zeroed to V_2 and takes over from C_3, and so on.
+% The gray parts are the clock cycles before and after the auto-zero, where the
+% output is left out because the switch has disturbed the comparator.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ladder, taps at 1.6, 3.2, 4.8
+  \draw (0,0) -- (0,0.05) \vresistor{} \vresistor{} \vresistor{} \vresistor{} -- (0,6.5);
+  \draw (0,0) \vground;
+  \scPort{0,6.56}{south}{$V_{ref}$}
+  \foreach \k in {1,2,3} {
+    \pgfmathsetmacro{\y}{0.05+1.6*\k}
+    \draw (0,\y) -- (1.0,\y);
+    \fill (0,\y) circle (0.075);
+    \draw (1.0,{\y-0.35}) -- (1.0,{\y+0.35});
+    \fill (1.0,\y) circle (0.075);
+    \fill (1.0,{\y-0.35}) circle (0.055);
+    \fill (1.0,{\y+0.35}) circle (0.055);
+    \node[anchor=south] at (0.55,\y) {$V_\k$};
+  }
+  \draw (0,0.05) -- (1.0,0.05) -- (1.0,0.5);
+  \fill (0,0.05) circle (0.075);
+  \fill (1.0,0.5) circle (0.055);
+  \draw (0,6.45) -- (1.0,6.45) -- (1.0,6.0);
+  \fill (0,6.45) circle (0.075);
+  \fill (1.0,6.0) circle (0.055);
+
+  % comparators at 0.85, 2.45, 4.05, 5.65
+  \foreach \k/\s in {1/1,2/1,3/-1,4/-1} {
+    \pgfmathsetmacro{\y}{0.85+1.6*(\k-1)}
+    \ifnum\k=2 \colorlet{cc}{red} \else \colorlet{cc}{black} \fi
+    \begin{scope}[cc]
+      \fill (1.65,\y) circle (0.055);
+      \draw (1.65,\y) -- (1.03,{\y+\s*0.42});
+      \draw (1.65,\y) -- (2.4,\y);
+      \draw (2.4,{\y-0.6}) -- (2.4,{\y+0.6}) -- (3.8,\y) -- cycle;
+      \node[anchor=west] at (2.4,\y) {$C_\k$};
+      \draw (3.8,\y) -- (4.3,\y);
+      \draw (2.1,{\y+0.35}) -- (2.4,{\y+0.35});
+    \end{scope}
+    \fill (2.1,{\y+0.35}) circle (0.075);
+  }
+  \draw (2.1,1.2) -- (2.1,6.5);
+  \scPort{2.1,6.56}{south}{$V_{in}$}
+
+  % ---- what each comparator does ----
+  \foreach \k in {1,...,4} {
+    \pgfmathsetmacro{\y}{0.85+1.6*(\k-1)}
+    \foreach \n in {1,...,4} {
+      \pgfmathsetmacro{\x}{4.6+1.4*(\n-1)}
+      \ifnum\n=\k
+        \fill[gray!40] (\x,{\y-0.45}) rectangle ({\x+1.4},{\y+0.45});
+        \fill[red!35] ({\x+0.3},{\y-0.45}) rectangle ({\x+1.1},{\y+0.45});
+        \draw[red] ({\x+0.3},{\y-0.45}) rectangle ({\x+1.1},{\y+0.45});
+        \node[red] at ({\x+0.7},\y) {AZ};
+      \else
+        \pgfmathtruncatemacro{\l}{ifthenelse(\n<\k,\k-1,\k)}
+        \node at ({\x+0.7},\y) {\l};
+      \fi
+      \draw (\x,{\y-0.45}) rectangle ({\x+1.4},{\y+0.45});
+    }
+  }
+  \draw[->] (4.6,0.0) -- (10.4,0.0) node[anchor=west] {$t$};
+  \draw[thin, dashed] (6.0,0.0) -- (6.0,6.5);
+  \draw[thin, dashed] (7.4,0.0) -- (7.4,6.5);
+
+\end{circuitikz}
+\end{document}

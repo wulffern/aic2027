@@ -1,0 +1,63 @@
+\input{tikz/fig_header.tex}
+
+% Distributed track-and-hold in a folding converter, after Venes (JSSC 1996).
+%
+% Top: the input goes to an array of amplifiers without a sample-and-hold in
+% front. Each amplifier compares the input with its own reference voltage. A
+% switch and a capacitor after each amplifier hold the output. Three of 17 are
+% drawn. The held voltages go to the folding circuits and the latches.
+%
+% Bottom: the output of the three amplifiers as a function of the input, drawn
+% as a tanh function. The red part is where the output of an amplifier decides
+% the code, half a step on each side of its reference voltage. Each
+% track-and-hold only has to be linear there. A single sample-and-hold at the
+% input must be linear over the full range.
+%
+% The track-and-holds and the ranges they need are red.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % ---- amplifiers with track-and-hold ----
+  \foreach \y/\k in {0/1,1.45/2,2.9/3} {
+    \draw (2.2,{\y-0.55}) -- (2.2,{\y+0.55}) -- (3.3,\y) -- cycle;
+    \node[anchor=west] at (2.15,{\y+0.25}) {\small $+$};
+    \node[anchor=west] at (2.15,{\y-0.25}) {\small $-$};
+    \draw (1.5,{\y+0.25}) -- (2.2,{\y+0.25});
+    \draw (0.66,{\y-0.25}) -- (2.2,{\y-0.25});
+    \scPort{0.6,{\y-0.25}}{east}{$V_{r\k}$\;}
+    \draw (3.3,\y) -- (3.8,\y);
+    \begin{scope}[red]
+      \scSwH{3.8}{\y}{$\phi$}
+      \draw (4.8,\y) -- (5.3,\y) -- (5.3,{\y-0.4});
+      \draw (5.1,{\y-0.4}) -- (5.5,{\y-0.4});
+      \draw (5.1,{\y-0.5}) -- (5.5,{\y-0.5});
+      \draw (5.3,{\y-0.5}) -- (5.3,{\y-0.75}) \vground;
+      \fill (5.3,\y) circle (0.075);
+    \end{scope}
+    \draw[->] (5.3,\y) -- (6.4,\y);
+  }
+  \draw (1.5,0.25) -- (1.5,3.75);
+  \fill (1.5,1.7) circle (0.075);
+  \fill (1.5,3.15) circle (0.075);
+  \scPort{1.5,3.81}{south}{$V_{in}$}
+  \draw (6.4,-0.6) rectangle (8.6,3.5);
+  \node[align=center] at (7.5,1.45) {Folding\\and\\latches};
+  \draw[->] (8.6,1.45) -- (9.3,1.45) node[anchor=west] {$D$};
+
+  % ---- transfer curves: one reference step = 2.2 cm ----
+  \begin{scope}[shift={(0.5,-2.75)}, x=2.2cm, y=1.0cm]
+    \draw[->] (0,0) -- (4.2,0) node[anchor=west] {$V_{in}$};
+    \draw[->] (0,-1.1) -- (0,1.25) node[anchor=west] {$V_{out}$};
+    \foreach \k in {1,2,3} {
+      \draw plot[domain=0:4, samples=60] (\x,{tanh((\x-\k)/0.65)});
+      \draw[red, line width=2.4pt] plot[domain=-0.5:0.5, samples=16] ({\k+\x},{tanh(\x/0.65)});
+      \fill (\k,0) circle (0.07cm);
+      \node[anchor=north west] at ({\k-0.03},0) {$V_{r\k}$};
+    }
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

@@ -1,0 +1,99 @@
+\input{tikz/fig_header.tex}
+
+% A sigma-delta modulator with a passive loop filter, after Chen (JSSC 1997),
+% drawn single-ended and without the input mixer.
+%
+% In phase 1 the capacitor C_R1 samples V_in. In phase 2 its left side is connected
+% to the 1-bit DAC, +V_R or -V_R, and the charge is shared with the larger capacitor
+% C_1. In the next phase 1 the capacitor C_R2 takes a sample of the voltage on C_1,
+% and in phase 2 it shares the charge with C_2. This is a low-pass filter of second
+% order with only switches and capacitors, red. The comparator is connected to
+% C_2, and its output Y controls the DAC. The filter integrates the DAC voltage minus
+% V_in, so the comparator inverts.
+%
+% The plot is the magnitude of the loop filter as a function of the frequency
+% divided by the sample rate, calculated from charge conservation with C_1 = 20 C_R1,
+% C_2 = 20 C_R2 and C_R1 = C_R2. The passive filter, red, has a gain of 0 dB at low
+% frequency. Two ideal integrators with the same capacitor ratio, black, have a
+% gain that increases by 40 dB for each decade towards low frequency.
+
+\begin{circuitikz}[american, thick, transform shape]
+
+  \input{tikz/ckt_lib.tex}
+  \input{tikz/sc_lib.tex}
+
+  % a capacitor to ground: x, name
+  \newcommand{\psCap}[2]{%
+    \fill (#1,0) circle (0.075);
+    \draw (#1,0) -- (#1,-0.7);
+    \draw (#1-0.2,-0.7) -- (#1+0.2,-0.7);
+    \draw (#1-0.2,-0.8) -- (#1+0.2,-0.8);
+    \draw (#1,-0.8) -- (#1,-1.3) \vground;
+    \node[anchor=west] at (#1+0.15,-0.75) {#2};
+  }
+
+  % ---- input ----
+  \scPort{0,0}{east}{$V_{in}$\;}
+  \draw (0.06,0) -- (0.2,0);
+  \scSwH{0.2}{0}{$\phi_1$}
+  \draw (1.2,0) -- (1.4,0);
+
+  % ---- the passive filter ----
+  \begin{scope}[red]
+    \draw (1.4,0) \hcapacitor{$C_{R1}$} -- (3.3,0);
+    \fill (3.1,0) circle (0.075);
+    \draw (3.1,0) -- (3.1,-0.3);
+    \scSwV{3.1}{-0.3}{$\phi_1$}
+    \draw (3.1,-1.3) \vground;
+    \scSwH{3.3}{0}{$\phi_2$}
+    \draw (4.3,0) -- (4.9,0);
+    \psCap{4.6}{$C_{1}$}
+    \scSwH{4.9}{0}{$\phi_1$}
+    \draw (5.9,0) -- (6.5,0);
+    \psCap{6.2}{$C_{R2}$}
+    \scSwH{6.5}{0}{$\phi_2$}
+    \draw (7.5,0) -- (8.0,0);
+    \psCap{7.8}{$C_{2}$}
+  \end{scope}
+
+  % ---- comparator and DAC ----
+  \draw (8.0,0) -- (8.5,0);
+  \draw (8.5,-0.7) -- (8.5,0.7) -- (9.7,0) -- cycle;
+  \node[anchor=west] at (8.5,0) {$-$};
+  \draw (9.7,0) -- (10.2,0);
+  \scPort{10.26,0}{south}{$Y$}
+  \fill (9.9,0) circle (0.075);
+  \draw[->] (9.9,0) -- (9.9,-2.3) -- (6.7,-2.3);
+  \draw (4.9,-2.75) rectangle (6.7,-1.85);
+  \node at (5.8,-2.3) {$\pm V_{R}$};
+  \draw (4.9,-2.3) -- (1.4,-2.3) -- (1.4,-1.7);
+  \scSwV{1.4}{-0.7}{$\phi_2$}
+  \draw (1.4,-0.7) -- (1.4,0);
+  \fill (1.4,0) circle (0.075);
+
+  % ---- magnitude, 1 decade = 2.0 cm, 20 dB = 0.5 cm ----
+  \begin{scope}[shift={(1.4,-5.0)}, x=2.0cm, y=0.025cm]
+    \foreach \y in {-40,40} {
+      \draw[thin, gray] (0,\y) -- (3.7,\y);
+      \node[anchor=east] at (-0.03,\y) {$\y$};
+    }
+    \node[anchor=east] at (-0.03,0) {0 dB};
+    \draw (0,-65) -- (0,66);
+    \draw[thin, gray] (0,0) -- (3.7,0);
+    \draw[->] (0,-65) -- (3.95,-65) node[anchor=west] {$f/f_{s}$};
+    \foreach \x/\l in {0/{10^{-4}},1/{10^{-3}},2/{10^{-2}},3/{10^{-1}}} {
+      \draw (\x,-69) -- (\x,-61);
+      \node[anchor=north] at (\x,-69) {$\l$};
+    }
+    \draw[very thick] plot coordinates {(0.400,60.0) (1.009,35.7) (1.457,17.7) (1.793,4.3) (2.018,-4.7)
+      (2.242,-13.6) (2.466,-22.6) (2.690,-31.5) (2.914,-40.3) (3.139,-49.0) (3.363,-56.9)
+      (3.475,-60.3) (3.587,-62.9) (3.699,-64.1)};
+    \draw[very thick, red] plot[smooth] coordinates {(0.000,0.0) (0.336,0.0) (0.673,-0.1) (0.897,-0.3)
+      (1.121,-0.8) (1.345,-2.1) (1.569,-4.4) (1.793,-7.9) (2.018,-12.5) (2.242,-18.1) (2.466,-25.0)
+      (2.690,-32.9) (2.914,-41.3) (3.139,-49.7) (3.363,-57.6) (3.587,-63.6) (3.699,-64.7)};
+    \node[anchor=west] at (0.95,52) {active};
+    \node[anchor=north, red] at (0.6,-4) {passive};
+  \end{scope}
+
+\end{circuitikz}
+\end{document}

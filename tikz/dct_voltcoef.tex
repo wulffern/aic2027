@@ -1,0 +1,71 @@
+\input{tikz/fig_header.tex}
+
+% The error of a charge redistribution ADC when the capacitance depends on the
+% voltage, C = C_0 (1 + a_1 V + a_2 V^2). The error is in LSB at 16 bits, and
+% the horizontal axis is the output code divided by full scale. The curves are
+% calculated with the coefficients that Hester (JSSC 1990) measured,
+% a_1 = -148 ppm/V and a_2 = -9.1 ppm/V^2, and a reference of 5 V.
+%
+% Upper plot: a single-ended array. The charge on the array is the integral of
+% C(V), so the code is the charge at the input voltage divided by the charge at
+% the reference voltage. The error is a bow with a maximum of 7.9 LSB, mainly
+% from a_1.
+%
+% Lower plot, with a scale that is 17 times larger: a differential array. The
+% capacitors on the two sides see +V_D/2 and -V_D/2, so the error from a_1
+% cancels. The error from a_2, black, is an S-curve with a maximum of 0.24 LSB,
+% proportional to V_D (V_ref^2 - V_D^2). The correction circuit makes the same
+% function from the input and the reference with squaring circuits and
+% multipliers. The correction, red, has the opposite sign, and the sum is zero.
+
+\begin{tikzpicture}[thick]
+
+  % ---- single-ended ----
+  \begin{scope}[x=8.2cm, y=0.33cm]
+    \draw[->] (0,0) -- (1.06,0);
+    \draw[->] (0,-0.6) -- (0,9.4);
+    \foreach \y in {4,8} {
+      \draw[gray, thin] (0,\y) -- (1,\y);
+      \draw (-0.012,\y) -- (0.012,\y);
+      \node[anchor=east] at (-0.015,\y) {\y};
+    }
+    \node[anchor=east] at (-0.015,0) {0};
+    \draw[very thick] plot[smooth] coordinates {(0.00,0.00) (0.05,1.40) (0.10,2.68)
+      (0.15,3.82) (0.20,4.84) (0.25,5.71) (0.30,6.45) (0.35,7.05) (0.40,7.49) (0.45,7.79)
+      (0.50,7.93) (0.55,7.91) (0.60,7.73) (0.65,7.39) (0.70,6.87) (0.75,6.18) (0.80,5.31)
+      (0.85,4.27) (0.90,3.03) (0.95,1.61) (1.00,0.00)};
+    \node at (0.5,2.6) {single-ended: $\alpha_1$ and $\alpha_2$};
+  \end{scope}
+
+  % ---- differential ----
+  \begin{scope}[shift={(0,-2.35)}, x=8.2cm, y=5.6cm]
+    \draw[->] (0,0) -- (1.06,0);
+    \draw[->] (0,-0.32) -- (0,0.32);
+    \foreach \y in {-0.25,0.25} {
+      \draw[gray, thin] (0,\y) -- (1,\y);
+      \draw (-0.012,\y) -- (0.012,\y);
+      \node[anchor=east] at (-0.015,\y) {$\y$};
+    }
+    \node[anchor=east] at (-0.015,0) {0};
+    \draw[very thick] plot[smooth] coordinates {(0.00,0.000) (0.05,-0.106) (0.10,-0.179)
+      (0.15,-0.222) (0.20,-0.239) (0.25,-0.233) (0.30,-0.209) (0.35,-0.170) (0.40,-0.119)
+      (0.45,-0.062) (0.50,0.000) (0.55,0.062) (0.60,0.119) (0.65,0.170) (0.70,0.209)
+      (0.75,0.233) (0.80,0.239) (0.85,0.222) (0.90,0.179) (0.95,0.106) (1.00,0.000)};
+    \draw[very thick, red] plot[smooth] coordinates {(0.00,0.000) (0.05,0.106) (0.10,0.179)
+      (0.15,0.222) (0.20,0.239) (0.25,0.233) (0.30,0.209) (0.35,0.170) (0.40,0.119)
+      (0.45,0.062) (0.50,0.000) (0.55,-0.062) (0.60,-0.119) (0.65,-0.170) (0.70,-0.209)
+      (0.75,-0.233) (0.80,-0.239) (0.85,-0.222) (0.90,-0.179) (0.95,-0.106) (1.00,0.000)};
+    \node[red] at (0.225,0.09) {correction};
+    \node at (0.775,0.09) {differential: $\alpha_2$};
+    \foreach \x/\l in {0/0,0.5/0.5,1/1} {
+      \draw (\x,-0.36) -- (\x,-0.34);
+      \node[anchor=north] at (\x,-0.36) {\l};
+    }
+    \draw (0,-0.36) -- (1,-0.36);
+    \node[anchor=north] at (0.5,-0.44) {code / full scale};
+  \end{scope}
+
+  \node[rotate=90, anchor=south] at (-1.0,-0.6) {error [LSB, 16 bits]};
+
+\end{tikzpicture}
+\end{document}
